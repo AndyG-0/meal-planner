@@ -10,7 +10,6 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary', 'lcov'],
-      all: true,
       include: ['src/**/*'],
       exclude: ['src/main.jsx', 'src/setupTests.js', '**/*.test.js', '**/*.test.jsx'],
       reportsDirectory: 'coverage',
