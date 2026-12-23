@@ -2,21 +2,27 @@ name-template: 'v$NEXT_PATCH_VERSION'
 tag-template: 'v$NEXT_PATCH_VERSION'
 categories:
   - title: '🚀 Added'
-    label: 'added'
+    when:
+      label: 'added'
   - title: '🛠 Changed'
-    label: 'changed'
+    when:
+      label: 'changed'
   - title: '🐛 Fixed'
-    label: 'fixed'
+    when:
+      label: 'fixed'
   - title: '⚠️ Deprecated'
-    label: 'deprecated'
+    when:
+      label: 'deprecated'
   - title: '❌ Removed'
-    label: 'removed'
+    when:
+      label: 'removed'
   - title: '🔒 Security'
-    label: 'security'
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+    when:
+      label: 'security'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 template: |
   ## What's Changed
   $CHANGES
 
   ---
-  $COMPARISON
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
