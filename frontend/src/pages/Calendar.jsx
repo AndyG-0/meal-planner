@@ -662,7 +662,7 @@ export default function Calendar() {
               ))}
 
               {MEAL_TYPES.map((mealType) => (
-                <Grid container spacing={1} key={mealType}>
+                <Grid container size={12} spacing={1} key={mealType}>
                   <Grid
                     size={{
                       xs: 12,
