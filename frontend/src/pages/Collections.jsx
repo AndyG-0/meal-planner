@@ -17,7 +17,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemSecondaryAction,
   Chip,
   Alert,
   FormControl,
@@ -265,7 +264,13 @@ export default function Collections() {
 
       <Grid container spacing={3}>
         {collections.map((collection) => (
-          <Grid item xs={12} sm={6} md={4} key={collection.id}>
+          <Grid
+            key={collection.id}
+            size={{
+              xs: 12,
+              sm: 6,
+              md: 4
+            }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -275,7 +280,12 @@ export default function Collections() {
                   </Typography>
                 </Box>
                 {collection.description && (
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "text.secondary",
+                      mb: 1
+                    }}>
                     {collection.description}
                   </Typography>
                 )}
@@ -314,10 +324,12 @@ export default function Collections() {
         ))}
 
         {collections.length === 0 && !loading && (
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Card>
               <CardContent>
-                <Typography variant="body1" color="text.secondary" align="center">
+                <Typography variant="body1" align="center" sx={{
+                  color: "text.secondary"
+                }}>
                   No collections yet. Create your first collection to organize your menu items!
                 </Typography>
               </CardContent>
@@ -381,7 +393,12 @@ export default function Collections() {
             <DialogTitle>{selectedCollection.name}</DialogTitle>
             <DialogContent>
               {selectedCollection.description && (
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    mb: 2
+                  }}>
                   {selectedCollection.description}
                 </Typography>
               )}
@@ -402,12 +419,25 @@ export default function Collections() {
 
               <List>
                 {collectionRecipes.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     No menu items in this collection yet. Click &quot;Add Menu Item&quot; to get started!
                   </Typography>
                 ) : (
                   collectionRecipes.map((recipe) => (
-                    <ListItem key={recipe.id}>
+                    <ListItem key={recipe.id}
+                      secondaryAction={
+                        <IconButton 
+                          edge="end" 
+                          size="small"
+                          onClick={() => handleRemoveRecipe(recipe.id)}
+                          color="error"
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      }
+                    >
                       <ListItemText 
                         primary={recipe.title} 
                         secondary={
@@ -421,16 +451,6 @@ export default function Collections() {
                           </Box>
                         }
                       />
-                      <ListItemSecondaryAction>
-                        <IconButton 
-                          edge="end" 
-                          size="small"
-                          onClick={() => handleRemoveRecipe(recipe.id)}
-                          color="error"
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </ListItemSecondaryAction>
                     </ListItem>
                   ))
                 )}
@@ -466,18 +486,29 @@ export default function Collections() {
           {/* Search and Filters */}
           <Box sx={{ mb: 3, mt: 1 }}>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 6
+                }}>
                 <TextField
                   fullWidth
                   placeholder="Search menu items..."
                   value={recipeSearchTerm}
                   onChange={(e) => setRecipeSearchTerm(e.target.value)}
-                  InputProps={{
-                    startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                  slotProps={{
+                    input: {
+                      startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                    }
                   }}
                 />
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 3
+                }}>
                 <FormControl fullWidth>
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -496,7 +527,12 @@ export default function Collections() {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 3
+                }}>
                 <FormControl fullWidth>
                   <InputLabel>Difficulty</InputLabel>
                   <Select
@@ -521,7 +557,13 @@ export default function Collections() {
           {/* Recipe Grid */}
           <Box sx={{ minHeight: 400, maxHeight: 500, overflow: 'auto' }}>
             {filteredRecipes.length === 0 ? (
-              <Typography variant="body2" color="text.secondary" align="center" sx={{ py: 4 }}>
+              <Typography
+                variant="body2"
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                  py: 4
+                }}>
                 {allRecipes.length === 0
                   ? 'No menu items available'
                   : 'No menu items match your filters'}
@@ -531,7 +573,13 @@ export default function Collections() {
                 {filteredRecipes.map((recipe) => {
                   const totalTime = (recipe.prep_time || 0) + (recipe.cook_time || 0);
                   return (
-                    <Grid item xs={12} sm={6} md={4} key={recipe.id}>
+                    <Grid
+                      key={recipe.id}
+                      size={{
+                        xs: 12,
+                        sm: 6,
+                        md: 4
+                      }}>
                       <Card
                         sx={{
                           cursor: 'pointer',
@@ -569,7 +617,9 @@ export default function Collections() {
                           }}
                         >
                           <Restaurant sx={{ fontSize: 40, color: 'grey.400' }} />
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                          }}>
                             No Image
                           </Typography>
                         </Box>
@@ -577,10 +627,18 @@ export default function Collections() {
                           <Typography variant="h6" component="div" noWrap>
                             {recipe.title}
                           </Typography>
-                          <Typography variant="body2" color="text.secondary" noWrap>
+                          <Typography variant="body2" noWrap sx={{
+                            color: "text.secondary"
+                          }}>
                             {recipe.description}
                           </Typography>
-                          <Box display="flex" gap={1} mt={1} flexWrap="wrap">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 1,
+                              mt: 1,
+                              flexWrap: "wrap"
+                            }}>
                             {recipe.category && (
                               <Chip label={recipe.category} size="small" color="secondary" />
                             )}

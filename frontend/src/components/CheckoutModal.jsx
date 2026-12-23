@@ -55,7 +55,12 @@ export default function CheckoutModal({
       </DialogTitle>
       <DialogContent>
         <Box sx={{ pt: 2 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2
+            }}>
             {items.length} item(s) ready to checkout. Match them with Kroger products to add to your cart.
           </Typography>
 
@@ -123,7 +128,9 @@ export default function CheckoutModal({
                           <Typography variant="body2" sx={{ fontWeight: 500 }}>
                             {product.description}
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                          }}>
                             {product.brand && `${product.brand} • `}
                             {product.size && product.size}
                           </Typography>
@@ -153,7 +160,13 @@ export default function CheckoutModal({
                     ))}
                   </Box>
                 ) : krogerEnabled ? (
-                  <Typography variant="body2" color="text.secondary" sx={{ ml: 4, fontStyle: 'italic' }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "text.secondary",
+                      ml: 4,
+                      fontStyle: 'italic'
+                    }}>
                     No Kroger products found. You can still check off this item.
                   </Typography>
                 ) : null}
@@ -174,5 +187,5 @@ export default function CheckoutModal({
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

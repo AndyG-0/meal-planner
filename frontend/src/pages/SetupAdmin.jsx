@@ -134,7 +134,13 @@ export default function SetupAdmin() {
           <Typography component="h1" variant="h5" align="center" gutterBottom>
             Initial Setup
           </Typography>
-          <Typography variant="body2" align="center" sx={{ mb: 2 }} color="text.secondary">
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{
+              color: "text.secondary",
+              mb: 2
+            }}>
             Create the first admin account to get started
           </Typography>
           {error && (
@@ -203,5 +209,5 @@ export default function SetupAdmin() {
         </Paper>
       </Box>
     </Container>
-  )
+  );
 }

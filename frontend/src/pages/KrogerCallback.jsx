@@ -61,20 +61,23 @@ export default function KrogerCallback() {
 
   return (
     <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      justifyContent="center"
-      minHeight="100vh"
-      p={3}
-    >
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: "100vh",
+        p: 3
+      }}>
       {status === 'processing' && (
         <>
           <CircularProgress size={60} sx={{ mb: 3 }} />
           <Typography variant="h5" gutterBottom>
             Connecting to Kroger...
           </Typography>
-          <Typography color="text.secondary">
+          <Typography sx={{
+            color: "text.secondary"
+          }}>
             Please wait while we complete the authorization
           </Typography>
         </>
@@ -86,10 +89,14 @@ export default function KrogerCallback() {
           <Typography variant="h5" gutterBottom>
             Successfully Connected!
           </Typography>
-          <Typography color="text.secondary" gutterBottom>
+          <Typography gutterBottom sx={{
+            color: "text.secondary"
+          }}>
             Your Kroger account has been linked
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>
             Redirecting to grocery lists...
           </Typography>
         </>
@@ -110,5 +117,5 @@ export default function KrogerCallback() {
         </>
       )}
     </Box>
-  )
+  );
 }

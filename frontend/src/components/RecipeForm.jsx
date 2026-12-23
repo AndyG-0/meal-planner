@@ -426,13 +426,18 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
 
         <Grid container spacing={2} sx={{ mt: 1 }}>
           {/* Image Upload */}
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Box>
               <Typography variant="subtitle2" gutterBottom>
                 Menu Item Image
               </Typography>
               {imagePreview ? (
-                <Box position="relative" display="inline-block" width="100%">
+                <Box
+                  sx={{
+                    position: "relative",
+                    display: "inline-block",
+                    width: "100%"
+                  }}>
                   <CardMedia
                     component="img"
                     image={imagePreview}
@@ -460,7 +465,11 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                   </IconButton>
                 </Box>
               ) : (
-                <Box display="flex" gap={1}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 1
+                  }}>
                   <Button
                     variant="outlined"
                     component="label"
@@ -485,13 +494,19 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                   </Button>
                 </Box>
               )}
-              <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  display: "block",
+                  mt: 1
+                }}>
                 Upload from your device or search online (max 5MB)
               </Typography>
             </Box>
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid size={12}>
             <TextField
               fullWidth
               label="Menu Item Title"
@@ -502,7 +517,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             />
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid size={12}>
             <TextField
               fullWidth
               multiline
@@ -514,7 +529,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             />
           </Grid>
 
-          <Grid item xs={4}>
+          <Grid size={4}>
             <TextField
               fullWidth
               type="number"
@@ -522,11 +537,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               name="serving_size"
               value={formData.serving_size}
               onChange={handleChange}
-              inputProps={{ min: 1 }}
+              slotProps={{
+                htmlInput: { min: 1 }
+              }}
             />
           </Grid>
 
-          <Grid item xs={4}>
+          <Grid size={4}>
             <TextField
               fullWidth
               type="number"
@@ -534,11 +551,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               name="prep_time"
               value={formData.prep_time}
               onChange={handleChange}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
 
-          <Grid item xs={4}>
+          <Grid size={4}>
             <TextField
               fullWidth
               type="number"
@@ -546,11 +565,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               name="cook_time"
               value={formData.cook_time}
               onChange={handleChange}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
 
-          <Grid item xs={4}>
+          <Grid size={4}>
             <TextField
               fullWidth
               select
@@ -567,7 +588,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             </TextField>
           </Grid>
 
-          <Grid item xs={8}>
+          <Grid size={8}>
             <TextField
               fullWidth
               select
@@ -585,14 +606,20 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           </Grid>
 
           {/* Tags */}
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Typography variant="h6" gutterBottom>
               Tags
             </Typography>
           </Grid>
 
-          <Grid item xs={12}>
-            <Box display="flex" flexWrap="wrap" gap={1} mb={2}>
+          <Grid size={12}>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 1,
+                mb: 2
+              }}>
               {tags.map((tag) => (
                 <Chip
                   key={tag.tag_name}
@@ -605,7 +632,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             </Box>
           </Grid>
 
-          <Grid item xs={6}>
+          <Grid size={6}>
             <TextField
               fullWidth
               label="New Tag"
@@ -621,7 +648,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             />
           </Grid>
 
-          <Grid item xs={4}>
+          <Grid size={4}>
             <TextField
               fullWidth
               select
@@ -637,7 +664,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             </TextField>
           </Grid>
 
-          <Grid item xs={2}>
+          <Grid size={2}>
             <Button
               fullWidth
               variant="outlined"
@@ -649,16 +676,26 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             </Button>
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Typography variant="caption" color="textSecondary">
               Common tags by category:
             </Typography>
             {Object.entries(COMMON_TAGS).map(([category, tagList]) => (
-              <Box key={category} mt={1}>
-                <Typography variant="caption" fontWeight="bold">
+              <Box key={category} sx={{
+                mt: 1
+              }}>
+                <Typography variant="caption" sx={{
+                  fontWeight: "bold"
+                }}>
                   {category.charAt(0).toUpperCase() + category.slice(1)}:
                 </Typography>
-                <Box display="flex" flexWrap="wrap" gap={0.5} mt={0.5}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 0.5,
+                    mt: 0.5
+                  }}>
                   {tagList.map((tagName) => (
                     <Chip
                       key={tagName}
@@ -674,13 +711,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           </Grid>
 
           {/* Visibility Settings */}
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Typography variant="h6" gutterBottom>
               Sharing Settings
             </Typography>
           </Grid>
           
-          <Grid item xs={formData.visibility === 'group' ? 6 : 12}>
+          <Grid size={formData.visibility === 'group' ? 6 : 12}>
             <FormControl fullWidth>
               <InputLabel>Visibility</InputLabel>
               <Select
@@ -699,7 +736,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           </Grid>
 
           {formData.visibility === 'group' && (
-            <Grid item xs={6}>
+            <Grid size={6}>
               <FormControl fullWidth>
                 <InputLabel>Select Group</InputLabel>
                 <Select
@@ -716,7 +753,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                 </Select>
               </FormControl>
               {groups.length === 0 && (
-                <Typography variant="caption" color="error" display="block" mt={1}>
+                <Typography
+                  variant="caption"
+                  color="error"
+                  sx={{
+                    display: "block",
+                    mt: 1
+                  }}>
                   No groups available. Create a group first to share with.
                 </Typography>
               )}
@@ -724,21 +767,33 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           )}
 
           {/* Ingredients */}
-          <Grid item xs={12}>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+          <Grid size={12}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 1
+              }}>
               <Typography variant="h6">Ingredients</Typography>
               <IconButton onClick={handleAddIngredient} color="primary">
                 <AddIcon />
               </IconButton>
             </Box>
-            <Typography variant="caption" color="text.secondary" display="block" mb={2}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                display: "block",
+                mb: 2
+              }}>
               Add regular ingredients or select staple menu items (like sauces, doughs) as ingredients.
             </Typography>
             {ingredients.map((ingredient, index) => (
               <Box key={index} sx={{ mb: 2, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                 <Grid container spacing={1}>
                   {/* Ingredient Type Selector */}
-                  <Grid item xs={12}>
+                  <Grid size={12}>
                     <FormControl fullWidth size="small">
                       <InputLabel>Ingredient Type</InputLabel>
                       <Select
@@ -754,7 +809,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
 
                   {/* Regular Ingredient Fields */}
                   {ingredient.ingredient_type === 'regular' && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                       <TextField
                         fullWidth
                         size="small"
@@ -769,7 +824,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
 
                   {/* Staple Menu Item Selector */}
                   {ingredient.ingredient_type === 'staple' && (
-                    <Grid item xs={12}>
+                    <Grid size={12}>
                       <FormControl fullWidth size="small">
                         <InputLabel>Select Staple Menu Item</InputLabel>
                         <Select
@@ -790,7 +845,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                         </Select>
                       </FormControl>
                       {stapleRecipes.length === 0 && (
-                        <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: "text.secondary",
+                            display: "block",
+                            mt: 1
+                          }}>
                           Create menu items with category &quot;Staple&quot; first (e.g., Pizza Dough, Tomato Sauce)
                         </Typography>
                       )}
@@ -798,7 +859,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                   )}
 
                   {/* Quantity and Unit */}
-                  <Grid item xs={5}>
+                  <Grid size={5}>
                     <TextField
                       fullWidth
                       size="small"
@@ -807,10 +868,12 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                       placeholder="e.g., 2"
                       value={ingredient.quantity || ''}
                       onChange={(e) => handleIngredientChange(index, 'quantity', e.target.value)}
-                      inputProps={{ min: 0, step: 0.25 }}
+                      slotProps={{
+                        htmlInput: { min: 0, step: 0.25 }
+                      }}
                     />
                   </Grid>
-                  <Grid item xs={5}>
+                  <Grid size={5}>
                     <TextField
                       fullWidth
                       size="small"
@@ -820,7 +883,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                       onChange={(e) => handleIngredientChange(index, 'unit', e.target.value)}
                     />
                   </Grid>
-                  <Grid item xs={2}>
+                  <Grid size={2}>
                     <IconButton
                       onClick={() => handleRemoveIngredient(index)}
                       disabled={ingredients.length === 1}
@@ -831,7 +894,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                   </Grid>
 
                   {/* Notes Field */}
-                  <Grid item xs={12}>
+                  <Grid size={12}>
                     <TextField
                       fullWidth
                       size="small"
@@ -847,15 +910,27 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           </Grid>
 
           {/* Instructions */}
-          <Grid item xs={12}>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+          <Grid size={12}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 1
+              }}>
               <Typography variant="h6">Instructions</Typography>
               <IconButton onClick={handleAddInstruction} color="primary">
                 <AddIcon />
               </IconButton>
             </Box>
             {instructions.map((instruction, index) => (
-              <Box key={index} display="flex" gap={1} mb={1}>
+              <Box
+                key={index}
+                sx={{
+                  display: "flex",
+                  gap: 1,
+                  mb: 1
+                }}>
                 <TextField
                   fullWidth
                   multiline
@@ -875,49 +950,57 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           </Grid>
 
           {/* Nutritional Info */}
-          <Grid item xs={12}>
+          <Grid size={12}>
             <Typography variant="h6" gutterBottom>
               Nutritional Information (Optional)
             </Typography>
           </Grid>
-          <Grid item xs={3}>
+          <Grid size={3}>
             <TextField
               fullWidth
               type="number"
               label="Calories"
               value={nutritionalInfo.calories}
               onChange={(e) => handleNutritionalChange('calories', e.target.value)}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid size={3}>
             <TextField
               fullWidth
               type="number"
               label="Protein (g)"
               value={nutritionalInfo.protein}
               onChange={(e) => handleNutritionalChange('protein', e.target.value)}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid size={3}>
             <TextField
               fullWidth
               type="number"
               label="Carbs (g)"
               value={nutritionalInfo.carbs}
               onChange={(e) => handleNutritionalChange('carbs', e.target.value)}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid size={3}>
             <TextField
               fullWidth
               type="number"
               label="Fat (g)"
               value={nutritionalInfo.fat}
               onChange={(e) => handleNutritionalChange('fat', e.target.value)}
-              inputProps={{ min: 0 }}
+              slotProps={{
+                htmlInput: { min: 0 }
+              }}
             />
           </Grid>
         </Grid>
@@ -937,5 +1020,5 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
         initialQuery={formData.title}
       />
     </Dialog>
-  )
+  );
 }

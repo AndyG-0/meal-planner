@@ -104,8 +104,10 @@ export default function ImageSearchDialog({
       onClose={handleClose} 
       maxWidth="lg" 
       fullWidth
-      PaperProps={{
-        sx: { height: '80vh' }
+      slotProps={{
+        paper: {
+          sx: { height: '80vh' }
+        }
       }}
     >
       <DialogTitle>
@@ -121,7 +123,7 @@ export default function ImageSearchDialog({
           <CloseIcon />
         </IconButton>
       </DialogTitle>
-      
+
       <DialogContent>
         {/* Show validation error message if present */}
         {errorMessage && recipeName && (
@@ -175,7 +177,13 @@ export default function ImageSearchDialog({
         {results.length > 0 ? (
           <Grid container spacing={2} sx={{ maxHeight: 'calc(80vh - 220px)', overflowY: 'auto' }}>
             {results.map((image, index) => (
-              <Grid item xs={6} sm={4} md={3} key={index}>
+              <Grid
+                key={index}
+                size={{
+                  xs: 6,
+                  sm: 4,
+                  md: 3
+                }}>
                 <Card 
                   sx={{ 
                     border: selectedImage?.url === image.url ? 3 : 0,
@@ -211,7 +219,9 @@ export default function ImageSearchDialog({
           </Grid>
         ) : !loading && query && (
           <Box sx={{ textAlign: 'center', py: 4 }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               Search for images to find the perfect photo for your recipe
             </Typography>
           </Box>
@@ -229,5 +239,5 @@ export default function ImageSearchDialog({
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

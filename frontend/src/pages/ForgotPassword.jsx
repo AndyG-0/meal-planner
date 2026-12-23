@@ -79,7 +79,13 @@ export default function ForgotPassword() {
             <Alert severity="info">Loading...</Alert>
           ) : emailEnabled ? (
             <>
-              <Typography variant="body2" color="text.secondary" align="center" sx={{ mb: 2 }}>
+              <Typography
+                variant="body2"
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                  mb: 2
+                }}>
                 Enter your email address and we&apos;ll send you a link to reset your password.
               </Typography>
               
@@ -146,7 +152,9 @@ export default function ForgotPassword() {
                 </Typography>
               </Alert>
               <Box sx={{ mt: 2, p: 2, backgroundColor: 'action.hover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant="body2" gutterBottom color="text.primary">
+                <Typography variant="body2" gutterBottom sx={{
+                  color: "text.primary"
+                }}>
                   Please contact the administrator to reset your password:
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1, fontWeight: 'bold', color: 'primary.main' }}>
@@ -167,5 +175,5 @@ export default function ForgotPassword() {
         </Paper>
       </Box>
     </Container>
-  )
+  );
 }

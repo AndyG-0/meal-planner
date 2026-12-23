@@ -117,15 +117,29 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "400px"
+        }}>
         <CircularProgress />
       </Box>
-    )
+    );
   }
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} flexWrap="wrap" gap={1}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 3,
+          flexWrap: "wrap",
+          gap: 1
+        }}>
         <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
           Dashboard
         </Typography>
@@ -147,7 +161,12 @@ export default function Dashboard() {
 
       {/* Statistics Cards */}
       <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Paper
             sx={{
               p: { xs: 2, sm: 3 },
@@ -161,21 +180,38 @@ export default function Dashboard() {
             onClick={() => navigate('/recipes')}
           >
             <Restaurant sx={{ fontSize: { xs: 40, sm: 60 }, color: 'primary.main', mb: 2 }} />
-            <Typography variant="h3" fontWeight="bold" sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+            <Typography
+              variant="h3"
+              sx={{
+                fontWeight: "bold",
+                fontSize: { xs: '2rem', sm: '2.5rem' }
+              }}>
               {stats.totalRecipes}
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+            <Typography
+              variant="h6"
+              sx={{
+                color: "text.secondary",
+                fontSize: { xs: '1rem', sm: '1.25rem' }
+              }}>
               Total Recipes
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, gap: 1 }}>
               <Favorite sx={{ fontSize: 18, color: 'error.main' }} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 {stats.favoriteRecipes} favorites
               </Typography>
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Paper
             sx={{
               p: { xs: 2, sm: 3 },
@@ -189,18 +225,38 @@ export default function Dashboard() {
             onClick={() => navigate('/calendar')}
           >
             <CalendarMonth sx={{ fontSize: { xs: 40, sm: 60 }, color: 'primary.main', mb: 2 }} />
-            <Typography variant="h3" fontWeight="bold" sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+            <Typography
+              variant="h3"
+              sx={{
+                fontWeight: "bold",
+                fontSize: { xs: '2rem', sm: '2.5rem' }
+              }}>
               {upcomingMeals.length}
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+            <Typography
+              variant="h6"
+              sx={{
+                color: "text.secondary",
+                fontSize: { xs: '1rem', sm: '1.25rem' }
+              }}>
               Upcoming Meals
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                mt: 1
+              }}>
               Next 7 days
             </Typography>
           </Paper>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Paper
             sx={{
               p: { xs: 2, sm: 3 },
@@ -214,13 +270,28 @@ export default function Dashboard() {
             onClick={() => navigate('/grocery-lists')}
           >
             <ShoppingCart sx={{ fontSize: { xs: 40, sm: 60 }, color: 'primary.main', mb: 2 }} />
-            <Typography variant="h3" fontWeight="bold" sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+            <Typography
+              variant="h3"
+              sx={{
+                fontWeight: "bold",
+                fontSize: { xs: '2rem', sm: '2.5rem' }
+              }}>
               {groceryLists.length}
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+            <Typography
+              variant="h6"
+              sx={{
+                color: "text.secondary",
+                fontSize: { xs: '1rem', sm: '1.25rem' }
+              }}>
               Active Lists
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                mt: 1
+              }}>
               Grocery lists
             </Typography>
           </Paper>
@@ -230,16 +301,31 @@ export default function Dashboard() {
       {/* Recent Activity and Upcoming Meals */}
       <Grid container spacing={{ xs: 2, sm: 3 }}>
         {/* Recent Recipes */}
-        <Grid item xs={12} lg={6}>
+        <Grid
+          size={{
+            xs: 12,
+            lg: 6
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  mb: 2
+                }}>
                 <TrendingUp sx={{ mr: 1, color: 'primary.main' }} />
                 <Typography variant="h6">Recently Added Recipes</Typography>
               </Box>
               <Divider sx={{ mb: 2 }} />
               {stats.recentRecipes.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" align="center" py={2}>
+                <Typography
+                  variant="body2"
+                  align="center"
+                  sx={{
+                    color: "text.secondary",
+                    py: 2
+                  }}>
                   No recipes yet. Start by adding your first recipe!
                 </Typography>
               ) : (
@@ -262,7 +348,14 @@ export default function Dashboard() {
                       <ListItemText
                         primary={recipe.title}
                         secondary={
-                          <Box display="flex" gap={1} alignItems="center" mt={0.5} flexWrap="wrap">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 1,
+                              alignItems: "center",
+                              mt: 0.5,
+                              flexWrap: "wrap"
+                            }}>
                             {recipe.prep_time && (
                               <Chip 
                                 icon={<AccessTime />} 
@@ -293,16 +386,31 @@ export default function Dashboard() {
         </Grid>
 
         {/* Upcoming Meals */}
-        <Grid item xs={12} lg={6}>
+        <Grid
+          size={{
+            xs: 12,
+            lg: 6
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  mb: 2
+                }}>
                 <Event sx={{ mr: 1, color: 'primary.main' }} />
                 <Typography variant="h6">Upcoming Meals</Typography>
               </Box>
               <Divider sx={{ mb: 2 }} />
               {upcomingMeals.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" align="center" py={2}>
+                <Typography
+                  variant="body2"
+                  align="center"
+                  sx={{
+                    color: "text.secondary",
+                    py: 2
+                  }}>
                   No meals planned. Start planning your week!
                 </Typography>
               ) : (
@@ -325,7 +433,14 @@ export default function Dashboard() {
                       <ListItemText
                         primary={meal.recipe_name || 'Meal'}
                         secondary={
-                          <Box display="flex" gap={1} alignItems="center" mt={0.5} flexWrap="wrap">
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 1,
+                              alignItems: "center",
+                              mt: 0.5,
+                              flexWrap: "wrap"
+                            }}>
                             <Chip 
                               label={formatMealDate(meal.meal_date)} 
                               size="small"
@@ -361,5 +476,5 @@ export default function Dashboard() {
         onClose={() => setTutorialOpen(false)}
       />
     </Box>
-  )
+  );
 }

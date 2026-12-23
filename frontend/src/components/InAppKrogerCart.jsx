@@ -7,7 +7,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemSecondaryAction,
   IconButton,
   Chip,
   Alert,
@@ -221,10 +220,15 @@ You can clear this cart and start over if you want to add more items.`)
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" p={3}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          p: 3
+        }}>
         <CircularProgress />
       </Box>
-    )
+    );
   }
 
   return (
@@ -248,7 +252,13 @@ You can clear this cart and start over if you want to add more items.`)
             <MenuItem value="DELIVERY">Delivery</MenuItem>
           </Select>
         </FormControl>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            display: 'block',
+            mt: 0.5
+          }}>
           {cart && cart.total_items > 0 
             ? 'Changing this will empty your cart'
             : 'Select how you want to receive your items'}
@@ -258,17 +268,29 @@ You can clear this cart and start over if you want to add more items.`)
       {/* Cart Summary */}
       {cart && cart.total_items > 0 && (
         <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
             <Box>
               <Typography variant="h6">
                 {cart.total_items} {cart.total_items === 1 ? 'Product' : 'Products'}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 {cart.total_quantity} {cart.total_quantity === 1 ? 'item' : 'items'} total
               </Typography>
             </Box>
             {cart.estimated_total && (
-              <Typography variant="h5" color="success.main" fontWeight="bold">
+              <Typography
+                variant="h5"
+                sx={{
+                  color: "success.main",
+                  fontWeight: "bold"
+                }}>
                 ${cart.estimated_total.toFixed(2)}
               </Typography>
             )}
@@ -280,7 +302,18 @@ You can clear this cart and start over if you want to add more items.`)
       {cart && cart.items && cart.items.length > 0 ? (
         <List>
           {cart.items.map((item) => (
-            <ListItem key={item.id} divider>
+            <ListItem key={item.id} divider
+              secondaryAction={
+                <IconButton
+                  edge="end"
+                  aria-label="delete"
+                  onClick={() => handleRemoveItem(item.id)}
+                  color="error"
+                >
+                  <DeleteIcon />
+                </IconButton>
+              }
+            >
               {item.image_url && (
                 <Box
                   component="img"
@@ -305,7 +338,12 @@ You can clear this cart and start over if you want to add more items.`)
               )}
               <ListItemText
                 primary={
-                  <Box display="flex" alignItems="center" gap={1}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1
+                    }}>
                     <Typography variant="body1">{item.product_name}</Typography>
                     {item.grocery_list_item_name && (
                       <Chip
@@ -320,21 +358,36 @@ You can clear this cart and start over if you want to add more items.`)
                 secondary={
                   <Box>
                     {item.brand && (
-                      <Typography variant="caption" display="block">
+                      <Typography variant="caption" sx={{
+                        display: "block"
+                      }}>
                         Brand: {item.brand}
                       </Typography>
                     )}
                     {item.size && (
-                      <Typography variant="caption" display="block">
+                      <Typography variant="caption" sx={{
+                        display: "block"
+                      }}>
                         Size: {item.size}
                       </Typography>
                     )}
                     {item.price && (
-                      <Typography variant="caption" display="block" color="success.main">
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          display: "block",
+                          color: "success.main"
+                        }}>
                         ${item.price.toFixed(2)} each
                       </Typography>
                     )}
-                    <Box display="flex" alignItems="center" gap={1} mt={0.5}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        mt: 0.5
+                      }}>
                       <Button
                         size="small"
                         variant="outlined"
@@ -354,7 +407,9 @@ You can clear this cart and start over if you want to add more items.`)
                         }}
                         size="small"
                         sx={{ width: 60 }}
-                        inputProps={{ min: 1, style: { textAlign: 'center' } }}
+                        slotProps={{
+                          htmlInput: { min: 1, style: { textAlign: 'center' } }
+                        }}
                       />
                       <Button
                         size="small"
@@ -364,7 +419,12 @@ You can clear this cart and start over if you want to add more items.`)
                         +
                       </Button>
                       {item.price && (
-                        <Typography variant="body2" fontWeight="bold" sx={{ ml: 'auto' }}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontWeight: "bold",
+                            ml: 'auto'
+                          }}>
                           ${(item.price * item.quantity).toFixed(2)}
                         </Typography>
                       )}
@@ -372,26 +432,20 @@ You can clear this cart and start over if you want to add more items.`)
                   </Box>
                 }
               />
-              <ListItemSecondaryAction>
-                <IconButton
-                  edge="end"
-                  aria-label="delete"
-                  onClick={() => handleRemoveItem(item.id)}
-                  color="error"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
             </ListItem>
           ))}
         </List>
       ) : (
         <Paper variant="outlined" sx={{ p: 3, textAlign: 'center' }}>
           <ShoppingCartIcon sx={{ fontSize: 60, color: 'action.disabled', mb: 1 }} />
-          <Typography color="text.secondary">
+          <Typography sx={{
+            color: "text.secondary"
+          }}>
             Your cart is empty
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>
             Search for products and add them to your cart
           </Typography>
         </Paper>
@@ -430,7 +484,9 @@ You can clear this cart and start over if you want to add more items.`)
             You are about to send {cart?.total_quantity || 0} items to your Kroger cart.
           </DialogContentText>
           <Alert severity="warning" sx={{ mt: 2 }}>
-            <Typography variant="body2" fontWeight="bold" gutterBottom>
+            <Typography variant="body2" gutterBottom sx={{
+              fontWeight: "bold"
+            }}>
               Important:
             </Typography>
             <Typography variant="body2">
@@ -464,7 +520,12 @@ You can clear this cart and start over if you want to add more items.`)
         fullWidth
       >
         <DialogTitle>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
             <Typography variant="h6">Product Image</Typography>
             <IconButton onClick={() => setImageModalOpen(false)}>
               <CloseIcon />
@@ -474,11 +535,12 @@ You can clear this cart and start over if you want to add more items.`)
         <DialogContent>
           {selectedImage && (
             <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              p={2}
-            >
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                p: 2
+              }}>
               <img
                 src={selectedImage}
                 alt="Product"
@@ -493,5 +555,5 @@ You can clear this cart and start over if you want to add more items.`)
         </DialogContent>
       </Dialog>
     </Box>
-  )
+  );
 }

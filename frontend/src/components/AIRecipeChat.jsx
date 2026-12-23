@@ -246,19 +246,19 @@ What would you like to create today?`,
           )}
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={4}>
+            <Grid size={4}>
               <Typography variant="caption" color="textSecondary">
                 Prep Time
               </Typography>
               <Typography variant="body2">{recipeData.prep_time} min</Typography>
             </Grid>
-            <Grid item xs={4}>
+            <Grid size={4}>
               <Typography variant="caption" color="textSecondary">
                 Cook Time
               </Typography>
               <Typography variant="body2">{recipeData.cook_time} min</Typography>
             </Grid>
-            <Grid item xs={4}>
+            <Grid size={4}>
               <Typography variant="caption" color="textSecondary">
                 Servings
               </Typography>
@@ -342,14 +342,24 @@ What would you like to create today?`,
           </Box>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center" gap={1}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1
+            }}>
             <AIIcon />
             <Typography variant="h6">AI Recipe Assistant</Typography>
           </Box>
@@ -461,5 +471,5 @@ What would you like to create today?`,
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

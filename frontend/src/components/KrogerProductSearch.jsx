@@ -229,7 +229,11 @@ export default function KrogerProductSearch({
     return (
       <Card key={product.product_id} sx={{ mb: 2 }}>
         <CardContent>
-          <Box display="flex" gap={2}>
+          <Box
+            sx={{
+              display: "flex",
+              gap: 2
+            }}>
             {mainImage && (
               <Box
                 component="img"
@@ -252,12 +256,20 @@ export default function KrogerProductSearch({
               />
             )}
 
-            <Box flex={1}>
+            <Box sx={{
+              flex: 1
+            }}>
               <Typography variant="h6" gutterBottom>
                 {product.description}
               </Typography>
               
-              <Box display="flex" gap={1} flexWrap="wrap" mb={1}>
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 1,
+                  flexWrap: "wrap",
+                  mb: 1
+                }}>
                 {product.brand && (
                   <Chip label={product.brand} size="small" variant="outlined" />
                 )}
@@ -278,15 +290,31 @@ export default function KrogerProductSearch({
                 )}
               </Box>
 
-              <Box display="flex" alignItems="center" gap={2} flexWrap="wrap">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 2,
+                  flexWrap: "wrap"
+                }}>
                 {product.price || product.regular_price ? (
                   <Box>
                     {product.on_sale && product.price && product.regular_price ? (
                       <>
-                        <Typography variant="h6" color="error.main" fontWeight="bold">
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            color: "error.main",
+                            fontWeight: "bold"
+                          }}>
                           {formatPrice(product.price)}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ textDecoration: 'line-through' }}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: "text.secondary",
+                            textDecoration: 'line-through'
+                          }}>
                           {formatPrice(product.regular_price)}
                         </Typography>
                       </>
@@ -297,13 +325,20 @@ export default function KrogerProductSearch({
                     )}
                   </Box>
                 ) : (
-                  <Typography variant="h6" color="text.secondary">
+                  <Typography variant="h6" sx={{
+                    color: "text.secondary"
+                  }}>
                     N/A
                   </Typography>
                 )}
                 
                 {/* Quantity Selector */}
-                <Box display="flex" alignItems="center" gap={1}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1
+                  }}>
                   <IconButton
                     size="small"
                     onClick={() => setProductQuantity(product.product_id, quantity - 1)}
@@ -322,7 +357,9 @@ export default function KrogerProductSearch({
                     }}
                     size="small"
                     sx={{ width: 60 }}
-                    inputProps={{ min: 1, style: { textAlign: 'center' } }}
+                    slotProps={{
+                      htmlInput: { min: 1, style: { textAlign: 'center' } }
+                    }}
                   />
                   <IconButton
                     size="small"
@@ -355,18 +392,36 @@ export default function KrogerProductSearch({
               </IconButton>
 
               <Collapse in={isExpanded}>
-                <Box mt={2} p={2} sx={{ bgcolor: 'action.hover' }} borderRadius={1}>
+                <Box
+                  sx={{
+                    mt: 2,
+                    p: 2,
+                    borderRadius: 1,
+                    bgcolor: 'action.hover'
+                  }}>
                   <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6}>
-                      <Typography variant="caption" color="text.secondary">
+                    <Grid
+                      size={{
+                        xs: 12,
+                        sm: 6
+                      }}>
+                      <Typography variant="caption" sx={{
+                        color: "text.secondary"
+                      }}>
                         Product ID
                       </Typography>
                       <Typography variant="body2">{product.product_id}</Typography>
                     </Grid>
                     
                     {product.upc && (
-                      <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid
+                        size={{
+                          xs: 12,
+                          sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           UPC
                         </Typography>
                         <Typography variant="body2">{product.upc}</Typography>
@@ -374,8 +429,14 @@ export default function KrogerProductSearch({
                     )}
                     
                     {product.categories && product.categories.length > 0 && (
-                      <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid
+                        size={{
+                          xs: 12,
+                          sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Categories
                         </Typography>
                         <Typography variant="body2">
@@ -385,8 +446,14 @@ export default function KrogerProductSearch({
                     )}
                     
                     {product.size && (
-                      <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid
+                        size={{
+                          xs: 12,
+                          sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Size
                         </Typography>
                         <Typography variant="body2">{product.size}</Typography>
@@ -394,8 +461,14 @@ export default function KrogerProductSearch({
                     )}
                     
                     {product.regular_price && (
-                      <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid
+                        size={{
+                          xs: 12,
+                          sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Regular Price
                         </Typography>
                         <Typography variant="body2">{formatPrice(product.regular_price)}</Typography>
@@ -403,19 +476,32 @@ export default function KrogerProductSearch({
                     )}
                     
                     {product.on_sale && product.price && (
-                      <Grid item xs={12} sm={6}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid
+                        size={{
+                          xs: 12,
+                          sm: 6
+                        }}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Sale Price
                         </Typography>
-                        <Typography variant="body2" color="error.main" fontWeight="bold">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: "error.main",
+                            fontWeight: "bold"
+                          }}>
                           {formatPrice(product.price)}
                         </Typography>
                       </Grid>
                     )}
                     
                     {product.aisle_locations && product.aisle_locations.length > 0 && (
-                      <Grid item xs={12}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Grid size={12}>
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Aisle Location
                         </Typography>
                         <Typography variant="body2">
@@ -432,7 +518,7 @@ export default function KrogerProductSearch({
           </Box>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (disabled) {
@@ -454,7 +540,12 @@ export default function KrogerProductSearch({
   return (
     <Box>
       {/* Manual Search */}
-      <Box display="flex" gap={1} mb={2}>
+      <Box
+        sx={{
+          display: "flex",
+          gap: 1,
+          mb: 2
+        }}>
         <TextField
           fullWidth
           label="Search for products"
@@ -503,7 +594,12 @@ export default function KrogerProductSearch({
       <Dialog open={searchDialogOpen} onClose={handleCloseSearchDialog}>
         <DialogTitle>Search for Grocery Items</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2
+            }}>
             {groceryItems ? (
               <>
                 {groceryItems.filter(item => item.kroger_product_id).length} of {groceryItems.length} items are already linked to Kroger products.
@@ -522,7 +618,9 @@ export default function KrogerProductSearch({
               label={
                 <Box>
                   <Typography variant="body1">Search only missing items</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>
                     Only search for items that don&apos;t have a Kroger product linked
                   </Typography>
                 </Box>
@@ -534,7 +632,9 @@ export default function KrogerProductSearch({
               label={
                 <Box>
                   <Typography variant="body1">Search all items</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>
                     Search for all items, including those already linked
                   </Typography>
                 </Box>
@@ -552,7 +652,9 @@ export default function KrogerProductSearch({
 
       {/* Manual Search Results */}
       {searchResults.length > 0 && (
-        <Box mb={3}>
+        <Box sx={{
+          mb: 3
+        }}>
           <Typography variant="h6" gutterBottom>
             Search Results ({searchResults.length})
           </Typography>
@@ -571,8 +673,12 @@ export default function KrogerProductSearch({
             Results for Grocery Items
           </Typography>
           {Object.entries(bulkSearchResults).map(([itemName, products]) => (
-            <Box key={itemName} mb={3}>
-              <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+            <Box key={itemName} sx={{
+              mb: 3
+            }}>
+              <Typography variant="subtitle1" gutterBottom sx={{
+                fontWeight: "bold"
+              }}>
                 {itemName} ({products.length} {products.length === 1 ? 'match' : 'matches'})
               </Typography>
               {products.length === 0 ? (
@@ -592,7 +698,12 @@ export default function KrogerProductSearch({
       )}
 
       {loading && searchResults.length === 0 && (
-        <Box display="flex" justifyContent="center" py={4}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            py: 4
+          }}>
           <CircularProgress />
         </Box>
       )}
@@ -617,7 +728,12 @@ export default function KrogerProductSearch({
         fullWidth
       >
         <DialogTitle>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
             <Typography variant="h6">Product Image</Typography>
             <IconButton onClick={() => setImageModalOpen(false)}>
               <CloseIcon />
@@ -627,11 +743,12 @@ export default function KrogerProductSearch({
         <DialogContent>
           {selectedImage && (
             <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              p={2}
-            >
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                p: 2
+              }}>
               <img
                 src={selectedImage}
                 alt="Product"
@@ -646,5 +763,5 @@ export default function KrogerProductSearch({
         </DialogContent>
       </Dialog>
     </Box>
-  )
+  );
 }

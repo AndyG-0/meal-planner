@@ -60,7 +60,12 @@ class ErrorBoundary extends React.Component {
               <Typography variant="h4" gutterBottom>
                 Oops! Something went wrong
               </Typography>
-              <Typography variant="body1" color="text.secondary" paragraph>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: "text.secondary",
+                  marginBottom: "16px"
+                }}>
                 We&apos;re sorry for the inconvenience. An unexpected error has occurred.
               </Typography>
               {import.meta.env.DEV && this.state.error && (

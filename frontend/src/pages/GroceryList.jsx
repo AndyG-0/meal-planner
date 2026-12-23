@@ -6,6 +6,7 @@ import {
   Paper,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   ListItemIcon,
   Checkbox,
@@ -153,7 +154,7 @@ export default function GroceryList() {
       if (location) {
         setKrogerLocation(location)
       }
-    } catch (err) {
+    } catch {
       // Silently fail - user may not have set a location yet
     }
   }
@@ -661,16 +662,30 @@ export default function GroceryList() {
 
   if (loading && lists.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "400px"
+        }}>
         <CircularProgress />
       </Box>
-    )
+    );
   }
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Box>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} flexWrap="wrap" gap={1}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mb: 3,
+            flexWrap: "wrap",
+            gap: 1
+          }}>
           <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>Grocery Lists</Typography>
           <Button
             variant="contained"
@@ -688,7 +703,12 @@ export default function GroceryList() {
           </Alert>
         )}
 
-        <Box display="flex" gap={2} flexDirection={{ xs: 'column', md: 'row' }}>
+        <Box
+          sx={{
+            display: "flex",
+            gap: 2,
+            flexDirection: { xs: 'column', md: 'row' }
+          }}>
           {/* List selector sidebar */}
           <Paper sx={{ width: { xs: '100%', md: 300 }, p: 2, maxHeight: { xs: 'auto', md: 500 }, overflowY: { xs: 'visible', md: 'auto' } }}>
             <Typography variant="h6" gutterBottom>
@@ -698,9 +718,7 @@ export default function GroceryList() {
               {lists.map((list) => (
                 <ListItem
                   key={list.id}
-                  button
-                  selected={selectedList?.id === list.id}
-                  onClick={() => setSelectedList(list)}
+                  disablePadding
                   sx={{ flex: { xs: '1 1 calc(50% - 0.5rem)', sm: 'auto' } }}
                   secondaryAction={
                     <IconButton
@@ -715,22 +733,25 @@ export default function GroceryList() {
                     </IconButton>
                   }
                 >
-                  <ListItemIcon sx={{ minWidth: 36 }}>
-                    <ShoppingCart />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={list.name}
-                    primaryTypographyProps={{ sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } }}
-                    secondary={
-                      list.date_from && list.date_to
-                        ? `${format(new Date(list.date_from), 'MMM d')} - ${format(
-                            new Date(list.date_to),
-                            'MMM d'
-                          )}`
-                        : null
-                    }
-                    secondaryTypographyProps={{ sx: { fontSize: { xs: '0.75rem', sm: '0.875rem' } } }}
-                  />
+                  <ListItemButton selected={selectedList?.id === list.id} onClick={() => setSelectedList(list)}>
+                    <ListItemIcon sx={{ minWidth: 36 }}>
+                      <ShoppingCart />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={list.name}
+                      secondary={
+                        list.date_from && list.date_to
+                          ? `${format(new Date(list.date_from), 'MMM d')} - ${format(
+                              new Date(list.date_to),
+                              'MMM d'
+                            )}`
+                          : null
+                      }
+                      slotProps={{
+                        primary: { sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } },
+                        secondary: { sx: { fontSize: { xs: '0.75rem', sm: '0.875rem' } } }
+                      }} />
+                  </ListItemButton>
                 </ListItem>
               ))}
             </List>
@@ -740,18 +761,23 @@ export default function GroceryList() {
           <Paper sx={{ flex: 1, p: { xs: 2, sm: 3 } }}>
             {selectedList ? (
               <>
-                <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2
+                  }}>
                   <Typography variant="h5">
                     {selectedList.name}
                   </Typography>
                   <Box
-                    display="flex"
-                    gap={1}
-                    flexWrap="wrap"
                     sx={{
-                      flexDirection: { xs: 'column', sm: 'row' },
-                    }}
-                  >
+                      display: "flex",
+                      gap: 1,
+                      flexWrap: "wrap",
+                      flexDirection: { xs: 'column', sm: 'row' }
+                    }}>
                     <Button
                       variant="outlined"
                       size="small"
@@ -803,7 +829,9 @@ export default function GroceryList() {
                   </Box>
                 </Box>
                 {selectedList.date_from && selectedList.date_to && (
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                  <Typography variant="body2" gutterBottom sx={{
+                    color: "text.secondary"
+                  }}>
                     {format(new Date(selectedList.date_from), 'MMM d, yyyy')} -{' '}
                     {format(new Date(selectedList.date_to), 'MMM d, yyyy')}
                   </Typography>
@@ -812,22 +840,25 @@ export default function GroceryList() {
                 {/* Search/Filter and Checkout */}
                 {selectedList.items.length > 0 && (
                   <Box
-                    display="flex"
-                    gap={2}
-                    mb={2}
-                    flexDirection={{ xs: 'column', sm: 'row' }}
-                    alignItems={{ xs: 'stretch', sm: 'center' }}
-                  >
+                    sx={{
+                      display: "flex",
+                      gap: 2,
+                      mb: 2,
+                      flexDirection: { xs: 'column', sm: 'row' },
+                      alignItems: { xs: 'stretch', sm: 'center' }
+                    }}>
                     <TextField
                       placeholder="Search items..."
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
                       size="small"
                       fullWidth
-                      InputProps={{
-                        startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                      }}
                       sx={{ flex: 1 }}
+                      slotProps={{
+                        input: {
+                          startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                        }
+                      }}
                     />
                     {krogerCartEnabled && (
                       <Tooltip title="Add items to Kroger cart and mark as checked">
@@ -849,16 +880,15 @@ export default function GroceryList() {
                 {/* Multi-select Actions */}
                 {selectedList.items.length > 0 && (
                   <Box
-                    display="flex"
-                    gap={2}
-                    alignItems={{ xs: 'stretch', sm: 'center' }}
-                    mb={2}
-                    mt={2}
                     sx={{
+                      display: "flex",
+                      gap: 2,
+                      alignItems: { xs: 'stretch', sm: 'center' },
+                      mb: 2,
+                      mt: 2,
                       flexDirection: { xs: 'column', sm: 'row' },
-                      flexWrap: { xs: 'wrap', sm: 'nowrap' },
-                    }}
-                  >
+                      flexWrap: { xs: 'wrap', sm: 'nowrap' }
+                    }}>
                     <Button
                       size="small"
                       variant="outlined"
@@ -915,45 +945,45 @@ export default function GroceryList() {
                         const isMenuItem = item.is_menu_item === true
                         
                         return (
-                        <ListItem
-                          key={`${item.name}-${index}`}
-                          dense
-                          sx={{
-                            opacity: isCrossedOff ? 0.6 : 1,
-                            bgcolor: isMenuItem ? 'info.lighter' : 'transparent',
-                            borderLeft: isMenuItem ? '4px solid' : 'none',
-                            borderLeftColor: isMenuItem ? 'info.main' : 'transparent',
-                            mb: 0.5,
-                            borderRadius: isMenuItem ? 1 : 0,
-                          }}
-                          secondaryAction={
-                            <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
-                              {krogerEnabled && (
-                                <Tooltip title="Search in Kroger">
-                                  <Button
+                          <ListItem
+                            key={`${item.name}-${index}`}
+                            dense
+                            sx={{
+                              opacity: isCrossedOff ? 0.6 : 1,
+                              bgcolor: isMenuItem ? 'info.lighter' : 'transparent',
+                              borderLeft: isMenuItem ? '4px solid' : 'none',
+                              borderLeftColor: isMenuItem ? 'info.main' : 'transparent',
+                              mb: 0.5,
+                              borderRadius: isMenuItem ? 1 : 0,
+                            }}
+                            secondaryAction={
+                              <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                                {krogerEnabled && (
+                                  <Tooltip title="Search in Kroger">
+                                    <Button
+                                      size="small"
+                                      onClick={() => handleSearchItemInKroger(item)}
+                                      color="primary"
+                                      startIcon={<SearchIcon />}
+                                      sx={{ minWidth: 'auto', px: 1 }}
+                                    >
+                                      Search
+                                    </Button>
+                                  </Tooltip>
+                                )}
+                                <Tooltip title="Delete item">
+                                  <IconButton
+                                    edge="end"
                                     size="small"
-                                    onClick={() => handleSearchItemInKroger(item)}
-                                    color="primary"
-                                    startIcon={<SearchIcon />}
-                                    sx={{ minWidth: 'auto', px: 1 }}
+                                    onClick={() => handleDeleteItem(item.name)}
+                                    color="error"
                                   >
-                                    Search
-                                  </Button>
+                                    <DeleteIcon />
+                                  </IconButton>
                                 </Tooltip>
-                              )}
-                              <Tooltip title="Delete item">
-                                <IconButton
-                                  edge="end"
-                                  size="small"
-                                  onClick={() => handleDeleteItem(item.name)}
-                                  color="error"
-                                >
-                                  <DeleteIcon />
-                                </IconButton>
-                              </Tooltip>
-                            </Box>
-                          }
-                          >
+                              </Box>
+                            }
+                            >
                             <ListItemIcon>
                               <Checkbox
                                 edge="start"
@@ -1036,12 +1066,14 @@ export default function GroceryList() {
                                 </span>
                               }
                             />
-                        </ListItem>
-                        )
+                          </ListItem>
+                        );
                       })}
                   </List>
                 ) : (
-                  <Typography color="text.secondary">
+                  <Typography sx={{
+                    color: "text.secondary"
+                  }}>
                     No items in this list. Add meals to your calendar and regenerate the
                     list.
                   </Typography>
@@ -1049,14 +1081,17 @@ export default function GroceryList() {
               </>
             ) : (
               <Box
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                justifyContent="center"
-                minHeight={300}
-              >
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minHeight: 300
+                }}>
                 <ShoppingCart sx={{ fontSize: 80, color: 'action.disabled', mb: 2 }} />
-                <Typography color="text.secondary">
+                <Typography sx={{
+                  color: "text.secondary"
+                }}>
                   Select a list or create a new one
                 </Typography>
               </Box>
@@ -1069,11 +1104,12 @@ export default function GroceryList() {
                 
                 <Box
                   id="kroger-section"
-                  display="flex"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  mb={2}
-                >
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2
+                  }}>
                   <Typography variant="h6">Kroger Integration</Typography>
                   <Button
                     size="small"
@@ -1094,7 +1130,11 @@ export default function GroceryList() {
 
                     {/* In-App Cart - Always show if product search is enabled */}
                     {krogerEnabled && (
-                      <Box mb={3} mt={2}>
+                      <Box
+                        sx={{
+                          mb: 3,
+                          mt: 2
+                        }}>
                         <Typography variant="h6" gutterBottom>
                           Shopping Cart
                         </Typography>
@@ -1117,13 +1157,20 @@ export default function GroceryList() {
 
                     {/* Cart Authorization (for sending to Kroger) */}
                     {krogerCartEnabled && (
-                      <Box mb={2}>
+                      <Box sx={{
+                        mb: 2
+                      }}>
                         {krogerAuthStatus.authenticated ? (
                           <Alert severity="success">
                             Connected to Kroger
                             {krogerAuthStatus.kroger_email && ` as ${krogerAuthStatus.kroger_email}`}
                             {krogerAuthStatus.expires_at && (
-                              <Typography variant="caption" display="block" sx={{ mt: 1 }}>
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  display: "block",
+                                  mt: 1
+                                }}>
                                 Expires: {new Date(krogerAuthStatus.expires_at).toLocaleString()}
                               </Typography>
                             )}
@@ -1169,7 +1216,9 @@ export default function GroceryList() {
 
                     {/* Product Search */}
                     {krogerEnabled && (
-                      <Box mt={3} id="kroger-product-search">
+                      <Box id="kroger-product-search" sx={{
+                        mt: 3
+                      }}>
                         <Typography variant="h6" gutterBottom>
                           Search Kroger Products
                         </Typography>
@@ -1385,31 +1434,51 @@ export default function GroceryList() {
                     {displayData.kroger_product_name || displayData.name}
                   </Typography>
                   {displayData.kroger_price ? (
-                    <Typography variant="h6" color="success.main" fontWeight="bold">
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        color: "success.main",
+                        fontWeight: "bold"
+                      }}>
                       ${displayData.kroger_price.toFixed(2)}
                     </Typography>
                   ) : (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                      color: "text.secondary"
+                    }}>
                       Price: N/A
                     </Typography>
                   )}
                   {displayData.kroger_upc && (
-                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                        display: "block",
+                        mt: 1
+                      }}>
                       UPC: {displayData.kroger_upc}
                     </Typography>
                   )}
                   {cartItem && (
-                    <Typography variant="caption" color="success.main" display="block" sx={{ mt: 1, fontWeight: 'bold' }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "success.main",
+                        display: "block",
+                        mt: 1,
+                        fontWeight: 'bold'
+                      }}>
                       ✓ In Cart (Qty: {cartItem.quantity})
                     </Typography>
                   )}
                 </CardContent>
               </Card>
-            )
+            );
           })()}
         </Popover>
       </Box>
     </LocalizationProvider>
-  )
+  );
 }
 

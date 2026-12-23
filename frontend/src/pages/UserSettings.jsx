@@ -114,7 +114,7 @@ export default function UserSettings() {
       setPreferences(userData.preferences || { calendar_start_day: 'sunday', theme: 'light' })
       setDietaryPreferences(userData.dietary_preferences || [])
       setCalorieTarget(userData.calorie_target || '')
-    } catch (err) {
+    } catch {
       setError('Failed to load user settings')
     }
   }
@@ -185,7 +185,11 @@ export default function UserSettings() {
               <Typography variant="h6">Profile Information</Typography>
             </Box>
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6
+                }}>
                 <TextField
                   fullWidth
                   label="Username"
@@ -194,7 +198,11 @@ export default function UserSettings() {
                   helperText="Username cannot be changed"
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6
+                }}>
                 <TextField
                   fullWidth
                   label="Email"
@@ -253,7 +261,11 @@ export default function UserSettings() {
               General Preferences
             </Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6
+                }}>
                 <FormControl fullWidth>
                   <InputLabel>Calendar Start Day</InputLabel>
                   <Select
@@ -269,7 +281,11 @@ export default function UserSettings() {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6
+                }}>
                 <FormControl fullWidth>
                   <InputLabel>Theme</InputLabel>
                   <Select
@@ -294,7 +310,12 @@ export default function UserSettings() {
             <Typography variant="h6" gutterBottom>
               Dietary Preferences
             </Typography>
-            <Typography variant="body2" color="text.secondary" paragraph>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                marginBottom: "16px"
+              }}>
               Select your dietary preferences to help the AI generate appropriate recipes for you.
             </Typography>
 
@@ -310,7 +331,14 @@ export default function UserSettings() {
               label="Use dietary preferences when creating AI menu items"
               sx={{ mb: 2 }}
             />
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2, ml: 4 }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                display: "block",
+                mb: 2,
+                ml: 4
+              }}>
               When enabled, the AI will automatically apply your dietary preferences to all menu item suggestions unless you explicitly request otherwise.
             </Typography>
             
@@ -339,7 +367,9 @@ export default function UserSettings() {
               </Button>
             </Box>
 
-            <Typography variant="body2" color="text.secondary" gutterBottom>
+            <Typography variant="body2" gutterBottom sx={{
+              color: "text.secondary"
+            }}>
               Quick add:
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -364,7 +394,12 @@ export default function UserSettings() {
             <Typography variant="h6" gutterBottom>
               Calorie Target
             </Typography>
-            <Typography variant="body2" color="text.secondary" paragraph>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                marginBottom: "16px"
+              }}>
               Set a daily calorie target to help the AI suggest recipes that fit your goals.
             </Typography>
             <TextField
@@ -392,5 +427,5 @@ export default function UserSettings() {
         </Box>
       </Paper>
     </Container>
-  )
+  );
 }

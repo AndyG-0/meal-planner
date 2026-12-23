@@ -123,11 +123,13 @@ export default function OnboardingTutorial({ open, onClose }) {
       maxWidth="sm"
       fullWidth
       aria-labelledby="tutorial-dialog-title"
-      PaperProps={{
-        sx: {
-          maxHeight: { xs: '90vh', sm: '90vh' },
-          m: { xs: 1, sm: 2 },
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            maxHeight: { xs: '90vh', sm: '90vh' },
+            m: { xs: 1, sm: 2 },
+          },
+        }
       }}
     >
       <DialogTitle id="tutorial-dialog-title" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
@@ -175,7 +177,13 @@ export default function OnboardingTutorial({ open, onClose }) {
           <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
             {currentStep.title}
           </Typography>
-          <Typography variant="body1" color="text.secondary" paragraph sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: "text.secondary",
+              fontSize: { xs: '0.875rem', sm: '1rem' },
+              marginBottom: "16px"
+            }}>
             {currentStep.content}
           </Typography>
         </Box>
@@ -187,7 +195,9 @@ export default function OnboardingTutorial({ open, onClose }) {
                 <ListItemIcon sx={{ minWidth: { xs: 36, sm: 40 } }}>
                   <Favorite color="primary" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                 </ListItemIcon>
-                <ListItemText primary={feature} primaryTypographyProps={{ fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                <ListItemText primary={feature} slotProps={{
+                  primary: { sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } }
+                }} />
               </ListItem>
             ))}
           </List>
