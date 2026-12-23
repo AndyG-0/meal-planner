@@ -145,14 +145,22 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
         )}
 
         {recipe.description && (
-          <Typography variant="body1" paragraph>
+          <Typography variant="body1" sx={{
+            marginBottom: "16px"
+          }}>
             {recipe.description}
           </Typography>
         )}
 
         {/* Tags Section */}
         <Box sx={{ mb: 2 }}>
-          <Box display="flex" alignItems="center" gap={2} mb={1}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mb: 1
+            }}>
             <Typography variant="h6">Tags</Typography>
             <IconButton size="small" onClick={() => setShowAddTag(!showAddTag)}>
               <AddIcon />
@@ -160,7 +168,12 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
           </Box>
           
           {showAddTag && (
-            <Box display="flex" gap={1} mb={2}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+                mb: 2
+              }}>
               <TextField
                 size="small"
                 label="Tag Name"
@@ -187,7 +200,9 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
             </Box>
           )}
 
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} useFlexGap sx={{
+            flexWrap: "wrap"
+          }}>
             {tags.map((tag) => (
               <Chip
                 key={tag.id}
@@ -199,7 +214,9 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
               />
             ))}
             {tags.length === 0 && !showAddTag && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 No tags added yet
               </Typography>
             )}
@@ -210,18 +227,28 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
 
         {/* Ratings Section */}
         <Box sx={{ mb: 2 }}>
-          <Box display="flex" alignItems="center" gap={2} mb={2}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mb: 2
+            }}>
             <Typography variant="h6">Rating</Typography>
             {ratings.length > 0 && (
               <>
                 <Rating value={averageRating} readOnly precision={0.5} />
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>
                   {averageRating.toFixed(1)} ({ratings.length} review{ratings.length !== 1 ? 's' : ''})
                 </Typography>
               </>
             )}
             {ratings.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 No ratings yet
               </Typography>
             )}
@@ -233,7 +260,13 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
               <Typography variant="subtitle2" gutterBottom>
                 Rate this recipe
               </Typography>
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 2,
+                  mb: 2
+                }}>
                 <Rating
                   value={userRating}
                   onChange={(e, newValue) => setUserRating(newValue)}
@@ -275,9 +308,17 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
               {ratings.filter(r => r.review).map((rating, index) => (
                 <Card key={index} variant="outlined" sx={{ mb: 1 }}>
                   <CardContent>
-                    <Box display="flex" alignItems="center" gap={1} mb={1}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        mb: 1
+                      }}>
                       <Rating value={rating.rating} readOnly size="small" />
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                      }}>
                         {rating.user?.username || 'Anonymous'}
                       </Typography>
                     </Box>
@@ -291,7 +332,13 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
 
         <Divider sx={{ my: 2 }} />
 
-        <Box display="flex" gap={2} mb={2} flexWrap="wrap">
+        <Box
+          sx={{
+            display: "flex",
+            gap: 2,
+            mb: 2,
+            flexWrap: "wrap"
+          }}>
           {recipe.category && (
             <Chip label={recipe.category} color="secondary" />
           )}
@@ -320,41 +367,73 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
             </Typography>
             <Grid container spacing={2} sx={{ mb: 2 }}>
               {recipe.nutritional_info.calories && (
-                <Grid item xs={6} sm={3}>
-                  <Typography variant="body2" color="text.secondary">
+                <Grid
+                  size={{
+                    xs: 6,
+                    sm: 3
+                  }}>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     Calories
                   </Typography>
-                  <Typography variant="body1" fontWeight="bold">
+                  <Typography variant="body1" sx={{
+                    fontWeight: "bold"
+                  }}>
                     {recipe.nutritional_info.calories}
                   </Typography>
                 </Grid>
               )}
               {recipe.nutritional_info.protein && (
-                <Grid item xs={6} sm={3}>
-                  <Typography variant="body2" color="text.secondary">
+                <Grid
+                  size={{
+                    xs: 6,
+                    sm: 3
+                  }}>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     Protein
                   </Typography>
-                  <Typography variant="body1" fontWeight="bold">
+                  <Typography variant="body1" sx={{
+                    fontWeight: "bold"
+                  }}>
                     {recipe.nutritional_info.protein}g
                   </Typography>
                 </Grid>
               )}
               {recipe.nutritional_info.carbs && (
-                <Grid item xs={6} sm={3}>
-                  <Typography variant="body2" color="text.secondary">
+                <Grid
+                  size={{
+                    xs: 6,
+                    sm: 3
+                  }}>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     Carbs
                   </Typography>
-                  <Typography variant="body1" fontWeight="bold">
+                  <Typography variant="body1" sx={{
+                    fontWeight: "bold"
+                  }}>
                     {recipe.nutritional_info.carbs}g
                   </Typography>
                 </Grid>
               )}
               {recipe.nutritional_info.fat && (
-                <Grid item xs={6} sm={3}>
-                  <Typography variant="body2" color="text.secondary">
+                <Grid
+                  size={{
+                    xs: 6,
+                    sm: 3
+                  }}>
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     Fat
                   </Typography>
-                  <Typography variant="body1" fontWeight="bold">
+                  <Typography variant="body1" sx={{
+                    fontWeight: "bold"
+                  }}>
                     {recipe.nutritional_info.fat}g
                   </Typography>
                 </Grid>
@@ -386,7 +465,9 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
                           sx={{ mr: 1 }}
                         />
                         {ingredient.notes && (
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                          }}>
                             {ingredient.notes}
                           </Typography>
                         )}
@@ -394,7 +475,7 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
                     }
                   />
                 </ListItem>
-              )
+              );
             } else {
               // Regular ingredient
               return (
@@ -432,5 +513,5 @@ export default function RecipeDetailDialog({ open, onClose, recipe, onRatingSubm
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

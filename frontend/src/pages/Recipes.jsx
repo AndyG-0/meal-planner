@@ -238,7 +238,7 @@ export default function Recipes() {
     try {
       const response = await recipeService.checkFeature('ai_recipe_creation')
       setAiEnabled(response.enabled)
-    } catch (err) {
+    } catch {
       // Feature not available
       setAiEnabled(false)
     }
@@ -585,19 +585,39 @@ export default function Recipes() {
 
   if (loading && recipes.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "400px"
+        }}>
         <CircularProgress />
       </Box>
-    )
+    );
   }
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={2} mb={3} flexWrap="wrap">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 2,
+          mb: 3,
+          flexWrap: "wrap"
+        }}>
         <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
           Menu Items
         </Typography>
-        <Box display="flex" gap={1} flexWrap="wrap" justifyContent={{ xs: 'flex-start', sm: 'flex-end' }}>
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            flexWrap: "wrap",
+            justifyContent: { xs: 'flex-start', sm: 'flex-end' }
+          }}>
           <Button
             variant="outlined"
             startIcon={<ImportIcon />}
@@ -647,7 +667,13 @@ export default function Recipes() {
 
       {/* Search and Filters */}
       <Box sx={{ mb: 3 }}>
-        <Box display="flex" gap={1} mb={2} flexWrap="wrap">
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            mb: 2,
+            flexWrap: "wrap"
+          }}>
           <TextField
             fullWidth
             placeholder="Search menu items..."
@@ -655,10 +681,12 @@ export default function Recipes() {
             onChange={(e) => setSearchTerm(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
             size="small"
-            InputProps={{
-              startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-            }}
             sx={{ minWidth: '200px', flexGrow: 1 }}
+            slotProps={{
+              input: {
+                startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+              }
+            }}
           />
           <Button variant="contained" onClick={handleSearch} sx={{ whiteSpace: 'nowrap' }}>
             Search
@@ -668,7 +696,12 @@ export default function Recipes() {
         {/* Advanced Filters */}
         <Accordion>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Box display="flex" alignItems="center" gap={1}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1
+              }}>
               <FilterIcon />
               <Typography sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
                 Advanced Filters
@@ -686,7 +719,12 @@ export default function Recipes() {
           <AccordionDetails>
             <Grid container spacing={2}>
               {/* Category Filter */}
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 4
+                }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -708,7 +746,12 @@ export default function Recipes() {
               </Grid>
 
               {/* Difficulty Filter */}
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 4
+                }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Difficulty</InputLabel>
                   <Select
@@ -729,7 +772,12 @@ export default function Recipes() {
               </Grid>
 
               {/* Max Prep Time */}
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 4
+                }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -737,12 +785,19 @@ export default function Recipes() {
                   label="Max Prep Time (minutes)"
                   value={maxPrepTime}
                   onChange={(e) => setMaxPrepTime(e.target.value)}
-                  inputProps={{ min: 0 }}
+                  slotProps={{
+                    htmlInput: { min: 0 }
+                  }}
                 />
               </Grid>
 
               {/* Max Cook Time */}
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 4
+                }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -750,12 +805,18 @@ export default function Recipes() {
                   label="Max Cook Time (minutes)"
                   value={maxCookTime}
                   onChange={(e) => setMaxCookTime(e.target.value)}
-                  inputProps={{ min: 0 }}
+                  slotProps={{
+                    htmlInput: { min: 0 }
+                  }}
                 />
               </Grid>
 
               {/* Tags Filter */}
-              <Grid item xs={12} md={8}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 8
+                }}>
                 <Autocomplete
                   multiple
                   options={allTagsList}
@@ -773,12 +834,12 @@ export default function Recipes() {
                       placeholder="Select tags..."
                     />
                   )}
-                  renderTags={(value, getTagProps) =>
+                  renderValue={(value, getItemProps) =>
                     value.map((option, index) => (
                       <Chip
                         key={option.name}
                         label={option.name}
-                        {...getTagProps({ index })}
+                        {...getItemProps({ index })}
                         size="small"
                       />
                     ))
@@ -787,8 +848,14 @@ export default function Recipes() {
               </Grid>
 
               {/* Clear Filters Button */}
-              <Grid item xs={12}>
-                <Box display="flex" justifyContent="space-between" flexWrap="wrap" gap={1}>
+              <Grid size={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 1
+                  }}>
                   <Button 
                     onClick={handleClearFilters}
                     size="small"
@@ -836,7 +903,13 @@ export default function Recipes() {
           const isFavorited = recipe.is_favorite || false
 
           return (
-            <Grid item xs={12} sm={6} lg={4} key={recipe.id}>
+            <Grid
+              key={recipe.id}
+              size={{
+                xs: 12,
+                sm: 6,
+                lg: 4
+              }}>
               <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 {recipe.image_url ? (
                   <CardMedia
@@ -867,7 +940,9 @@ export default function Recipes() {
                   onClick={() => handleViewDetails(recipe)}
                 >
                   <Restaurant sx={{ fontSize: 40, color: 'grey.400' }} />
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     No Image
                   </Typography>
                 </Box>
@@ -881,10 +956,18 @@ export default function Recipes() {
                   >
                     {recipe.title}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" noWrap>
+                  <Typography variant="body2" noWrap sx={{
+                    color: "text.secondary"
+                  }}>
                     {recipe.description}
                   </Typography>
-                  <Box display="flex" gap={0.5} mt={1} flexWrap="wrap">
+                  <Box
+                    sx={{
+                      display: "flex",
+                      gap: 0.5,
+                      mt: 1,
+                      flexWrap: "wrap"
+                    }}>
                     {recipe.category && (
                       <Chip label={recipe.category} size="small" color="secondary" />
                     )}
@@ -907,7 +990,13 @@ export default function Recipes() {
                     )}
                   </Box>
                   {recipe.tags && recipe.tags.length > 0 && (
-                    <Box display="flex" gap={0.5} mt={1} flexWrap="wrap">
+                    <Box
+                      sx={{
+                        display: "flex",
+                        gap: 0.5,
+                        mt: 1,
+                        flexWrap: "wrap"
+                      }}>
                       {recipe.tags.slice(0, 3).map((tag) => (
                         <Chip
                           key={tag.id}
@@ -940,13 +1029,18 @@ export default function Recipes() {
                 </CardActions>
               </Card>
             </Grid>
-          )
+          );
         })}
       </Grid>
 
       {/* Load More Button */}
       {hasMore && (
-        <Box display="flex" justifyContent="center" mt={4}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: 4
+          }}>
           <Button
             variant="outlined"
             onClick={loadMoreRecipes}
@@ -960,7 +1054,12 @@ export default function Recipes() {
 
       {/* Loading indicator for infinite scroll */}
       {loadingMore && (
-        <Box display="flex" justifyContent="center" mt={2}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: 2
+          }}>
           <CircularProgress />
         </Box>
       )}
@@ -994,7 +1093,12 @@ export default function Recipes() {
       <Dialog open={importDialogOpen} onClose={() => setImportDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Import Menu Items</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2
+            }}>
             Select a JSON file containing menu items to import.
           </Typography>
           <input
@@ -1039,6 +1143,6 @@ export default function Recipes() {
         recipeName={imageValidationError?.recipeName}
       />
     </Box>
-  )
+  );
 }
 

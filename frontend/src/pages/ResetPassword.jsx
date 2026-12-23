@@ -79,7 +79,13 @@ export default function ResetPassword() {
           <Typography component="h1" variant="h5" align="center" gutterBottom>
             Reset Password
           </Typography>
-          <Typography variant="body2" color="text.secondary" align="center" sx={{ mb: 2 }}>
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{
+              color: "text.secondary",
+              mb: 2
+            }}>
             Enter your new password below. If an administrator reset your password, you must change it here.
           </Typography>
           
@@ -143,5 +149,5 @@ export default function ResetPassword() {
         </Paper>
       </Box>
     </Container>
-  )
+  );
 }

@@ -202,7 +202,13 @@ export default function CalendarManagement() {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2
+        }}>
         <Typography variant="h4">
           Calendar Management
         </Typography>
@@ -228,8 +234,10 @@ export default function CalendarManagement() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           onKeyPress={handleSearchKeyPress}
-          InputProps={{
-            startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+          slotProps={{
+            input: {
+              startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+            }
           }}
         />
         <Button
@@ -270,7 +278,9 @@ export default function CalendarManagement() {
               calendars.map((calendar) => (
                 <TableRow key={calendar.id} hover>
                   <TableCell>
-                    <Typography variant="body1" fontWeight="medium">
+                    <Typography variant="body1" sx={{
+                      fontWeight: "medium"
+                    }}>
                       {calendar.name}
                     </Typography>
                   </TableCell>
@@ -419,5 +429,5 @@ export default function CalendarManagement() {
         onCalendarCreated={handleCalendarCreated}
       />
     </Box>
-  )
+  );
 }

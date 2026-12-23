@@ -8,7 +8,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  ListItemSecondaryAction,
   IconButton,
   Dialog,
   DialogTitle,
@@ -210,8 +209,19 @@ export default function Groups() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-        <Box display="flex" alignItems="center" gap={2}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 3
+        }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2
+          }}>
           <GroupIcon sx={{ fontSize: 40 }} />
           <Typography variant="h4" component="h1">
             My Groups
@@ -244,7 +254,11 @@ export default function Groups() {
           <Typography variant="h6" gutterBottom>
             No Groups Yet
           </Typography>
-          <Typography color="text.secondary" paragraph>
+          <Typography
+            sx={{
+              color: "text.secondary",
+              marginBottom: "16px"
+            }}>
             Create a group to share recipes and meal plans with others
           </Typography>
           <Button
@@ -258,22 +272,49 @@ export default function Groups() {
       ) : (
         <Grid container spacing={3}>
           {groups.map((group) => (
-            <Grid item xs={12} sm={6} md={4} key={group.id}>
+            <Grid
+              key={group.id}
+              size={{
+                xs: 12,
+                sm: 6,
+                md: 4
+              }}>
               <Card>
                 <CardContent>
-                  <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                    <Box display="flex" alignItems="center" gap={1}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      mb: 2
+                    }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1
+                      }}>
                       <GroupIcon color="primary" />
                       <Typography variant="h6">{group.name}</Typography>
                     </Box>
                   </Box>
-                  <Box display="flex" alignItems="center" gap={1} mb={1}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      mb: 1
+                    }}>
                     <PersonIcon fontSize="small" color="action" />
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                      color: "text.secondary"
+                    }}>
                       {group.member_count || 0} members
                     </Typography>
                   </Box>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>
                     Created: {new Date(group.created_at).toLocaleDateString()}
                   </Typography>
                 </CardContent>
@@ -349,17 +390,26 @@ export default function Groups() {
         fullWidth
       >
         <DialogTitle>
-          <Box display="flex" alignItems="center" gap={1}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1
+            }}>
             <GroupIcon />
             {viewingGroup?.name}
           </Box>
         </DialogTitle>
         <DialogContent>
-          <Box mb={3}>
+          <Box sx={{
+            mb: 3
+          }}>
             <Typography variant="subtitle2" gutterBottom>
               Group Information
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               Created: {viewingGroup && new Date(viewingGroup.created_at).toLocaleString()}
             </Typography>
           </Box>
@@ -367,7 +417,13 @@ export default function Groups() {
           <Divider sx={{ my: 2 }} />
 
           <Box>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 2
+              }}>
               <Typography variant="subtitle2">
                 Members ({groupMembers.length})
               </Typography>
@@ -382,27 +438,16 @@ export default function Groups() {
             </Box>
 
             {groupMembers.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 No members yet
               </Typography>
             ) : (
               <List>
                 {groupMembers.map((member) => (
-                  <ListItem key={member.id}>
-                    <ListItemText
-                      primary={member.user?.username || `User #${member.user_id}`}
-                      secondary={
-                        <Box>
-                          <Chip label={member.role} size="small" sx={{ mr: 1 }} />
-                          {member.user?.email && (
-                            <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
-                              {member.user.email}
-                            </Typography>
-                          )}
-                        </Box>
-                      }
-                    />
-                    <ListItemSecondaryAction>
+                  <ListItem key={member.id}
+                    secondaryAction={
                       <IconButton
                         edge="end"
                         onClick={() => handleRemoveMember(member.id)}
@@ -410,7 +455,26 @@ export default function Groups() {
                       >
                         <DeleteIcon />
                       </IconButton>
-                    </ListItemSecondaryAction>
+                    }
+                  >
+                    <ListItemText
+                      primary={member.user?.username || `User #${member.user_id}`}
+                      secondary={
+                        <Box>
+                          <Chip label={member.role} size="small" sx={{ mr: 1 }} />
+                          {member.user?.email && (
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: "text.secondary",
+                                ml: 1
+                              }}>
+                              {member.user.email}
+                            </Typography>
+                          )}
+                        </Box>
+                      }
+                    />
                   </ListItem>
                 ))}
               </List>
@@ -452,14 +516,18 @@ export default function Groups() {
                   {...params}
                   label="Search for user"
                   helperText="Type at least 2 characters to search"
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {searchLoading ? <CircularProgress color="inherit" size={20} /> : null}
-                        {params.InputProps.endAdornment}
-                      </>
-                    ),
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      endAdornment: (
+                        <>
+                          {searchLoading ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.slotProps.input.endAdornment}
+                        </>
+                      ),
+                    }
                   }}
                 />
               )}
@@ -478,7 +546,13 @@ export default function Groups() {
             </FormControl>
 
             {newMemberRole === 'admin' && (
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  mt: 1,
+                  display: 'block'
+                }}>
                 Admins can edit and delete group content
               </Typography>
             )}
@@ -502,5 +576,5 @@ export default function Groups() {
         </DialogActions>
       </Dialog>
     </Container>
-  )
+  );
 }

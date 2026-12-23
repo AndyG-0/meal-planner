@@ -119,15 +119,31 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
 
   return (
     <>
-      <Box display="flex" alignItems="center" gap={2} mb={2}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          mb: 2
+        }}>
         {currentLocation ? (
-          <Box display="flex" alignItems="center" gap={1} flex={1}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flex: 1
+            }}>
             <Store color="primary" />
             <Box>
-              <Typography variant="body2" fontWeight="bold">
+              <Typography variant="body2" sx={{
+                fontWeight: "bold"
+              }}>
                 {currentLocation.location_name}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 {currentLocation.location_data?.city}, {currentLocation.location_data?.state}{' '}
                 {currentLocation.location_data?.zip_code}
               </Typography>
@@ -161,15 +177,22 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
             </Alert>
           )}
 
-          <Box display="flex" gap={1} mb={2}>
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              mb: 2
+            }}>
             <TextField
               fullWidth
               label="ZIP Code"
               value={zipCode}
               onChange={(e) => setZipCode(e.target.value)}
               onKeyPress={handleKeyPress}
-              inputProps={{ maxLength: 5 }}
               disabled={loading}
+              slotProps={{
+                htmlInput: { maxLength: 5 }
+              }}
             />
             <Button
               variant="contained"
@@ -181,7 +204,12 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
           </Box>
 
           {loading && locations.length === 0 && (
-            <Box display="flex" justifyContent="center" py={4}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                py: 4
+              }}>
               <CircularProgress />
             </Box>
           )}
@@ -248,5 +276,5 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
         </DialogActions>
       </Dialog>
     </>
-  )
+  );
 }

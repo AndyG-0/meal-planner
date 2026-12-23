@@ -388,7 +388,13 @@ export default function Calendar() {
   if (!selectedCalendar) {
     return (
       <Box>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mb: 3
+          }}>
           <Typography variant="h4">
             Meal Calendar
           </Typography>
@@ -411,13 +417,27 @@ export default function Calendar() {
           onCalendarCreated={handleCalendarCreated}
         />
       </Box>
-    )
+    );
   }
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={2} mb={3} flexWrap="wrap">
-        <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 2,
+          mb: 3,
+          flexWrap: "wrap"
+        }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            flexWrap: "wrap"
+          }}>
           <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>{selectedCalendar?.name || 'Meal Calendar'}</Typography>
           <Button
             variant="outlined"
@@ -435,7 +455,13 @@ export default function Calendar() {
             New
           </Button>
         </Box>
-        <Box display="flex" gap={1} alignItems="center" flexWrap="wrap">
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            alignItems: "center",
+            flexWrap: "wrap"
+          }}>
           <Button
             variant="contained"
             size="small"
@@ -458,7 +484,14 @@ export default function Calendar() {
         </Box>
       </Box>
 
-      <Box display="flex" gap={1} alignItems="center" justifyContent="center" mb={3}>
+      <Box
+        sx={{
+          display: "flex",
+          gap: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          mb: 3
+        }}>
         <IconButton onClick={handlePreviousWeek} size="small">
           <ChevronLeft />
         </IconButton>
@@ -478,7 +511,12 @@ export default function Calendar() {
       )}
 
       {loading ? (
-        <Box display="flex" justifyContent="center" p={4}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            p: 4
+          }}>
           <CircularProgress />
         </Box>
       ) : (
@@ -489,10 +527,14 @@ export default function Calendar() {
               <Card key={day.toISOString()} sx={{ mb: 2 }}>
                 <CardContent>
                   <Box sx={{ mb: 2, pb: 1, borderBottom: '1px solid #eee' }}>
-                    <Typography variant="h6" fontWeight="bold">
+                    <Typography variant="h6" sx={{
+                      fontWeight: "bold"
+                    }}>
                       {format(day, 'EEEE')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                      color: "text.secondary"
+                    }}>
                       {format(day, 'MMMM d, yyyy')}
                     </Typography>
                   </Box>
@@ -502,7 +544,12 @@ export default function Calendar() {
                     return (
                       <Box key={mealType} sx={{ mb: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                          <Typography variant="subtitle2" fontWeight="bold" textTransform="capitalize">
+                          <Typography
+                            variant="subtitle2"
+                            sx={{
+                              fontWeight: "bold",
+                              textTransform: "capitalize"
+                            }}>
                             {mealType}
                           </Typography>
                           {selectedCalendar?.can_edit && (
@@ -549,12 +596,18 @@ export default function Calendar() {
                             ))}
                           </Box>
                         ) : (
-                          <Typography variant="caption" color="text.secondary" sx={{ ml: 1, display: 'block' }}>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              color: "text.secondary",
+                              ml: 1,
+                              display: 'block'
+                            }}>
                             No meals planned
                           </Typography>
                         )}
                       </Box>
-                    )
+                    );
                   })}
                 </CardContent>
               </Card>
@@ -564,20 +617,44 @@ export default function Calendar() {
           {/* Desktop View - Table Layout */}
           <Box sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
             <Grid container spacing={1} sx={{ minWidth: { sm: 1200 } }}>
-              <Grid item xs={12} sm={1.5}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 1.5
+                }}>
                 <Paper sx={{ p: { xs: 0.5, sm: 1 }, minHeight: { xs: 60, sm: 100 } }}>
-                  <Typography variant="subtitle2" fontWeight="bold" sx={{ fontSize: { xs: '0.75rem', sm: 'inherit' } }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: "bold",
+                      fontSize: { xs: '0.75rem', sm: 'inherit' }
+                    }}>
                     Meal Type
                   </Typography>
                 </Paper>
               </Grid>
               {Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i)).map((day) => (
-                <Grid item xs={12} sm={1.5} key={day.toISOString()}>
+                <Grid
+                  key={day.toISOString()}
+                  size={{
+                    xs: 12,
+                    sm: 1.5
+                  }}>
                   <Paper sx={{ p: { xs: 0.5, sm: 1 }, textAlign: 'center', minHeight: { xs: 60, sm: 100 } }}>
-                    <Typography variant="subtitle2" fontWeight="bold" sx={{ fontSize: { xs: '0.75rem', sm: 'inherit' } }}>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{
+                        fontWeight: "bold",
+                        fontSize: { xs: '0.75rem', sm: 'inherit' }
+                      }}>
                       {format(day, 'EEE')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: 'inherit' } }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "text.secondary",
+                        fontSize: { xs: '0.65rem', sm: 'inherit' }
+                      }}>
                       {format(day, 'MMM d')}
                     </Typography>
                   </Paper>
@@ -585,15 +662,20 @@ export default function Calendar() {
               ))}
 
               {MEAL_TYPES.map((mealType) => (
-                <Grid container item spacing={1} key={mealType}>
-                  <Grid item xs={12} sm={1.5}>
+                <Grid container size={12} spacing={1} key={mealType}>
+                  <Grid
+                    size={{
+                      xs: 12,
+                      sm: 1.5
+                    }}>
                     <Paper sx={{ p: { xs: 1, sm: 2 }, minHeight: { xs: 100, sm: 150 } }}>
                       <Typography
                         variant="subtitle2"
-                        fontWeight="bold"
-                        textTransform="capitalize"
-                        sx={{ fontSize: { xs: '0.75rem', sm: 'inherit' } }}
-                      >
+                        sx={{
+                          fontWeight: "bold",
+                          textTransform: "capitalize",
+                          fontSize: { xs: '0.75rem', sm: 'inherit' }
+                        }}>
                         {mealType}
                       </Typography>
                     </Paper>
@@ -601,7 +683,7 @@ export default function Calendar() {
                   {Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i)).map((day) => {
                     const dayMeals = getMealsForDateAndType(day, mealType)
                     return (
-                      <Grid item xs={1.5} key={`${day.toISOString()}-${mealType}`}>
+                      <Grid key={`${day.toISOString()}-${mealType}`} size={1.5}>
                         <Paper
                           sx={{
                             p: 1,
@@ -645,20 +727,22 @@ export default function Calendar() {
                             })}
                             {dayMeals.length === 0 ? (
                               <Box
-                                display="flex"
-                                alignItems="center"
-                                justifyContent="center"
-                                minHeight={100}
-                              >
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  minHeight: 100
+                                }}>
                                 <AddIcon color="action" />
                               </Box>
                             ) : (
                               <Box
-                                display="flex"
-                                alignItems="center"
-                                justifyContent="center"
-                                sx={{ mt: 0.5 }}
-                              >
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  mt: 0.5
+                                }}>
                                 <IconButton
                                   size="small"
                                   color="primary"
@@ -674,7 +758,7 @@ export default function Calendar() {
                           </Box>
                         </Paper>
                       </Grid>
-                    )
+                    );
                   })}
                 </Grid>
               ))}
@@ -709,7 +793,9 @@ export default function Calendar() {
             value={prepopulateConfig.start_date}
             onChange={(e) => setPrepopulateConfig({ ...prepopulateConfig, start_date: e.target.value })}
             margin="normal"
-            InputLabelProps={{ shrink: true }}
+            slotProps={{
+              inputLabel: { shrink: true }
+            }}
           />
           
           <FormControl fullWidth margin="normal">
@@ -780,7 +866,9 @@ export default function Calendar() {
             value={prepopulateConfig.snacks_per_day}
             onChange={(e) => setPrepopulateConfig({ ...prepopulateConfig, snacks_per_day: e.target.value })}
             margin="normal"
-            inputProps={{ min: 0, max: 5 }}
+            slotProps={{
+              htmlInput: { min: 0, max: 5 }
+            }}
           />
 
           <TextField
@@ -790,7 +878,9 @@ export default function Calendar() {
             value={prepopulateConfig.desserts_per_day}
             onChange={(e) => setPrepopulateConfig({ ...prepopulateConfig, desserts_per_day: e.target.value })}
             margin="normal"
-            inputProps={{ min: 0, max: 3 }}
+            slotProps={{
+              htmlInput: { min: 0, max: 3 }
+            }}
           />
 
           <FormControl fullWidth margin="normal">
@@ -874,8 +964,10 @@ export default function Calendar() {
             value={copyConfig.source_date}
             onChange={(e) => setCopyConfig({ ...copyConfig, source_date: e.target.value })}
             margin="normal"
-            InputLabelProps={{ shrink: true }}
             helperText={`Copy meals from this ${copyConfig.period}`}
+            slotProps={{
+              inputLabel: { shrink: true }
+            }}
           />
           
           <TextField
@@ -885,8 +977,10 @@ export default function Calendar() {
             value={copyConfig.target_date}
             onChange={(e) => setCopyConfig({ ...copyConfig, target_date: e.target.value })}
             margin="normal"
-            InputLabelProps={{ shrink: true }}
             helperText={`Paste meals to this ${copyConfig.period}`}
+            slotProps={{
+              inputLabel: { shrink: true }
+            }}
           />
 
           <FormControlLabel
@@ -933,7 +1027,12 @@ export default function Calendar() {
           </Box>
 
           {loadingCalendars ? (
-            <Box display="flex" justifyContent="center" p={3}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                p: 3
+              }}>
               <CircularProgress />
             </Box>
           ) : availableCalendars.length === 0 ? (
@@ -952,12 +1051,24 @@ export default function Calendar() {
                   }}
                   onClick={() => handleSelectCalendar(cal)}
                 >
-                  <Box display="flex" justifyContent="space-between" alignItems="center">
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center"
+                    }}>
                     <Box>
-                      <Typography variant="body1" fontWeight="medium">
+                      <Typography variant="body1" sx={{
+                        fontWeight: "medium"
+                      }}>
                         {cal.name}
                       </Typography>
-                      <Box display="flex" gap={1} mt={0.5}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 1,
+                          mt: 0.5
+                        }}>
                         <Chip
                           label={cal.visibility}
                           size="small"
@@ -996,6 +1107,6 @@ export default function Calendar() {
         </DialogActions>
       </Dialog>
     </Box>
-  )
+  );
 }
 

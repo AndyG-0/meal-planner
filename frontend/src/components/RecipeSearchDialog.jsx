@@ -191,10 +191,12 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 handleSearch()
               }
             }}
-            InputProps={{
-              startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-            }}
             sx={{ mb: 2 }}
+            slotProps={{
+              input: {
+                startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+              }
+            }}
           />
 
           {/* Quick Add Section */}
@@ -271,7 +273,12 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
           {/* Advanced Filters */}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Box display="flex" alignItems="center" gap={1}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1
+                }}>
                 <FilterIcon />
                 <Typography>
                   Advanced Filters
@@ -289,7 +296,11 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
             <AccordionDetails>
               <Grid container spacing={2}>
                 {/* Category Filter */}
-                <Grid item xs={12} sm={6}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   <FormControl fullWidth>
                     <InputLabel>Category</InputLabel>
                     <Select
@@ -310,7 +321,11 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 </Grid>
 
                 {/* Difficulty Filter */}
-                <Grid item xs={12} sm={6}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   <FormControl fullWidth>
                     <InputLabel>Difficulty</InputLabel>
                     <Select
@@ -331,7 +346,7 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 </Grid>
 
                 {/* Tags Filter */}
-                <Grid item xs={12}>
+                <Grid size={12}>
                   <Autocomplete
                     multiple
                     options={allTagsList}
@@ -348,12 +363,12 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                         placeholder="Select tags..."
                       />
                     )}
-                    renderTags={(value, getTagProps) =>
+                    renderValue={(value, getItemProps) =>
                       value.map((option, index) => (
                         <Chip
                           key={option.name}
                           label={option.name}
-                          {...getTagProps({ index })}
+                          {...getItemProps({ index })}
                           size="small"
                         />
                       ))
@@ -362,31 +377,47 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 </Grid>
 
                 {/* Time Filters */}
-                <Grid item xs={12} sm={6}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   <TextField
                     fullWidth
                     type="number"
                     label="Max Prep Time (minutes)"
                     value={maxPrepTime}
                     onChange={(e) => setMaxPrepTime(e.target.value)}
-                    inputProps={{ min: 0 }}
+                    slotProps={{
+                      htmlInput: { min: 0 }
+                    }}
                   />
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 6
+                  }}>
                   <TextField
                     fullWidth
                     type="number"
                     label="Max Cook Time (minutes)"
                     value={maxCookTime}
                     onChange={(e) => setMaxCookTime(e.target.value)}
-                    inputProps={{ min: 0 }}
+                    slotProps={{
+                      htmlInput: { min: 0 }
+                    }}
                   />
                 </Grid>
 
                 {/* Clear Filters Button */}
-                <Grid item xs={12}>
-                  <Box display="flex" justifyContent="space-between">
+                <Grid size={12}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between"
+                    }}>
                     <Button 
                       onClick={handleClearFilters} 
                       disabled={!hasActiveFilters}
@@ -409,16 +440,31 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
           {/* Results */}
           <Box sx={{ mt: 2 }}>
             {loading ? (
-              <Box display="flex" justifyContent="center" p={3}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  p: 3
+                }}>
                 <CircularProgress />
               </Box>
             ) : recipes.length === 0 ? (
-              <Typography color="text.secondary" align="center" sx={{ py: 3 }}>
+              <Typography
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                  py: 3
+                }}>
                 {searchTerm || hasActiveFilters ? 'No recipes found. Try adjusting your search.' : 'Start searching to see recipes.'}
               </Typography>
             ) : (
               <>
-                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                <Typography
+                  variant="subtitle2"
+                  sx={{
+                    color: "text.secondary",
+                    mb: 1
+                  }}>
                   {recipes.length} recipe{recipes.length !== 1 ? 's' : ''} found
                 </Typography>
                 <List sx={{ maxHeight: 400, overflow: 'auto' }}>
@@ -486,5 +532,5 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
         </Button>
       </DialogActions>
     </Dialog>
-  )
+  );
 }

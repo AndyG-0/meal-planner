@@ -554,7 +554,12 @@ export default function AdminDashboard() {
 
   return (
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
-      <Box display="flex" alignItems="center" mb={3}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          mb: 3
+        }}>
         <AdminIcon sx={{ fontSize: 40, mr: 2 }} />
         <Typography variant="h4" component="h1">
           Admin Dashboard
@@ -575,10 +580,20 @@ export default function AdminDashboard() {
 
       {/* Statistics Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 3
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" justifyContent="space-between">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Users
@@ -591,10 +606,20 @@ export default function AdminDashboard() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 3
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" justifyContent="space-between">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Menu Items
@@ -607,10 +632,20 @@ export default function AdminDashboard() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 3
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" justifyContent="space-between">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Calendars
@@ -623,10 +658,20 @@ export default function AdminDashboard() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 3
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" justifyContent="space-between">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Groups
@@ -642,10 +687,20 @@ export default function AdminDashboard() {
 
       {/* Version Info */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Card>
             <CardContent>
-              <Box display="flex" alignItems="center" justifyContent="space-between">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     App Version
@@ -746,8 +801,14 @@ export default function AdminDashboard() {
         <TabPanel value={activeTab} index={1}>
           {/* Recipe Filters */}
           <Box sx={{ mb: 3 }}>
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} md={4}>
+            <Grid container spacing={2} sx={{
+              alignItems: "center"
+            }}>
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 4
+                }}>
                 <TextField
                   fullWidth
                   size="small"
@@ -758,7 +819,12 @@ export default function AdminDashboard() {
                 />
               </Grid>
               
-              <Grid item xs={12} sm={4} md={2}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 4,
+                  md: 2
+                }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -778,7 +844,12 @@ export default function AdminDashboard() {
                 </FormControl>
               </Grid>
               
-              <Grid item xs={12} sm={4} md={2}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 4,
+                  md: 2
+                }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Difficulty</InputLabel>
                   <Select
@@ -794,7 +865,12 @@ export default function AdminDashboard() {
                 </FormControl>
               </Grid>
               
-              <Grid item xs={12} sm={4} md={2}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 4,
+                  md: 2
+                }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Visibility</InputLabel>
                   <Select
@@ -810,7 +886,12 @@ export default function AdminDashboard() {
                 </FormControl>
               </Grid>
               
-              <Grid item xs={12} sm={6} md={1}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 1
+                }}>
                 <Button
                   fullWidth
                   variant="contained"
@@ -821,7 +902,12 @@ export default function AdminDashboard() {
                 </Button>
               </Grid>
               
-              <Grid item xs={12} sm={6} md={1}>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 1
+                }}>
                 <Button
                   fullWidth
                   variant="outlined"
@@ -903,7 +989,12 @@ export default function AdminDashboard() {
           
           {/* Load More button for recipes */}
           {recipesHasMore && (
-            <Box display="flex" justifyContent="center" mt={3}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                mt: 3
+              }}>
               <Button
                 variant="outlined"
                 onClick={loadMoreRecipes}
@@ -916,8 +1007,15 @@ export default function AdminDashboard() {
           )}
           
           {!recipesHasMore && recipes.length > 0 && (
-            <Box display="flex" justifyContent="center" mt={3}>
-              <Typography variant="body2" color="text.secondary">
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                mt: 3
+              }}>
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 Showing all {recipes.length} recipes
               </Typography>
             </Box>
@@ -1019,7 +1117,7 @@ export default function AdminDashboard() {
         <TabPanel value={activeTab} index={4}>
           <Grid container spacing={3}>
             {/* Feature Toggles Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1074,7 +1172,7 @@ export default function AdminDashboard() {
             </Grid>
 
             {/* OpenAI Settings Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1092,12 +1190,14 @@ export default function AdminDashboard() {
                         margin="normal"
                         placeholder="sk-..."
                         helperText={openaiSettings.has_api_key ? "API key is set (enter new key to update)" : "Your OpenAI API key (kept secure)"}
-                        InputProps={{
-                          endAdornment: openaiSettings.has_api_key && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" titleAccess="API key is configured" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: openaiSettings.has_api_key && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" titleAccess="API key is configured" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
                       <FormControl fullWidth margin="normal">
@@ -1156,7 +1256,7 @@ export default function AdminDashboard() {
             </Grid>
 
             {/* Email Settings Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1174,12 +1274,14 @@ export default function AdminDashboard() {
                         margin="normal"
                         placeholder="SG...."
                         helperText={emailSettings.has_sendgrid_key ? "SendGrid API key is set (enter new key to update)" : "Your SendGrid API key (kept secure)"}
-                        InputProps={{
-                          endAdornment: emailSettings.has_sendgrid_key && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" titleAccess="SendGrid API key is configured" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: emailSettings.has_sendgrid_key && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" titleAccess="SendGrid API key is configured" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
                       <TextField
@@ -1206,7 +1308,7 @@ export default function AdminDashboard() {
             </Grid>
 
             {/* Session Settings Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1225,9 +1327,11 @@ export default function AdminDashboard() {
                           value={sessionSettings.session_ttl_value || 90}
                           onChange={(e) => setSessionSettings({ ...sessionSettings, session_ttl_value: parseInt(e.target.value) || 1 })}
                           margin="normal"
-                          inputProps={{ min: 1, max: 365 }}
                           sx={{ flexGrow: 1 }}
                           helperText="Enter a value between 1 and 365"
+                          slotProps={{
+                            htmlInput: { min: 1, max: 365 }
+                          }}
                         />
                         <FormControl margin="normal" sx={{ minWidth: 120 }}>
                           <InputLabel id="session-unit-label">Unit</InputLabel>
@@ -1262,7 +1366,7 @@ export default function AdminDashboard() {
             </Grid>
 
             {/* Kroger API Settings Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1286,12 +1390,14 @@ export default function AdminDashboard() {
                         onChange={(e) => setKrogerSettings({ ...krogerSettings, client_id: e.target.value })}
                         margin="normal"
                         helperText="Client ID for catalog and location APIs"
-                        InputProps={{
-                          endAdornment: krogerSettings.has_client_credentials && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: krogerSettings.has_client_credentials && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
                       <TextField
@@ -1302,12 +1408,14 @@ export default function AdminDashboard() {
                         onChange={(e) => setKrogerSettings({ ...krogerSettings, client_secret: e.target.value })}
                         margin="normal"
                         helperText="Client Secret for catalog and location APIs"
-                        InputProps={{
-                          endAdornment: krogerSettings.has_client_credentials && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: krogerSettings.has_client_credentials && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
 
@@ -1322,12 +1430,14 @@ export default function AdminDashboard() {
                         onChange={(e) => setKrogerSettings({ ...krogerSettings, oauth_client_id: e.target.value })}
                         margin="normal"
                         helperText="OAuth Client ID for cart and identity APIs"
-                        InputProps={{
-                          endAdornment: krogerSettings.has_oauth_credentials && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: krogerSettings.has_oauth_credentials && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
                       <TextField
@@ -1338,12 +1448,14 @@ export default function AdminDashboard() {
                         onChange={(e) => setKrogerSettings({ ...krogerSettings, oauth_client_secret: e.target.value })}
                         margin="normal"
                         helperText="OAuth Client Secret for cart and identity APIs"
-                        InputProps={{
-                          endAdornment: krogerSettings.has_oauth_credentials && (
-                            <InputAdornment position="end">
-                              <CheckCircleIcon color="success" />
-                            </InputAdornment>
-                          ),
+                        slotProps={{
+                          input: {
+                            endAdornment: krogerSettings.has_oauth_credentials && (
+                              <InputAdornment position="end">
+                                <CheckCircleIcon color="success" />
+                              </InputAdornment>
+                            ),
+                          }
                         }}
                       />
                       <TextField
@@ -1451,7 +1563,7 @@ export default function AdminDashboard() {
             </Grid>
 
             {/* Blocked Image Domains Section */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -1843,5 +1955,5 @@ export default function AdminDashboard() {
         </DialogActions>
       </Dialog>
     </Container>
-  )
+  );
 }
