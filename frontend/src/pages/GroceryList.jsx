@@ -1229,13 +1229,13 @@ export default function GroceryList() {
               label="Date From"
               value={dateFrom}
               onChange={(date) => setDateFrom(date)}
-              renderInput={(params) => <TextField {...params} fullWidth sx={{ mb: 2 }} />}
+              slotProps={{ textField: { fullWidth: true, sx: { mb: 2 } } }}
             />
             <DatePicker
               label="Date To"
               value={dateTo}
               onChange={(date) => setDateTo(date)}
-              renderInput={(params) => <TextField {...params} fullWidth />}
+              slotProps={{ textField: { fullWidth: true } }}
             />
           </DialogContent>
           <DialogActions>
