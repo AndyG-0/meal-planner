@@ -54,12 +54,129 @@ target-version = "py311"
 select = ["E", "F", "I", "N", "W", "UP"]
 ignore = ["E501"]  # Ignore line too long
 
+[tool.ruff.format]
+# Format baseline: files that predate the `ruff format --check` step in CI.
+# Remove a line once that file has been formatted with `ruff format`.
+exclude = [
+    "app/api/v1/endpoints/admin.py",
+    "app/api/v1/endpoints/auth.py",
+    "app/api/v1/endpoints/calendars.py",
+    "app/api/v1/endpoints/grocery_lists.py",
+    "app/api/v1/endpoints/groups.py",
+    "app/api/v1/endpoints/kroger.py",
+    "app/api/v1/endpoints/recipes.py",
+    "app/logging_config.py",
+    "app/main.py",
+    "app/middleware/rate_limit.py",
+    "app/models/__init__.py",
+    "app/schemas/__init__.py",
+    "app/services/calendar_prepopulate.py",
+    "app/services/email_service.py",
+    "app/services/kroger_service.py",
+    "app/services/openai_service.py",
+    "tests/conftest.py",
+    "tests/test_admin_calendars_groups.py",
+    "tests/test_admin_endpoints.py",
+    "tests/test_admin_endpoints_extra.py",
+    "tests/test_admin_groups_and_recipes.py",
+    "tests/test_admin_groups_calendars.py",
+    "tests/test_admin_more_branches.py",
+    "tests/test_admin_openai_error.py",
+    "tests/test_admin_openai_errors.py",
+    "tests/test_admin_openai_models.py",
+    "tests/test_admin_openai_models_success.py",
+    "tests/test_admin_recipes_and_tags.py",
+    "tests/test_admin_recipes_endpoints.py",
+    "tests/test_admin_recipes_filters_calendars.py",
+    "tests/test_admin_recipes_filters_more.py",
+    "tests/test_admin_stats_models.py",
+    "tests/test_admin_users_more.py",
+    "tests/test_admin_users_openai.py",
+    "tests/test_admin_users_pagination.py",
+    "tests/test_ai_endpoints.py",
+    "tests/test_auth_extra.py",
+    "tests/test_calendar_copy_month_and_grocery_collections_more.py",
+    "tests/test_calendar_copy_overwrite.py",
+    "tests/test_calendar_prepopulate_service_more.py",
+    "tests/test_calendars_branches.py",
+    "tests/test_calendars_endpoints_extra.py",
+    "tests/test_calendars_more.py",
+    "tests/test_calendars_prepopulate_endpoint.py",
+    "tests/test_collections_endpoints.py",
+    "tests/test_collections_extra.py",
+    "tests/test_collections_more.py",
+    "tests/test_feature_toggles_errors.py",
+    "tests/test_grocery_lists.py",
+    "tests/test_grocery_lists_endpoints.py",
+    "tests/test_grocery_lists_extra.py",
+    "tests/test_grocery_lists_more.py",
+    "tests/test_group_admin_edit.py",
+    "tests/test_groups_endpoints.py",
+    "tests/test_groups_more.py",
+    "tests/test_groups_user_list_update_delete.py",
+    "tests/test_logging_config.py",
+    "tests/test_middleware_rate_limit.py",
+    "tests/test_openai_create_update.py",
+    "tests/test_openai_service_dietary_context.py",
+    "tests/test_openai_service_extra.py",
+    "tests/test_recipe_ratings_edge.py",
+    "tests/test_recipe_tag_owner_delete.py",
+    "tests/test_recipe_utils.py",
+    "tests/test_recipe_utils_more.py",
+    "tests/test_recipes_additional.py",
+    "tests/test_recipes_branches.py",
+    "tests/test_recipes_branches_more.py",
+    "tests/test_recipes_cleaning_and_admin_list.py",
+    "tests/test_recipes_edgecases.py",
+    "tests/test_recipes_endpoints.py",
+    "tests/test_recipes_even_more.py",
+    "tests/test_recipes_even_more_branches2.py",
+    "tests/test_recipes_filters_and_ingredients.py",
+    "tests/test_recipes_filters_more.py",
+    "tests/test_recipes_image_and_favorites.py",
+    "tests/test_recipes_ingredient_cleaning_and_nutrition.py",
+    "tests/test_recipes_list_and_image_success.py",
+    "tests/test_recipes_more_branches.py",
+    "tests/test_recipes_permissions_and_tags.py",
+    "tests/test_recipes_permissions_more.py",
+    "tests/test_recipes_search_tags_and_owner_update.py",
+]
+
 [tool.mypy]
 python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
 plugins = ["pydantic.mypy"]
+
+# Type-check baseline: modules that had mypy errors (110 in total, mostly
+# SQLAlchemy `Column[...]` typing) when mypy became a required CI check.
+# Every other module is checked strictly. Remove a module from this list
+# once it passes mypy on its own.
+[[tool.mypy.overrides]]
+module = [
+    "app.api.v1.endpoints.admin",
+    "app.api.v1.endpoints.ai",
+    "app.api.v1.endpoints.auth",
+    "app.api.v1.endpoints.calendars",
+    "app.api.v1.endpoints.features",
+    "app.api.v1.endpoints.grocery_lists",
+    "app.api.v1.endpoints.groups",
+    "app.api.v1.endpoints.kroger",
+    "app.api.v1.endpoints.recipes",
+    "app.database",
+    "app.logging_config",
+    "app.middleware.rate_limit",
+    "app.schemas",
+    "app.services.calendar_prepopulate",
+    "app.services.email_service",
+    "app.services.kroger_service",
+    "app.services.nutrition",
+    "app.services.openai_service",
+    "app.services.permissions",
+    "app.utils.auth",
+]
+ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
