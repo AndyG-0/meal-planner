@@ -6,8 +6,11 @@ Releases go through three channels. The Docker images are the released artifact,
 | Channel | Made by | Git tag | Image tags |
 |---|---|---|---|
 | edge | every push to `main` (`.github/workflows/edge.yml`) | `edge` | `:edge`, `:sha-<12 hex>` |
-| test | the Promote workflow, channel `test` | `test`, `vX.Y.Z-rc.N` | `:test`, `:X.Y.Z-rc.N` |
-| stable | the Promote workflow, channel `stable` | `stable`, `vX.Y.Z` | `:stable`, `:X.Y.Z`, `:latest` |
+| test | the Promote workflow, channel `test` | `test`, `vX.Y.Z-rc.N` | `:test`, `:vX.Y.Z-rc.N` |
+| stable | the Promote workflow, channel `stable` | `stable`, `vX.Y.Z` | `:stable`, `:vX.Y.Z`, `:latest` |
+
+Image version tags keep the `v` prefix, the same as the git tags and the images of the earlier tag-push releases
+(`:v1.1.0`), so tools can tell version tags from the others.
 
 Edge runs the unit tests, builds both images for `linux/amd64` and pushes them, then moves the `edge` tag.
 Promotion never rebuilds: `test` takes the commit tagged `edge`, `stable` takes the one tagged `test`, and each
