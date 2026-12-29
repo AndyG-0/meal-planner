@@ -7,7 +7,8 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import Settings
+from app.api.v1.endpoints import recipes as recipes_endpoints
+from app.config import BACKEND_DIR, Settings
 from app.models import Calendar, CalendarMeal, OpenAISettings, Recipe, User
 from app.preview import seed as preview_seed
 from app.utils.auth import verify_password
@@ -72,6 +73,26 @@ async def test_demo_seed_keeps_reviewer_changes_on_rerun(db_session: AsyncSessio
     assert await count(db_session, CalendarMeal) == 6
     assert await count(db_session, Calendar) == 1
     assert await count(db_session, Recipe) == recipes
+
+
+async def test_demo_seed_and_app_import_add_each_built_in_recipe_once(
+    db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # import_seed_recipes looks for app/data/seed_recipes.json (a known path bug); point it at
+    # backend/data, as it will once that is fixed, to check the two imports share their owner.
+    monkeypatch.setattr(
+        recipes_endpoints, "__file__", str(BACKEND_DIR / "app" / "api" / "v1" / "recipes.py")
+    )
+    await preview_seed.seed(db_session, "demo", today=WEDNESDAY)
+    seeded = await count(db_session, Recipe)
+
+    result = await recipes_endpoints.import_seed_recipes(db=db_session)
+
+    assert result["imported"] == 0
+    assert await count(db_session, Recipe) == seeded
+    owners = (await db_session.execute(select(Recipe.owner_id).distinct())).scalars().all()
+    seed_user = await recipes_endpoints.get_or_create_seed_user(db_session)
+    assert owners == [seed_user.id]
 
 
 async def test_live_seed_uses_secrets(db_session: AsyncSession, tmp_path: Path) -> None:

@@ -20,6 +20,7 @@ from pathlib import Path
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.endpoints.recipes import get_or_create_seed_user
 from app.config import BACKEND_DIR
 from app.database import AsyncSessionLocal
 from app.models import Calendar, CalendarMeal, OpenAISettings, Recipe, User
@@ -66,8 +67,13 @@ async def ensure_admin(db: AsyncSession, username: str, email: str, password: st
     return user
 
 
-async def ensure_recipes(db: AsyncSession, owner: User, recipes_file: Path = RECIPES_FILE) -> int:
-    """Add the built-in recipes as public recipes of `owner`, skipping titles it already has."""
+async def ensure_recipes(db: AsyncSession, recipes_file: Path = RECIPES_FILE) -> int:
+    """Add the built-in recipes as public recipes of the `_seed_recipes` user.
+
+    That is the owner and the title check the app's own import (`import_seed_recipes`, run by
+    seed_docker.py and the admin page) uses, so the two never add the same recipe twice.
+    """
+    owner = await get_or_create_seed_user(db)
     query: Select[str] = select(Recipe.title).where(Recipe.owner_id == owner.id)
     existing: set[str] = set((await db.scalars(query)).all())
     added = 0
@@ -98,7 +104,7 @@ async def ensure_recipes(db: AsyncSession, owner: User, recipes_file: Path = REC
 
 
 async def ensure_demo_week(db: AsyncSession, owner: User, today: date) -> Calendar:
-    """Return the demo calendar, creating it with a dinner for each day of this week."""
+    """Return the demo calendar, creating it with a built-in dinner for each day of this week."""
     result = await db.execute(
         select(Calendar).where(Calendar.owner_id == owner.id, Calendar.name == DEMO_CALENDAR)
     )
@@ -106,6 +112,7 @@ async def ensure_demo_week(db: AsyncSession, owner: User, today: date) -> Calend
     if calendar is not None:
         return calendar
 
+    seed_user = await get_or_create_seed_user(db)
     calendar = Calendar(name=DEMO_CALENDAR, owner_id=owner.id, visibility="private")
     db.add(calendar)
     await db.flush()
@@ -113,7 +120,7 @@ async def ensure_demo_week(db: AsyncSession, owner: User, today: date) -> Calend
     result = await db.execute(
         select(Recipe)
         .where(
-            Recipe.owner_id == owner.id,
+            Recipe.owner_id == seed_user.id,
             Recipe.category == "dinner",
             Recipe.deleted_at.is_(None),
         )
@@ -154,7 +161,7 @@ async def seed(
     """Seed the database for the profile and return a one-line summary."""
     if profile == "demo":
         user = await ensure_admin(db, DEMO_USERNAME, DEMO_EMAIL, DEMO_PASSWORD)
-        added = await ensure_recipes(db, user)
+        added = await ensure_recipes(db)
         await ensure_demo_week(db, user, today or date.today())
         return f"demo: admin {DEMO_USERNAME!r}, {added} recipes added, calendar {DEMO_CALENDAR!r}"
 
@@ -163,7 +170,7 @@ async def seed(
         if len(password) < 8:
             raise SeedError("live profile needs a PREVIEW_ADMIN_PASSWORD secret (8+ characters)")
         user = await ensure_admin(db, LIVE_USERNAME, LIVE_EMAIL, password)
-        added = await ensure_recipes(db, user)
+        added = await ensure_recipes(db)
         api_key = read_secret("OPENAI_API_KEY", secrets_dir)
         if api_key:
             await ensure_openai_key(db, api_key)
