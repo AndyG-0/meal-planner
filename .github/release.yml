@@ -1,0 +1,22 @@
+# Release notes: the `release-notes` item in claude-queue's STANDARDS.md.
+# GitHub's generated release notes (used by scripts/release.sh) group the merged PRs by these labels.
+# The same labels pick the version bump: `breaking` major, `feature`/`enhancement` minor, anything else patch.
+# `added` and `fixed` are the labels this repo used with Release Drafter before; they sort into the same sections
+# (but only `feature`/`enhancement` make a minor bump).
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Breaking changes
+      labels: [breaking]
+    - title: Features
+      labels: [feature, enhancement, added]
+    - title: Fixes
+      labels: [bug, fix, fixed, security]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Standards and maintenance
+      labels: [standards, maintenance, ci, docs]
+    - title: Other changes
+      labels: ["*"]

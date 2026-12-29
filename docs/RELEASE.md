@@ -1,27 +1,41 @@
-# Releases & Docker image versioning 🔖
+# Releases
 
-This repository uses Git tags (semantic version tags starting with `v`, e.g. `v1.2.3`) to create releases. The Docker images are the primary released artifact and are published to GitHub Container Registry (GHCR) when a tag is pushed.
+Releases go through three channels. The Docker images are the released artifact, on GitHub Container Registry:
+`ghcr.io/andyg-0/mealplanner-backend` and `ghcr.io/andyg-0/mealplanner-frontend`.
 
-How it works:
+| Channel | Made by | Git tag | Image tags |
+|---|---|---|---|
+| edge | every push to `main` (`.github/workflows/edge.yml`) | `edge` | `:edge`, `:sha-<12 hex>` |
+| test | the Promote workflow, channel `test` | `test`, `vX.Y.Z-rc.N` | `:test`, `:X.Y.Z-rc.N` |
+| stable | the Promote workflow, channel `stable` | `stable`, `vX.Y.Z` | `:stable`, `:X.Y.Z`, `:latest` |
 
-- Create a new release tag locally: `./scripts/release.sh v1.2.3` (this will create an annotated tag and push it).
-- Pushing the tag triggers `.github/workflows/release.yml`:
-  - Builds backend and frontend Docker images
-  - Tags them as `ghcr.io/<owner>/mealplanner-backend:<TAG>` and `.../mealplanner-frontend:<TAG>` and also as `...:latest`
-  - Pushes images to GHCR
-  - Creates a GitHub Release with basic notes and recent commits
+Edge runs the unit tests, builds both images for `linux/amd64` and pushes them, then moves the `edge` tag.
+Promotion never rebuilds: `test` takes the commit tagged `edge`, `stable` takes the one tagged `test`, and each
+image's `:sha-` build is retagged (`docker buildx imagetools create`), so what is released is exactly what ran on
+edge.
 
-Pulling the images:
+## Promoting
 
-- Authenticate with GHCR: `echo $GITHUB_TOKEN | docker login ghcr.io -u <USERNAME> --password-stdin`
-- Pull an image: `docker pull ghcr.io/<owner>/mealplanner-backend:v1.2.3`
+- Actions tab → **Promote** → **Run workflow**, pick `test` or `stable`; or
+- `gh workflow run promote.yml -f channel=test` (then `-f channel=stable`) from a terminal.
 
-Notes:
+Both run `scripts/release.sh`, which also works locally (with your own `gh` login and `docker login ghcr.io`):
+`scripts/release.sh test --dry-run` shows what it would do.
 
-- The release workflow runs only on tags matching `v*` (semantic `vMAJOR.MINOR.PATCH`).
-- Make sure `GITHUB_TOKEN` has the `packages:write` permission (the workflow sets this permission automatically for itself).
-- You can also create releases using the GitHub UI; pushing a tag still triggers the workflow and will publish images.
+## Versions and release notes
 
-Automatic changelog drafts:
+The version comes from the last `vX.Y.Z` tag and the labels of the PRs merged since: `breaking` is a major bump,
+`feature` or `enhancement` a minor bump, anything else a patch. `-f version=1.4.0` (or `--version 1.4.0`)
+overrides it. Stable keeps the version of the release candidate it promotes.
 
-- We use Release Drafter to assemble merged PRs into a draft release on `main`. When PRs are merged, a draft changelog is updated automatically with categorized entries (Added, Changed, Fixed, etc.). When you're ready to ship, create a semantic tag (`./scripts/release.sh v1.2.3`) to publish the images and convert the draft into a published GitHub Release.
+GitHub writes the release notes from the merged PRs, sorted into sections by label (`.github/release.yml`), so
+label every PR: `breaking`, `feature`, `bug`, `dependencies`, `maintenance`, ... (`skip-changelog` leaves one out).
+
+The version in `backend/pyproject.toml` and `frontend/package.json` is not changed by a release.
+
+## Pulling the images
+
+```bash
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u <USERNAME> --password-stdin   # only if the packages are private
+docker pull ghcr.io/andyg-0/mealplanner-backend:stable
+```

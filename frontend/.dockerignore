@@ -3,3 +3,6 @@ dist
 dev-dist
 coverage
 .vite
+.env
+.env.local
+.env.*.local

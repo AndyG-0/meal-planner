@@ -44,8 +44,12 @@ updates:
       - dependency-name: "python"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
+  # Also .preview/compose.yaml (Postgres pinned by digest). .preview/e2e is left out on purpose: its
+  # Playwright image must stay on the preview server's version.
   - package-ecosystem: "docker-compose"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.preview"
     schedule:
       interval: "weekly"
     ignore:

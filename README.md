@@ -69,7 +69,7 @@ A comprehensive meal planning application with multi-user support, recipe manage
 - **Containerization**: Docker and Docker Compose
 - **CI/CD**: GitHub Actions
 - **Database Migrations**: Alembic
-- **Releases & Versioning**: Releases use semantic `vMAJOR.MINOR.PATCH` tags; Docker images (primary artifacts) are pushed to GHCR on tag and released via GitHub Releases (see `RELEASE.md`).
+- **Releases & Versioning**: every push to `main` publishes `:edge` images to GHCR; the Promote workflow retags them for `test` and `stable` with a `vMAJOR.MINOR.PATCH` GitHub Release (see [docs/RELEASE.md](docs/RELEASE.md)). How the code fits together: [ARCHITECTURE.md](ARCHITECTURE.md); how to work in it: [CLAUDE.md](CLAUDE.md).
 
 ## Quick Start
 
