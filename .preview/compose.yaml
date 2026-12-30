@@ -1,0 +1,81 @@
+# Throwaway preview stack, started by claude-queue (see preview.toml); also the stack of the edge copy, which
+# runs the released ghcr.io images (preview.toml [edge]) in place of the builds, without the e2e service.
+# Mirrors ../docker-compose.yml minus what a preview must not have: published ports, host paths, .env files,
+# Redis (the app does not use it yet) and fixed passwords.
+# The runner sets PREVIEW_ID, PREVIEW_PROFILE (demo or live) and PREVIEW_URL_<SERVICE>; no other variables are
+# used. Passwords and keys are files in /run/secrets ([generated] and [secrets] in preview.toml), read by the
+# backend's settings (app/config.py) and by Postgres (POSTGRES_PASSWORD_FILE).
+name: meal-planner-preview
+
+services:
+  db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    environment:
+      POSTGRES_USER: mealplanner
+      POSTGRES_DB: mealplanner
+      POSTGRES_PASSWORD_FILE: /run/secrets/DATABASE_PASSWORD
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mealplanner -d mealplanner"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # The image's own command: migrations, then the API on port 8000
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      # The password comes from /run/secrets/DATABASE_PASSWORD, SECRET_KEY from /run/secrets/SECRET_KEY
+      DATABASE_URL: postgresql+asyncpg://mealplanner@db:5432/mealplanner
+      PREVIEW_PROFILE: ${PREVIEW_PROFILE:-demo}
+      DEBUG: "False"
+      # The browser reaches the API through the frontend's proxy, so every URL is the frontend's
+      BACKEND_URL: ${PREVIEW_URL_FRONTEND}
+      FRONTEND_URL: ${PREVIEW_URL_FRONTEND}
+      BACKEND_CORS_ORIGINS: ${PREVIEW_URL_FRONTEND}
+    volumes:
+      - backend-uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Vite on port 3080; it proxies /api, /uploads and /image-proxy to the backend (vite.config.js)
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    environment:
+      VITE_BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Smoke tests (e2e/). Never started by `up`: the runner runs it once after the seed, on the demo profile
+  # only. It reaches the app like a browser does, at the preview URL.
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: ./e2e
+    environment:
+      BASE_URL: ${PREVIEW_URL_FRONTEND}
+    init: true
+    shm_size: 512m   # Chromium needs more than Docker's default 64 MB /dev/shm
+
+volumes:
+  db-data:
+  backend-uploads:

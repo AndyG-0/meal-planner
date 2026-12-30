@@ -1,0 +1,18 @@
+# Only for .github/workflows/e2e.yml: what the preview server provides, recreated on a GitHub runner.
+# The generated secrets become files in /run/secrets (from CI_SECRETS_DIR), the frontend is published on
+# localhost, and the e2e container uses the host network to reach it there.
+services:
+  db:
+    secrets: [DATABASE_PASSWORD]
+  backend:
+    secrets: [SECRET_KEY, DATABASE_PASSWORD]
+  frontend:
+    ports: ["127.0.0.1:3080:3080"]
+  e2e:
+    network_mode: host
+
+secrets:
+  SECRET_KEY:
+    file: ${CI_SECRETS_DIR:?}/SECRET_KEY
+  DATABASE_PASSWORD:
+    file: ${CI_SECRETS_DIR:?}/DATABASE_PASSWORD

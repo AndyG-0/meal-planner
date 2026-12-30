@@ -3,11 +3,17 @@
 import importlib.metadata
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 # Get the backend directory (parent of app directory)
 BACKEND_DIR = Path(__file__).parent.parent
 ENV_FILE = BACKEND_DIR / ".env"
+
+# Settings can also come from files named after the setting in this directory (Docker/Compose
+# secrets, e.g. /run/secrets/SECRET_KEY). Environment variables and .env take priority.
+SECRETS_DIR = Path("/run/secrets")
 
 
 def get_app_version() -> str:
@@ -30,6 +36,8 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./meal_planner.db"
+    # Optional: replaces the password in DATABASE_URL, so the password can come from a secret file
+    DATABASE_PASSWORD: str = ""
 
     # Security
     SECRET_KEY: str = "your-secret-key-change-in-production"
@@ -88,7 +96,16 @@ class Settings(BaseSettings):
         env_file=str(ENV_FILE),
         env_file_encoding="utf-8",
         case_sensitive=True,
+        secrets_dir=SECRETS_DIR if SECRETS_DIR.is_dir() else None,
     )
+
+    @model_validator(mode="after")
+    def _apply_database_password(self) -> "Settings":
+        """Put DATABASE_PASSWORD into DATABASE_URL (quoted as the URL needs)."""
+        if self.DATABASE_PASSWORD:
+            url = make_url(self.DATABASE_URL).set(password=self.DATABASE_PASSWORD)
+            self.DATABASE_URL = url.render_as_string(hide_password=False)
+        return self
 
     @property
     def app_version(self) -> str:

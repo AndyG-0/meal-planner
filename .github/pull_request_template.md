@@ -5,12 +5,12 @@
 - What changed?
 - Why is this change needed?
 
-## Changelog entry (required for Release Drafter)
+## Release notes
 
-- **Category:** (choose one: `added`, `changed`, `fixed`, `deprecated`, `removed`, `security`)
-- **One-line description for changelog:** _e.g._ `Add support for X feature`
-
-> Note: Release Drafter collects merged PRs and uses the `Category` and title to build draft release notes. Please choose the most appropriate category above and add a short one-line description.
+Label the PR: `breaking`, `feature`, `bug`, `security`, `dependencies`, `maintenance`, `docs` or `ci`
+(`skip-changelog` to leave it out). GitHub's generated release notes list the PR title under the label's section
+(`.github/release.yml`), and the labels pick the version bump: `breaking` major, `feature` minor, anything else
+patch (docs/RELEASE.md).
 
 ## Checklist
 

@@ -1,0 +1,54 @@
+# Preview smoke tests on every PR: builds the .preview/ stack on the runner, seeds the demo data and runs the
+# Playwright suite in .preview/e2e/ against it, the same way claude-queue does on the preview server. This is the
+# check named in `e2e_ci` in claude-queue's repos.toml.
+name: E2E smoke
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Preview e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: .preview/compose.yaml:.preview/compose.ci.yaml
+      PREVIEW_ID: ci
+      PREVIEW_PROFILE: demo
+      PREVIEW_URL_FRONTEND: http://localhost:3080
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Generate the preview secrets
+        run: |
+          dir="$RUNNER_TEMP/preview-secrets"
+          mkdir -p "$dir"
+          openssl rand -hex 32 > "$dir/SECRET_KEY"
+          openssl rand -hex 24 > "$dir/DATABASE_PASSWORD"
+          chmod 644 "$dir"/*
+          echo "CI_SECRETS_DIR=$dir" >> "$GITHUB_ENV"
+
+      - name: Start the stack
+        run: docker compose up --build --detach --wait --wait-timeout 600
+
+      - name: Seed the demo data
+        run: docker compose exec -T backend python -m app.preview.seed
+
+      - name: Smoke tests
+        run: docker compose --profile e2e run --rm --build e2e
+
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose --profile e2e down --volumes

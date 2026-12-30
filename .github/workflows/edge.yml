@@ -1,0 +1,105 @@
+# Edge channel: the `release` item in claude-queue's STANDARDS.md.
+#
+# Every push to the default branch runs the unit tests, then builds each app image and pushes
+# ghcr.io/<owner>/<image>:edge and :sha-<commit>, and last moves the git tag `edge` to the commit. The server's edge
+# copy pulls `:edge` within minutes and goes back to the last good images if the new ones fail their health check.
+# `test` and `stable` are never built here: .github/workflows/promote.yml promotes the `:sha-<commit>` image and the
+# commit tagged `edge`, without a rebuild. The images are named in .preview/preview.toml's [edge] table.
+name: Edge release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-release
+  cancel-in-progress: true   # a newer merge replaces an edge build still in progress
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # The same checks as ci.yml
+      - name: Backend tests
+        working-directory: ./backend
+        run: |
+          pip install uv
+          uv pip install --system -e ".[dev]"
+          ruff check app/ tests/
+          ruff format --check app/ tests/
+          mypy app/ --ignore-missing-imports
+          pytest tests/ --timeout=300
+
+      - name: Frontend tests
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run format:check
+          npx vitest run
+          npm run build
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: mealplanner-backend    # ghcr.io/<owner>/mealplanner-backend
+            context: backend
+            dockerfile: backend/Dockerfile
+          - image: mealplanner-frontend   # ghcr.io/<owner>/mealplanner-frontend
+            context: frontend
+            dockerfile: frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          CONTEXT: ${{ matrix.context }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          image="${IMAGE,,}"
+          docker buildx build --push --platform linux/amd64 \
+            --file "$DOCKERFILE" \
+            --tag "$image:edge" --tag "$image:sha-${GITHUB_SHA::12}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "$CONTEXT"
+
+  tag-edge:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # move the `edge` tag
+    steps:
+      - uses: actions/checkout@v7
+      - name: Move the edge tag
+        run: |
+          git tag -f edge "$GITHUB_SHA"
+          git push --force origin refs/tags/edge

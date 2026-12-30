@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import secrets
 import sys
 from pathlib import Path
 
@@ -44,7 +45,7 @@ async def get_or_create_seed_user(db: AsyncSession) -> User:
     seed_user = User(
         username="_seed_recipes",
         email="seed@recipes.local",
-        password_hash=get_password_hash("seed_password_123"),
+        password_hash=get_password_hash(secrets.token_urlsafe(32)),
         is_admin=False,
     )
     db.add(seed_user)

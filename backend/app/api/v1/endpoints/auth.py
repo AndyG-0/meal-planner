@@ -24,6 +24,7 @@ from app.schemas import (
 )
 from app.services.email_service import get_email_service
 from app.utils.auth import (
+    SEED_USERNAME,
     create_access_token_async,
     create_refresh_token,
     get_password_hash,
@@ -165,7 +166,12 @@ async def login(
     )
     user = result.scalar_one_or_none()
 
-    if not user or not verify_password(form_data.password, user.password_hash):
+    # The seed recipes' owner is a service account: older copies gave it a fixed password.
+    if (
+        not user
+        or user.username == SEED_USERNAME
+        or not verify_password(form_data.password, user.password_hash)
+    ):
         logger.warning("Failed login attempt")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

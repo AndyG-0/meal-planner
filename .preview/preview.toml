@@ -1,0 +1,42 @@
+# Preview contract for claude-queue: how this branch is started for review on the homelab server.
+# The runner builds and starts .preview/compose.yaml, publishes each [expose.*] port on the server, waits for every
+# health_path to answer 2xx, runs the seed, and links the `entry` service from the PR.
+# Check it with claude-queue's scripts/preview-lint.py. See "Preview and edge copies" in CLAUDE.md.
+
+entry = "frontend"
+startup_timeout_s = 600        # a cold build on an N100: npm ci, the Python deps, then the Alembic migrations
+
+# Runs once the health checks pass (backend/app/preview/seed.py), for the profile in PREVIEW_PROFILE. demo: the
+# demo admin, the built-in recipes and this week's dinners in "Demo week". live: an admin whose password is the
+# PREVIEW_ADMIN_PASSWORD secret, the recipes, and OPENAI_API_KEY as the AI key. It only adds what is missing, so a
+# re-run keeps what a reviewer changed in the app.
+seed = "backend: python -m app.preview.seed"
+login = "Demo data only. Username demo, password mealplanner-demo (admin). Live: preview-admin with the server's PREVIEW_ADMIN_PASSWORD"
+
+# Browser smoke tests (.preview/e2e/), run after the seed on the demo profile only: sign-in, the seeded calendar,
+# adding a uniquely named menu item. About 30 seconds once the pages are compiled. The same suite runs on every PR
+# in .github/workflows/e2e.yml.
+e2e = "e2e: npx playwright test"
+e2e_timeout_s = 600
+
+# Per-preview random values the server writes to /run/secrets/<NAME>. The backend reads both through its
+# settings (app/config.py secrets_dir); Postgres reads DATABASE_PASSWORD through POSTGRES_PASSWORD_FILE.
+[generated]
+backend = ["SECRET_KEY", "DATABASE_PASSWORD"]
+db = ["DATABASE_PASSWORD"]
+
+# Live profile only: keys the server provides as files in the backend's /run/secrets/. PREVIEW_ADMIN_PASSWORD
+# (8+ characters) is required by the live seed; OPENAI_API_KEY is optional (use a key with a small spending limit).
+[secrets]
+backend = ["PREVIEW_ADMIN_PASSWORD", "OPENAI_API_KEY"]
+
+# The images .github/workflows/edge.yml pushes for each built service (promote.yml retags them from here).
+[edge]
+backend = "ghcr.io/andyg-0/mealplanner-backend"
+frontend = "ghcr.io/andyg-0/mealplanner-frontend"
+
+# Vite serves the UI and proxies /api to the backend, so one URL covers both. This path answers only once the
+# frontend, the backend and its database are all up.
+[expose.frontend]
+port = 3080
+health_path = "/api/v1/auth/setup-required"
