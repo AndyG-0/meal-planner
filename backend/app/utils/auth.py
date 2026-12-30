@@ -10,6 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 
+# Owner of the built-in public recipes. A service account: it never signs in.
+SEED_USERNAME = "_seed_recipes"
+
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a password against a hash."""

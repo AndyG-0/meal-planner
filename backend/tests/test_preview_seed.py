@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,7 +12,7 @@ from app.api.v1.endpoints import recipes as recipes_endpoints
 from app.config import BACKEND_DIR, Settings
 from app.models import Calendar, CalendarMeal, OpenAISettings, Recipe, User
 from app.preview import seed as preview_seed
-from app.utils.auth import verify_password
+from app.utils.auth import SEED_USERNAME, get_password_hash, verify_password
 
 WEDNESDAY = date(2026, 12, 30)
 
@@ -93,6 +94,27 @@ async def test_demo_seed_and_app_import_add_each_built_in_recipe_once(
     owners = (await db_session.execute(select(Recipe.owner_id).distinct())).scalars().all()
     seed_user = await recipes_endpoints.get_or_create_seed_user(db_session)
     assert owners == [seed_user.id]
+
+
+async def test_seed_recipes_owner_cannot_sign_in(
+    db_session: AsyncSession, client: AsyncClient
+) -> None:
+    await preview_seed.seed(db_session, "demo", today=WEDNESDAY)
+    seed_user = (
+        await db_session.execute(select(User).where(User.username == SEED_USERNAME))
+    ).scalar_one()
+    assert not verify_password("seed_password_123", seed_user.password_hash)
+
+    # A copy seeded before this fix has the account with the old fixed password.
+    seed_user.password_hash = get_password_hash("seed_password_123")
+    await db_session.commit()
+
+    login = await client.post(
+        "/api/v1/auth/login",
+        data={"username": SEED_USERNAME, "password": "seed_password_123"},
+    )
+    assert login.status_code == 401
+    assert "access_token" not in login.json()
 
 
 async def test_live_seed_uses_secrets(db_session: AsyncSession, tmp_path: Path) -> None:

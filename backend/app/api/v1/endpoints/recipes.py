@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+import secrets
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -1165,18 +1166,19 @@ async def get_or_create_seed_user(db: AsyncSession) -> User:
     can_edit = recipe.owner_id == current_user.id or current_user.is_admin
     """
     # Check if seed user exists
-    result = await db.execute(select(User).where(User.username == "_seed_recipes"))
+    from app.utils.auth import SEED_USERNAME, get_password_hash
+
+    result = await db.execute(select(User).where(User.username == SEED_USERNAME))
     seed_user = result.scalars().first()
 
     if seed_user:
         return seed_user
 
-    from app.utils.auth import get_password_hash
-
+    # Nobody knows this password, and login refuses the account anyway.
     seed_user = User(
-        username="_seed_recipes",
+        username=SEED_USERNAME,
         email="seed@recipes.local",
-        password_hash=get_password_hash("seed_password_123"),
+        password_hash=get_password_hash(secrets.token_urlsafe(32)),
         is_admin=False,
     )
     db.add(seed_user)
