@@ -22,7 +22,7 @@ from app.schemas import (
     UserResponse,
     UserUpdate,
 )
-from app.services.email_service import get_email_service
+from app.services.email_service import EmailService, get_email_service
 from app.utils.auth import (
     SEED_USERNAME,
     create_access_token_async,
@@ -278,12 +278,42 @@ async def search_users(
     return users
 
 
+FORGOT_PASSWORD_MESSAGE = "If the email exists in our system, a password reset link will be sent."
+
+
+async def _get_reset_email_service(db: AsyncSession) -> EmailService | None:
+    """Return a configured email service if SendGrid password reset is enabled, else None."""
+    toggle_result = await db.execute(
+        select(FeatureToggle).where(FeatureToggle.feature_key == "sendgrid_email")
+    )
+    toggle = toggle_result.scalar_one_or_none()
+    if not (toggle and toggle.is_enabled):
+        return None
+
+    email_settings_result = await db.execute(select(EmailSettings).where(EmailSettings.id == 1))
+    email_settings = email_settings_result.scalar_one_or_none()
+    # Load API key from database settings, fallback to environment variable
+    api_key = email_settings.sendgrid_api_key if email_settings else None
+    if not api_key:
+        api_key = settings.SENDGRID_API_KEY
+    if not api_key:
+        return None
+
+    admin_email = email_settings.admin_email if email_settings else None
+    email_service = get_email_service(api_key=api_key, from_email=admin_email)
+    return email_service if email_service.is_configured() else None
+
+
 @router.post("/forgot-password")
 async def request_password_reset(
     reset_request: PasswordResetRequest,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, str]:
-    """Request a password reset token."""
+    """Email a password reset link.
+
+    The response is the same whether or not the email exists or email sending is configured,
+    and it never contains the token: the link only ever goes to the account's email address.
+    """
     logger.info("Password reset requested")
     # Find user by email
     result = await db.execute(
@@ -291,10 +321,15 @@ async def request_password_reset(
     )
     user = result.scalar_one_or_none()
 
-    # Always return success even if user not found (security best practice)
     if not user:
         logger.debug("Password reset requested for non-existent email")
-        return {"message": "If the email exists in our system, a password reset link will be sent."}
+        return {"message": FORGOT_PASSWORD_MESSAGE}
+
+    email_service = await _get_reset_email_service(db)
+    if email_service is None:
+        # Without email there is no safe way to deliver a token, so don't create one.
+        logger.info("Password reset email not configured; no token created for user_id=%s", user.id)
+        return {"message": FORGOT_PASSWORD_MESSAGE}
 
     # Invalidate any existing tokens for this user
     existing_tokens = (
@@ -327,52 +362,14 @@ async def request_password_reset(
 
     logger.info("Password reset token generated for user_id=%s", user.id)
 
-    # Check if SendGrid email feature is enabled
-    sendgrid_enabled = False
-    email_service = None
-    api_key = None
-
-    # First check feature toggle
-    toggle_result = await db.execute(
-        select(FeatureToggle).where(FeatureToggle.feature_key == "sendgrid_email")
+    reset_link = f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
+    await email_service.send_password_reset_email(
+        to_email=user.email,
+        reset_link=reset_link,
+        user_name=user.username,
     )
-    toggle = toggle_result.scalar_one_or_none()
-    sendgrid_enabled = toggle.is_enabled if toggle else False
-
-    # Load API key from database settings, fallback to environment variable
-    if sendgrid_enabled:
-        email_settings_result = await db.execute(
-            select(EmailSettings).where(EmailSettings.id == 1)
-        )
-        email_settings = email_settings_result.scalar_one_or_none()
-        api_key = email_settings.sendgrid_api_key if email_settings else None
-        admin_email = email_settings.admin_email if email_settings else None
-
-        # Fallback to environment variable if not set in database
-        if not api_key:
-            api_key = settings.SENDGRID_API_KEY
-
-        if api_key:
-            email_service = get_email_service(api_key=api_key, from_email=admin_email)
-
-    # Send email if SendGrid is enabled and configured
-    if sendgrid_enabled and email_service and email_service.is_configured():
-        reset_link = f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
-        await email_service.send_password_reset_email(
-            to_email=user.email,
-            reset_link=reset_link,
-            user_name=user.username,
-        )
-        logger.info("Password reset email sent via SendGrid for user_id=%s", user.id)
-        return {"message": "Password reset email sent successfully. Please check your email."}
-
-    # Development/fallback mode: return token directly
-    logger.info("SendGrid email disabled, returning token in response for user_id=%s", user.id)
-    return {
-        "message": "Password reset token generated (SendGrid email not configured)",
-        "token": reset_token,  # Remove in production when SendGrid is enabled
-        "expires_in": "24 hours",
-    }
+    logger.info("Password reset email sent via SendGrid for user_id=%s", user.id)
+    return {"message": FORGOT_PASSWORD_MESSAGE}
 
 
 @router.post("/reset-password")

@@ -1,10 +1,14 @@
 """Test password reset functionality."""
 
+from urllib.parse import parse_qs, urlparse
+
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import EmailSettings, PasswordResetToken, User
+from app.api.v1.endpoints import auth as auth_endpoints
+from app.models import EmailSettings, FeatureToggle, PasswordResetToken, User
 from app.utils.auth import get_password_hash
 
 
@@ -38,10 +42,38 @@ async def test_password_reset_config_no_email_settings(client: AsyncClient):
     assert "admin_email" in data
 
 
-@pytest.mark.asyncio
-async def test_forgot_password_flow(client: AsyncClient, db_session: AsyncSession):
-    """Test complete forgot password flow."""
-    # Create a test user
+class FakeEmailService:
+    """Stands in for SendGrid and records the reset links it was asked to send."""
+
+    def __init__(self) -> None:
+        self.sent: list[dict[str, str]] = []
+
+    def is_configured(self) -> bool:
+        return True
+
+    async def send_password_reset_email(
+        self, to_email: str, reset_link: str, user_name: str | None = None
+    ) -> bool:
+        self.sent.append({"to_email": to_email, "reset_link": reset_link})
+        return True
+
+
+@pytest.fixture
+def fake_email(monkeypatch: pytest.MonkeyPatch) -> FakeEmailService:
+    fake = FakeEmailService()
+    monkeypatch.setattr(auth_endpoints, "get_email_service", lambda **_: fake)
+    return fake
+
+
+async def _enable_sendgrid(db_session: AsyncSession) -> None:
+    db_session.add(
+        FeatureToggle(feature_key="sendgrid_email", feature_name="SendGrid", is_enabled=True)
+    )
+    db_session.add(EmailSettings(id=1, admin_email="admin@test.com", sendgrid_api_key="SG.fake"))
+    await db_session.commit()
+
+
+async def _create_user(db_session: AsyncSession) -> User:
     user = User(
         username="testuser",
         email="test@example.com",
@@ -49,6 +81,52 @@ async def test_forgot_password_flow(client: AsyncClient, db_session: AsyncSessio
     )
     db_session.add(user)
     await db_session.commit()
+    return user
+
+
+@pytest.mark.asyncio
+async def test_forgot_password_without_email_returns_no_token(
+    client: AsyncClient, db_session: AsyncSession, fake_email: FakeEmailService
+):
+    """With the default config (SendGrid toggle off) no token is returned or created."""
+    user = await _create_user(db_session)
+
+    response = await client.post(
+        "/api/v1/auth/forgot-password",
+        json={"email": "test@example.com"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"message": auth_endpoints.FORGOT_PASSWORD_MESSAGE}
+
+    tokens = await db_session.execute(
+        select(PasswordResetToken).where(PasswordResetToken.user_id == user.id)
+    )
+    assert tokens.scalars().all() == []
+    assert fake_email.sent == []
+
+
+@pytest.mark.asyncio
+async def test_forgot_password_response_same_for_unknown_email(
+    client: AsyncClient, db_session: AsyncSession, fake_email: FakeEmailService
+):
+    """Known and unknown emails get the same response, so it can't be used to find accounts."""
+    await _enable_sendgrid(db_session)
+    await _create_user(db_session)
+
+    known = await client.post("/api/v1/auth/forgot-password", json={"email": "test@example.com"})
+    unknown = await client.post("/api/v1/auth/forgot-password", json={"email": "no@example.com"})
+    assert known.status_code == unknown.status_code == 200
+    assert known.json() == unknown.json() == {"message": auth_endpoints.FORGOT_PASSWORD_MESSAGE}
+    assert [m["to_email"] for m in fake_email.sent] == ["test@example.com"]
+
+
+@pytest.mark.asyncio
+async def test_forgot_password_flow(
+    client: AsyncClient, db_session: AsyncSession, fake_email: FakeEmailService
+):
+    """Test complete forgot password flow, with the token taken from the emailed link."""
+    await _enable_sendgrid(db_session)
+    await _create_user(db_session)
 
     # Request password reset
     response = await client.post(
@@ -57,11 +135,12 @@ async def test_forgot_password_flow(client: AsyncClient, db_session: AsyncSessio
     )
     assert response.status_code == 200
     data = response.json()
-    assert "message" in data
+    assert "token" not in data
+    assert data == {"message": auth_endpoints.FORGOT_PASSWORD_MESSAGE}
 
-    # In development mode, token is returned
-    token = data.get("token")
-    assert token is not None
+    # The token only goes out in the email
+    assert len(fake_email.sent) == 1
+    token = parse_qs(urlparse(fake_email.sent[0]["reset_link"]).query)["token"][0]
 
     # Reset password with token
     response = await client.post(

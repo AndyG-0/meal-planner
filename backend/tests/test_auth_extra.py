@@ -1,6 +1,8 @@
+from datetime import datetime, timedelta
+
 import pytest
 
-from app.models import User
+from app.models import PasswordResetToken, User
 from app.utils.auth import get_password_hash
 
 
@@ -38,12 +40,19 @@ async def test_forgot_and_reset_password(client, db_session):
     await db_session.commit()
     await db_session.refresh(user)
 
-    # Request forgot-password (should return token in dev)
+    # Request forgot-password: the token is never in the response
     resp = await client.post("/api/v1/auth/forgot-password", json={"email": "pwd@example.com"})
     assert resp.status_code == 200
-    body = resp.json()
-    assert "token" in body
-    token = body["token"]
+    assert "token" not in resp.json()
+
+    # A token as the reset email would carry it
+    token = "emailed-token"
+    db_session.add(
+        PasswordResetToken(
+            user_id=user.id, token=token, expires_at=datetime.utcnow() + timedelta(hours=1)
+        )
+    )
+    await db_session.commit()
 
     # Reset using token
     resp2 = await client.post("/api/v1/auth/reset-password", json={"token": token, "new_password": "newpass123"})
