@@ -284,17 +284,12 @@ export default function Recipes() {
       if (imageFile.url) {
         // First validate that the image can be downloaded
         try {
-          const validateUrl = `/image-proxy?image_url=${encodeURIComponent(imageFile.url)}&validate_only=true`
-          const validateResponse = await fetch(validateUrl)
-          if (!validateResponse.ok) {
-            const errorData = await validateResponse.json().catch(() => ({}))
-            throw new Error(errorData.detail || 'Image validation failed')
-          }
+          await recipeService.validateImageUrl(imageFile.url)
         } catch (err) {
           console.warn('Image validation failed:', err)
           setImageValidationError({
             recipeName: recipeData.title,
-            errorMessage: err.message.includes('blocked') 
+            errorMessage: err.response?.status === 403
               ? 'This image source is blocked.'
               : 'Unable to download image from that URL.',
             recipeId: newRecipe.id,
@@ -309,12 +304,7 @@ export default function Recipes() {
 
         // Download image from URL via backend proxy
         try {
-          const proxyUrl = `/image-proxy?image_url=${encodeURIComponent(imageFile.url)}`
-          const response = await fetch(proxyUrl)
-          if (!response.ok) {
-            throw new Error('Failed to download image via proxy')
-          }
-          const blob = await response.blob()
+          const blob = await recipeService.fetchImageViaProxy(imageFile.url)
           // Create a file from the blob with proper content type
           const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
           const file = new File([blob], 'recipe-image.jpg', { type: contentType })
@@ -385,17 +375,12 @@ export default function Recipes() {
       if (imageFile.url) {
         // First validate that the image can be downloaded
         try {
-          const validateUrl = `/image-proxy?image_url=${encodeURIComponent(imageFile.url)}&validate_only=true`
-          const validateResponse = await fetch(validateUrl)
-          if (!validateResponse.ok) {
-            const errorData = await validateResponse.json().catch(() => ({}))
-            throw new Error(errorData.detail || 'Image validation failed')
-          }
+          await recipeService.validateImageUrl(imageFile.url)
         } catch (err) {
           console.warn('Image validation failed:', err)
           setImageValidationError({
             recipeName: recipeData.title,
-            errorMessage: err.message.includes('blocked') 
+            errorMessage: err.response?.status === 403
               ? 'This image source is blocked.'
               : 'Unable to download image from that URL.',
             recipeId: editingRecipe.id,
@@ -410,12 +395,7 @@ export default function Recipes() {
 
         // Download image from URL via backend proxy
         try {
-          const proxyUrl = `/image-proxy?image_url=${encodeURIComponent(imageFile.url)}`
-          const response = await fetch(proxyUrl)
-          if (!response.ok) {
-            throw new Error('Failed to download image via proxy')
-          }
-          const blob = await response.blob()
+          const blob = await recipeService.fetchImageViaProxy(imageFile.url)
           // Create a file from the blob with proper content type
           const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
           const file = new File([blob], 'recipe-image.jpg', { type: contentType })
@@ -533,20 +513,10 @@ export default function Recipes() {
     
     try {
       // Validate the new image first
-      const validateUrl = `/image-proxy?image_url=${encodeURIComponent(imageUrl)}&validate_only=true`
-      const validateResponse = await fetch(validateUrl)
-      if (!validateResponse.ok) {
-        const errorData = await validateResponse.json().catch(() => ({}))
-        throw new Error(errorData.detail || 'Image validation failed')
-      }
+      await recipeService.validateImageUrl(imageUrl)
 
       // Download and upload the image
-      const proxyUrl = `/image-proxy?image_url=${encodeURIComponent(imageUrl)}`
-      const response = await fetch(proxyUrl)
-      if (!response.ok) {
-        throw new Error('Failed to download image via proxy')
-      }
-      const blob = await response.blob()
+      const blob = await recipeService.fetchImageViaProxy(imageUrl)
       const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
       const file = new File([blob], 'recipe-image.jpg', { type: contentType })
       
@@ -574,7 +544,7 @@ export default function Recipes() {
       console.error('Failed to update image:', err)
       setSnackbar({
         open: true,
-        message: err.message.includes('blocked')
+        message: err.response?.status === 403
           ? 'This image source is also blocked. Please try another image.'
           : 'Failed to download this image. Please try another image.',
         severity: 'error'

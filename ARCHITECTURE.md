@@ -7,7 +7,7 @@ served by Vite. This describes the code as it is; how to work in it is in [CLAUD
 
 ```
 browser (React SPA, PWA service worker)
-   |  same origin: /api/v1/*, /uploads/*, /image-proxy
+   |  same origin: /api/v1/*, /uploads/*
    v
 frontend container: Vite dev server :3080 ---- proxy ----> backend container: uvicorn/FastAPI :8000 (:8180 locally)
                                                               |            |
@@ -25,7 +25,9 @@ frontend container: Vite dev server :3080 ---- proxy ----> backend container: uv
   Zustand stores (`store/`) hold auth (persisted in localStorage), setup state, recipes and calendars. On start
   the app asks `/auth/setup-required` and sends a fresh install to `/setup` to create the first admin.
 - **Backend** (`backend/app`). `main.py` builds the app: CORS, an in-memory per-process rate limiter
-  (`middleware/rate_limit.py`), the `api/v1` routers, `/health`, `/uploads/{folder}/{file}` and the image proxy.
+  (`middleware/rate_limit.py`), the `api/v1` routers, `/health` and `/uploads/{folder}/{file}`. The image proxy
+  (`GET /api/v1/recipes/image-proxy`, signed-in users, public image URLs only) is in the recipes router and
+  `services/image_proxy.py`; see [docs/IMAGE_BLOCKLIST_FEATURE.md](docs/IMAGE_BLOCKLIST_FEATURE.md).
   Each router in `api/v1/endpoints/` gets an `AsyncSession` from `database.get_db` and runs its SQLAlchemy
   queries itself; there is no repository layer. `services/` wraps outside APIs (OpenAI, Kroger, email) and the
   calendar pre-population logic.

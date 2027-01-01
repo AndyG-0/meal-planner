@@ -110,6 +110,31 @@ describe('recipeService', () => {
     expect(result).toEqual(mockResponse.data);
   });
 
+  it('should validate an image URL through the authenticated proxy', async () => {
+    const mockResponse = { data: { success: true, domain: 'example.com' } };
+    api.get.mockResolvedValue(mockResponse);
+
+    const result = await recipeService.validateImageUrl('https://example.com/a.png');
+
+    expect(api.get).toHaveBeenCalledWith('/recipes/image-proxy', {
+      params: { image_url: 'https://example.com/a.png', validate_only: true },
+    });
+    expect(result).toEqual(mockResponse.data);
+  });
+
+  it('should download an image through the authenticated proxy as a blob', async () => {
+    const blob = new Blob(['png'], { type: 'image/png' });
+    api.get.mockResolvedValue({ data: blob });
+
+    const result = await recipeService.fetchImageViaProxy('https://example.com/a.png');
+
+    expect(api.get).toHaveBeenCalledWith('/recipes/image-proxy', {
+      params: { image_url: 'https://example.com/a.png' },
+      responseType: 'blob',
+    });
+    expect(result).toBe(blob);
+  });
+
   it('should create a recipe', async () => {
     const mockRecipe = { name: 'New Recipe', ingredients: [] };
     const mockResponse = { data: { id: 1, ...mockRecipe } };

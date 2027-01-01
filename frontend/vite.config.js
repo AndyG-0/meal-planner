@@ -86,11 +86,6 @@ export default defineConfig({
         target: process.env.VITE_BACKEND_URL || 'http://localhost:8180',
         changeOrigin: true,
       },
-      '/image-proxy': {
-        // eslint-disable-next-line no-undef
-        target: process.env.VITE_BACKEND_URL || 'http://localhost:8180',
-        changeOrigin: true,
-      }
     }
   }
 })

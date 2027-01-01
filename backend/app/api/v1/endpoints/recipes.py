@@ -8,7 +8,6 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +16,15 @@ from sqlalchemy.orm import selectinload
 from app.api.v1.dependencies import get_current_active_user
 from app.config import settings
 from app.database import get_db
-from app.models import GroupMember, Recipe, RecipeRating, RecipeTag, User, UserFavorite
+from app.models import (
+    BlockedImageDomain,
+    GroupMember,
+    Recipe,
+    RecipeRating,
+    RecipeTag,
+    User,
+    UserFavorite,
+)
 from app.schemas import (
     PaginatedRecipeResponse,
     PaginationMetadata,
@@ -30,6 +37,7 @@ from app.schemas import (
     RecipeTagResponse,
     RecipeUpdate,
 )
+from app.services import image_proxy as image_proxy_service
 from app.services.nutrition import calculate_recipe_nutrition
 from app.services.openai_service import OpenAIService
 
@@ -497,6 +505,52 @@ async def list_favorite_recipes(
         response_recipes.append(recipe_response)
 
     return response_recipes
+
+
+# Declared before "/{recipe_id}" so that route doesn't swallow the path.
+@router.get("/image-proxy")
+async def image_proxy(
+    image_url: str = Query(..., max_length=2048, description="URL of the image to download"),
+    validate_only: bool = Query(False, description="Only check that the image can be downloaded"),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Download a remote image for the signed-in user (the browser can't, because of CORS).
+
+    Only public http(s) hosts are fetched and only image responses up to 10 MB are returned;
+    see ``app.services.image_proxy``. Domains on the admin blocklist are refused.
+    """
+    domain = image_proxy_service.blocklist_domain(image_url)
+    if domain:
+        blocked = await db.execute(
+            select(BlockedImageDomain).where(BlockedImageDomain.domain == domain)
+        )
+        if blocked.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This image source is blocked. Try uploading a file instead.",
+            )
+
+    try:
+        image = await image_proxy_service.fetch_image(image_url, read_body=not validate_only)
+    except image_proxy_service.ImageProxyError as e:
+        logger.info("Image proxy refused a URL for user_id=%s: %s", current_user.id, e.message)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from None
+
+    if validate_only:
+        return Response(
+            content=json.dumps({"success": True, "domain": domain}),
+            media_type="application/json",
+        )
+    return Response(
+        content=image.content,
+        media_type=image.content_type,
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )
 
 
 @router.get("/{recipe_id}", response_model=RecipeResponse)
@@ -1356,43 +1410,4 @@ async def import_recipes(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Import failed: {str(e)}",
-        )
-
-
-@router.get("/download-image")
-async def download_image_proxy(
-    image_url: str = Query(..., description="URL of the image to download"),
-) -> Response:
-    """Proxy endpoint to download images from external URLs to avoid CORS issues.
-
-    This endpoint fetches an image from an external URL and returns it to the client,
-    bypassing CORS restrictions that would prevent direct client-side fetching.
-    """
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.get(image_url, follow_redirects=True)
-            response.raise_for_status()
-
-            # Get content type from response or default to jpeg
-            content_type = response.headers.get("content-type", "image/jpeg")
-
-            return Response(
-                content=response.content,
-                media_type=content_type,
-                headers={
-                    "Access-Control-Allow-Origin": "*",
-                    "Cache-Control": "public, max-age=3600",
-                },
-            )
-    except httpx.HTTPError as e:
-        logger.error("Failed to download image from %s: %s", image_url, str(e))
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to download image: {str(e)}",
-        )
-    except Exception as e:
-        logger.error("Unexpected error downloading image: %s", str(e))
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to download image",
         )
