@@ -103,6 +103,23 @@ export const recipeService = {
     return response.data
   },
 
+  // Check that the backend can download an image from a remote URL (signed-in users only)
+  async validateImageUrl(imageUrl) {
+    const response = await api.get('/recipes/image-proxy', {
+      params: { image_url: imageUrl, validate_only: true },
+    })
+    return response.data
+  },
+
+  // Download a remote image through the backend; resolves to a Blob
+  async fetchImageViaProxy(imageUrl) {
+    const response = await api.get('/recipes/image-proxy', {
+      params: { image_url: imageUrl },
+      responseType: 'blob',
+    })
+    return response.data
+  },
+
   async checkFeature(featureKey) {
     const response = await api.get(`/features/${featureKey}`)
     return response.data

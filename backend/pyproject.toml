@@ -66,7 +66,6 @@ exclude = [
     "app/api/v1/endpoints/kroger.py",
     "app/api/v1/endpoints/recipes.py",
     "app/logging_config.py",
-    "app/main.py",
     "app/middleware/rate_limit.py",
     "app/models/__init__.py",
     "app/schemas/__init__.py",

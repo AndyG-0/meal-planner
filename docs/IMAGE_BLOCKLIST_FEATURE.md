@@ -1,187 +1,54 @@
-# Image Download Validation and Blocklist Feature
+# Image Proxy and Domain Blocklist
 
 ## Overview
 
-This feature implements comprehensive image download validation and domain blocking for recipe images. It proactively checks if images can be downloaded before attempting the download, auto-blocks domains that return 403 errors, and provides admin tools to manage a blocklist.
+When a user picks an image from a search result (or the AI assistant suggests one), the browser can't download
+it directly because of CORS, so the backend downloads it through an image proxy and the frontend uploads the
+result as the recipe image. Admins can block domains whose images should never be used.
 
-## Features
+## Image proxy
 
-### 1. Pre-Download Validation
-- **Frontend validation** before attempting to download images
-- Validates that image URLs are accessible without actually downloading
-- User-friendly error messages when validation fails
-- Prevents wasted time and bandwidth on failed downloads
+`GET /api/v1/recipes/image-proxy?image_url=<url>[&validate_only=true]`, in
+`backend/app/api/v1/endpoints/recipes.py`; the fetching and checks are in `backend/app/services/image_proxy.py`.
 
-### 2. Domain Blocklist System
-- **Database table** to store blocked image domains
-- **Auto-blocking** of domains that return 403 Forbidden errors
-- **Manual blocking** via admin interface
-- Blocks checked before any image download attempt
-- **Filtered from search results** - Blocked domains are automatically excluded from both AI and user image search results
+- **Signed-in users only** (`get_current_active_user`); without a token it returns 401.
+- **Only public `http`/`https` URLs.** No other schemes and no `user:pass@` in the URL. The host is resolved
+  and refused if any address is not globally routable: loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7),
+  link-local (incl. the cloud metadata address 169.254.169.254), carrier-grade NAT, multicast, reserved, or an
+  IPv4-mapped IPv6 form of those. This keeps the proxy away from the compose network (`db`, `redis`), localhost
+  and the LAN.
+- **Pinned connections.** The request goes to the IP address that was checked, with the original `Host` header
+  and TLS SNI/certificate check on the real hostname, so a second DNS answer can't redirect it.
+- **Redirects** are followed by hand, at most 5, and every hop is checked the same way.
+- **Only images, at most 10 MB.** The upstream `Content-Type` must be `image/*`; the body is streamed and the
+  download stops once it passes 10 MB.
+- **Generic errors.** Users see a short message (`400`, or `403` for a blocked domain); upstream error text and
+  addresses are only logged.
+- `validate_only=true` checks status, content type and declared size without reading the body, and returns
+  `{"success": true, "domain": "<domain>"}`.
 
-### 3. Admin Management UI
-- **Block list management** in Admin Dashboard → Settings tab
-- Add new domains to blocklist with optional reason
-- View all blocked domains with timestamps
-- Remove domains from blocklist
-- See auto-blocked vs manually blocked domains
+The frontend calls it through `recipeService.validateImageUrl()` and `recipeService.fetchImageViaProxy()` in
+`frontend/src/services/index.js`, so the normal axios client adds the login token.
 
-## Technical Implementation
+## Domain blocklist
 
-### Backend Changes
-
-#### Database Schema
-```python
-# New table: blocked_image_domains
-- id: Integer (Primary Key)
-- domain: String (Unique, indexed)
-- reason: String (optional)
-- created_at: DateTime (auto-populated)
-- created_by_id: Integer (Foreign Key to users)
-```
-
-#### New Files
-1. **backend/app/models/blocked_domain.py**
-   - BlockedImageDomain model
-   - Relationship to User model
-
-2. **backend/app/schemas/blocked_domain.py**
-   - BlockedDomainCreate schema
-   - BlockedDomainResponse schema
-   - BlockedDomainBase schema
-
-3. **backend/alembic/versions/add_blocked_image_domains.py**
-   - Migration to create blocked_image_domains table
-
-#### Enhanced Endpoints
-
-**`/image-proxy` (GET)** - Enhanced with:
-- `validate_only` parameter for HEAD requests
-- Domain extraction and normalization (removes www, lowercases)
-- Blocklist check before download
-- Auto-blocking on 403 errors
-- Clear error messages for blocked domains
-
-**Admin Endpoints:**
-- `GET /admin/blocked-domains` - List all blocked domains
-- `POST /admin/blocked-domains` - Add domain to blocklist
-- `DELETE /admin/blocked-domains/{domain_id}` - Remove from blocklist
-
-**Image Search Filtering:**
-- `/ai/search-images` endpoint now filters blocked domains from results
-- OpenAIService.search_images() method queries blocked domains before returning results
-- Blocked images are excluded, ensuring users only see downloadable options
-- Logging tracks how many images were filtered from each search
-
-### Frontend Changes
-
-#### Recipe Management (Recipes.jsx)
-**Pre-download validation in both create and update flows:**
-```javascript
-// Validation check before downloading
-const validateUrl = `/image-proxy?image_url=${encodeURIComponent(url)}&validate_only=true`
-const validateResponse = await fetch(validateUrl)
-if (!validateResponse.ok) {
-  // Show error, don't attempt download
-}
-```
-
-**Enhanced error handling:**
-- Different messages for blocked domains vs general failures
-- Snackbar notifications for user feedback
-- Graceful fallback (save recipe without image)
-
-#### Admin Dashboard
-**New "Image Download Block List" section in Settings tab:**
-- Add domain form with domain and reason fields
-- Table showing all blocked domains
-- Delete button to unblock domains
-- Timestamps for when domains were blocked
-
-## Usage
-
-### For Users
-1. When selecting an image from search results, the system validates it first
-2. If validation fails, a clear error message appears
-3. Users can try a different image or upload a file instead
-4. No more broken recipe images or confusing errors
-
-### For Admins
-1. Navigate to Admin Dashboard → Settings tab
-2. Scroll to "Image Download Block List" section
-3. To block a domain:
-   - Enter domain (e.g., "example.com")
-   - Optionally enter reason
-   - Click "Block Domain"
-4. To unblock: Click delete icon next to domain
-5. View all auto-blocked domains from 403 errors
-
-## Auto-Blocking Behavior
-
-When an image download attempt receives a 403 Forbidden response:
-1. The backend logs the blocked domain
-2. Adds domain to `blocked_image_domains` table
-3. Reason: "Auto-blocked: Returned 403 Forbidden"
-4. Future attempts to download from this domain are prevented
-5. Admin can review and remove if desired
-
-## Image Search Filtering
-
-Blocked domains are automatically filtered from image search results:
-1. When a user or AI searches for images via `/ai/search-images`
-2. Backend queries the blocklist from the database
-3. Each image result's domain is extracted and normalized
-4. Results from blocked domains are excluded before returning to the user
-5. Logs show how many images were filtered from each search
-6. Users only see images from domains that allow downloads
-
-This prevents frustration by ensuring search results only contain usable images.
-
-## Migration
-
-To apply the database schema:
-```bash
-cd backend
-uv run alembic upgrade head
-```
+- Table `blocked_image_domains` (`backend/app/models/blocked_domain.py`): domain (lowercase, `www.` removed),
+  optional reason, created time and admin.
+- Admins manage it in Admin Dashboard → Settings → "Image Download Block List":
+  - `GET /api/v1/admin/blocked-domains`
+  - `POST /api/v1/admin/blocked-domains`
+  - `DELETE /api/v1/admin/blocked-domains/{domain_id}`
+- The image proxy refuses blocked domains with 403 before making any request.
+- `/api/v1/ai/search-images` leaves blocked domains out of its results.
+- Domains are only blocked by an admin. The proxy used to auto-block any domain that returned an error, which let
+  anyone fill the list by pointing it at failing URLs; that was removed.
 
 ## Testing
 
-### Test Pre-Download Validation
-1. Create/edit a recipe
-2. Select image from search results  
-3. Try an image from a blocked domain
-4. Should see error message without recipe creation failure
+Backend: `backend/tests/test_image_proxy.py` (login required, internal/loopback/metadata URLs and redirects to
+them refused, content type and size limits, blocklist, no auto-blocking).
 
-### Test Admin Blocklist
-1. Login as admin
-2. Navigate to Admin Dashboard → Settings
-3. Scroll to "Image Download Block List"
-4. Add a test domain (e.g., "test.com")
-5. Verify it appears in the list
-6. Delete it
-7. Verify it's removed
-
-### Test Auto-Blocking
-1. Find an image URL that returns 403 (e.g., greengiantvegetables.com)
-2. Try to use it in a recipe
-3. Check Admin Dashboard → Settings → Block List
-4. Domain should appear with "Auto-blocked: Returned 403 Forbidden"
-
-## Benefits
-
-1. **Better UX**: Users get immediate feedback instead of silently failing
-2. **Prevents clutter**: No more HTML files saved as images
-3. **Saves time**: Don't waste time on images that won't work
-4. **Self-healing**: Auto-blocking prevents repeated failures
-5. **Admin control**: Full visibility and management of blocklist
-6. **Proactive**: Validation before download, not after
-7. **Clean search results**: Blocked domains filtered from image search, users only see working options
-
-## Future Enhancements
-
-Potential improvements:
-- Import/export blocklist
-- Whitelist for specific users/recipes
-- Analytics on blocked attempts
-- Bulk add domains from CSV
+By hand:
+1. Sign in, create or edit a recipe, pick an image from the image search: the image is saved.
+2. As admin, block the image's domain in Admin Dashboard → Settings, then pick an image from it again: you see
+   "This image source is blocked." and can choose another image.

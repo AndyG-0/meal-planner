@@ -48,7 +48,7 @@ services:
       retries: 30
       start_period: 60s
 
-  # Vite on port 3080; it proxies /api, /uploads and /image-proxy to the backend (vite.config.js)
+  # Vite on port 3080; it proxies /api and /uploads to the backend (vite.config.js)
   frontend:
     build:
       context: ../frontend

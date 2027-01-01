@@ -24,7 +24,7 @@ npm run lint
 npm run format:check
 npx vitest run --coverage
 npm run build
-npm run dev          # http://localhost:3080, proxies /api, /uploads, /image-proxy to VITE_BACKEND_URL (default :8180)
+npm run dev          # http://localhost:3080, proxies /api, /uploads to VITE_BACKEND_URL (default :8180)
 ```
 
 Those are the checks `.github/workflows/ci.yml` runs on every PR (and `edge.yml` before each edge release). The
@@ -38,7 +38,8 @@ cd .preview/e2e && npm ci && BASE_URL=http://localhost:3080 npx playwright test
 
 ## Layout
 
-- `backend/app/main.py`: the FastAPI app, middleware, `/health` and the image proxy routes.
+- `backend/app/main.py`: the FastAPI app, middleware, `/health` and `/uploads`. The image proxy is
+  `GET /api/v1/recipes/image-proxy` (recipes router, SSRF checks in `services/image_proxy.py`).
 - `backend/app/api/v1/endpoints/`: one router per area (auth, recipes, calendars, grocery_lists, groups,
   collections, admin, ai, features, kroger). `api/v1/dependencies.py` has the current-user dependencies.
 - `backend/app/models/__init__.py`: all SQLAlchemy models. `backend/app/schemas/`: Pydantic request/response models.
