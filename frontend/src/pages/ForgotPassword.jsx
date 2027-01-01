@@ -16,7 +16,6 @@ export default function ForgotPassword() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
-  const [resetToken, setResetToken] = useState('')
   const [emailEnabled, setEmailEnabled] = useState(null)
   const [adminEmail, setAdminEmail] = useState('')
   const [configLoading, setConfigLoading] = useState(true)
@@ -48,11 +47,6 @@ export default function ForgotPassword() {
     try {
       const response = await api.post('/auth/forgot-password', { email })
       setSuccess(response.data.message)
-      
-      // In development mode, the API returns the token
-      if (response.data.token) {
-        setResetToken(response.data.token)
-      }
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to send reset email')
     } finally {
@@ -101,17 +95,6 @@ export default function ForgotPassword() {
                 </Alert>
               )}
 
-              {resetToken && (
-                <Alert severity="info" sx={{ mb: 2 }}>
-                  <Typography variant="body2" gutterBottom>
-                    <strong>Development Mode:</strong> Use this link to reset your password:
-                  </Typography>
-                  <Link to={`/reset-password?token=${resetToken}`} style={{ wordBreak: 'break-all' }}>
-                    Reset Password
-                  </Link>
-                </Alert>
-              )}
-              
               <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
                 <TextField
                   margin="normal"
