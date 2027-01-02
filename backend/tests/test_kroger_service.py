@@ -4,6 +4,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
+from app.services import kroger_service
 from app.services.kroger_service import KrogerAPIError, KrogerService
 
 
@@ -55,8 +56,11 @@ def test_get_authorization_url_without_state():
     }
 
 
-def test_get_authorization_url_requires_oauth_credentials():
+def test_get_authorization_url_requires_oauth_credentials(monkeypatch):
     """Missing OAuth credentials raise KrogerAPIError."""
+    monkeypatch.setattr(kroger_service.settings, "KROGER_OAUTH_CLIENT_ID", "")
+    monkeypatch.setattr(kroger_service.settings, "KROGER_OAUTH_CLIENT_SECRET", "")
+    monkeypatch.setattr(kroger_service.settings, "KROGER_REDIRECT_URI", "")
     service = KrogerService(
         oauth_client_id="",
         oauth_client_secret="",
