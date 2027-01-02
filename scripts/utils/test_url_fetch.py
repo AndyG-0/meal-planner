@@ -6,8 +6,8 @@ import logging
 import sys
 from pathlib import Path
 
-# Add backend to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Add backend directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "backend"))
 
 # Import OpenAIService lazily inside the function to avoid pytest import-time
 # failures when optional dependencies (e.g., beautifulsoup4) are not installed.

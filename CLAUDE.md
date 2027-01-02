@@ -47,8 +47,17 @@ cd .preview/e2e && npm ci && BASE_URL=http://localhost:3080 npx playwright test
 - `backend/app/config.py`: settings from the environment, `backend/.env`, or files in `/run/secrets`.
 - `backend/app/preview/seed.py`: demo/live data for preview and edge copies.
 - `backend/alembic/versions/`: migrations. `backend/data/seed_recipes.json`: the built-in recipes.
-- `backend/*.py` outside `app/` and `scripts/`: one-off maintenance scripts, not part of the app or the image
-  (except `seed_docker.py`).
+- `backend/*.py` outside `app/` and `scripts/`: standalone maintenance scripts, not part of the app or the image
+  except `seed_docker.py` and `populate_sample_data.py`:
+  - `seed_docker.py`: called at container start to run `import_seed_recipes`.
+  - `populate_sample_data.py`: loads sample users, recipes, calendars, and meal plans (used by
+    `scripts/populate-data.sh` and `scripts/populate-data-docker.sh`).
+  - `create_admin.py`: creates or promotes an admin user (or lists admins with `list`).
+  - `seed_kroger_brands.py`: seeds Kroger family brand URLs (see [docs/KROGER_BRAND_URLS.md](docs/KROGER_BRAND_URLS.md)).
+  - `seed_recipes.py`: idempotent CLI loader for `backend/data/seed_recipes.json` (supports `--dry-run` and an
+    optional path argument; creates/uses the `_seed_recipes` user).
+  - `cleanup_and_reload_seeds.py`: deletes all `_seed_recipes`-owned recipes and reloads them via `seed_recipes.py`.
+- `scripts/data/` and `scripts/utils/`: unreferenced ad-hoc one-off scripts (kept outside `backend/`).
 - `frontend/src/pages/`: one component per route (routes in `App.jsx`); `components/`: shared UI and dialogs;
   `services/`: the axios client (`api.js`) and one service object per API area (`index.js`); `store/`: Zustand
   stores (auth and setup state persist in localStorage).
