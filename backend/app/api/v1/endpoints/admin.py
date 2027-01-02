@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.dependencies import get_current_user, get_db
+from app.api.v1.dependencies import get_db, require_admin
 from app.config import get_app_version, settings
 from app.models import (
     BlockedImageDomain,
@@ -51,15 +51,6 @@ from app.utils.auth import get_password_hash
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin", tags=["admin"])
-
-
-def require_admin(current_user: Annotated[User, Depends(get_current_user)]) -> User:
-    """Dependency to require admin privileges."""
-    if not bool(current_user.is_admin):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required"
-        )
-    return current_user
 
 
 @router.get("/stats", response_model=AdminStatsResponse)
