@@ -89,7 +89,7 @@ cd meal-planner
 
 2. Quick start (recommended):
 ```bash
-./start.sh
+./scripts/start.sh
 ```
 
 Or manually:
@@ -131,7 +131,7 @@ docker-compose exec postgres psql -U mealplanner -d mealplanner -c "UPDATE users
 
 **Or use sample data:**
 ```bash
-./populate-data-docker.sh
+./scripts/populate-data-docker.sh
 ```
 Then login with username: `demo` and password: `password123`
 
@@ -141,7 +141,7 @@ For local development without Docker:
 
 1. Run the setup script:
 ```bash
-./setup-local.sh
+./scripts/setup-local.sh
 ```
 
 Or manually:
@@ -199,12 +199,12 @@ To populate the database with sample recipes, users, and meal plans for testing:
 
 **For Docker setup:**
 ```bash
-./populate-data-docker.sh
+./scripts/populate-data-docker.sh
 ```
 
 **For local development:**
 ```bash
-./populate-data.sh
+./scripts/populate-data.sh
 ```
 
 This creates 3 users (all password: `password123`), 8 
