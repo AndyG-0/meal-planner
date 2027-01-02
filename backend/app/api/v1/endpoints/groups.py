@@ -124,7 +124,7 @@ async def update_group(
         )
 
     if group_data.name is not None:
-        group.name = group_data.name
+        setattr(group, "name", group_data.name)
 
     await db.commit()
     await db.refresh(group)
@@ -194,7 +194,7 @@ async def get_group_members(
         .limit(limit)
     )
 
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 
 @router.post(

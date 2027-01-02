@@ -111,7 +111,7 @@ class KrogerService:
                 logger.debug("Successfully obtained Kroger access token (expires in %ss)", expires_in)
                 logger.debug("Token scopes granted by Kroger: %s", data.get("scope", "not provided"))
                 logger.debug("Token (first 20 chars): %s...", self._client_token[:20])
-                return self._client_token
+                return str(self._client_token)
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -174,7 +174,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -224,7 +225,7 @@ class KrogerService:
         }
         api_fulfillment = fulfillment_map.get(fulfillment.upper(), "csp")
 
-        params = {
+        params: dict[str, str | int] = {
             "filter.term": term,
             "filter.locationId": location_id,
             "filter.fulfillment": api_fulfillment,
@@ -240,7 +241,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -301,7 +303,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to get Kroger product details: %s", e)
@@ -363,7 +366,8 @@ class KrogerService:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to exchange Kroger authorization code: %s", e)
@@ -396,7 +400,8 @@ class KrogerService:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to refresh Kroger access token: %s", e)

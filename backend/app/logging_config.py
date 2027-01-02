@@ -35,7 +35,7 @@ class SanitizingFilter(logging.Filter):
         return True
 
     @staticmethod
-    def _sanitize(value) -> str:
+    def _sanitize(value: object) -> str:
         """Sanitize a string value for logging.
 
         Removes all control characters including ANSI escape sequences

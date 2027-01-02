@@ -2,7 +2,7 @@
 
 import json
 import logging
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,9 +36,9 @@ async def ai_chat(
         service = OpenAIService(db)
         await service.initialize()
 
-        messages = []
+        messages: list[dict[str, Any]] = []
         for msg in chat_request.messages:
-            message_dict = {"role": msg.role, "content": msg.content}
+            message_dict: dict[str, Any] = {"role": msg.role, "content": msg.content}
 
             # Add tool_call_id for tool messages
             if msg.tool_call_id:
@@ -104,14 +104,14 @@ async def execute_ai_tool(
         if tool_name == "create_recipe":
             recipe = await service.create_recipe(arguments, current_user)
             recipe_response = await recipe_service.to_response_with_meta(
-                db, current_user.id, recipe
+                db, int(current_user.id), recipe
             )
             return {"success": True, "action": "create", "recipe": recipe_response.model_dump()}
 
         elif tool_name == "update_recipe":
             recipe = await service.update_recipe(arguments, current_user)
             recipe_response = await recipe_service.to_response_with_meta(
-                db, current_user.id, recipe
+                db, int(current_user.id), recipe
             )
             return {"success": True, "action": "update", "recipe": recipe_response.model_dump()}
 

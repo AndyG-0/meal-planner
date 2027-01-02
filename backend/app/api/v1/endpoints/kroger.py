@@ -887,7 +887,7 @@ async def add_to_app_cart(
 
     if existing_cart_item:
         # Update quantity
-        existing_cart_item.quantity += item_data.quantity
+        setattr(existing_cart_item, "quantity", int(existing_cart_item.quantity) + item_data.quantity)
         await db.commit()
         await db.refresh(existing_cart_item)
         return KrogerAppCartItemResponse.model_validate(existing_cart_item)
@@ -1071,7 +1071,7 @@ async def send_cart_to_kroger(
                 {
                     "upc": item.upc,
                     "quantity": item.quantity,
-                    "modality": modality_map.get(item.fulfillment_type, "PICKUP"),
+                    "modality": modality_map.get(str(item.fulfillment_type), "PICKUP"),
                 }
                 for item in batch
             ]
@@ -1079,7 +1079,7 @@ async def send_cart_to_kroger(
             # Add to Kroger cart
             await service.add_to_cart(
                 db=db,
-                user_id=current_user.id,
+                user_id=int(current_user.id),
                 items=kroger_items,
             )
 

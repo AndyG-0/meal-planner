@@ -148,35 +148,6 @@ warn_unused_configs = true
 disallow_untyped_defs = true
 plugins = ["pydantic.mypy"]
 
-# Type-check baseline: modules that had mypy errors (110 in total, mostly
-# SQLAlchemy `Column[...]` typing) when mypy became a required CI check.
-# Every other module is checked strictly. Remove a module from this list
-# once it passes mypy on its own.
-[[tool.mypy.overrides]]
-module = [
-    "app.api.v1.endpoints.admin",
-    "app.api.v1.endpoints.ai",
-    "app.api.v1.endpoints.auth",
-    "app.api.v1.endpoints.calendars",
-    "app.api.v1.endpoints.features",
-    "app.api.v1.endpoints.grocery_lists",
-    "app.api.v1.endpoints.groups",
-    "app.api.v1.endpoints.kroger",
-    "app.api.v1.endpoints.recipes",
-    "app.database",
-    "app.logging_config",
-    "app.middleware.rate_limit",
-    "app.schemas",
-    "app.services.calendar_prepopulate",
-    "app.services.email_service",
-    "app.services.kroger_service",
-    "app.services.nutrition",
-    "app.services.openai_service",
-    "app.services.permissions",
-    "app.utils.auth",
-]
-ignore_errors = true
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

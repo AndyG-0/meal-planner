@@ -3,7 +3,7 @@
 from typing import Any
 
 # Basic nutrition database (simplified - in production this would be a proper database or API)
-NUTRITION_DB = {
+NUTRITION_DB: dict[str, dict[str, float]] = {
     # Proteins (per 100g)
     "chicken breast": {"calories": 165, "protein": 31, "carbs": 0, "fat": 3.6, "fiber": 0},
     "beef": {"calories": 250, "protein": 26, "carbs": 0, "fat": 17, "fiber": 0},
@@ -133,12 +133,12 @@ def calculate_recipe_nutrition(
     serving_size: int = 4,
 ) -> dict[str, Any]:
     """Calculate total nutrition for a recipe."""
-    total = {
-        "calories": 0,
-        "protein": 0,
-        "carbs": 0,
-        "fat": 0,
-        "fiber": 0,
+    total: dict[str, float] = {
+        "calories": 0.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 0.0,
+        "fiber": 0.0,
     }
 
     for ingredient in ingredients:

@@ -6,6 +6,7 @@ import secrets
 import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, or_, select
@@ -57,7 +58,7 @@ async def create_recipe(
 
     recipe = await recipe_service.create_recipe(
         db,
-        current_user.id,
+        int(current_user.id),
         recipe_data.model_dump(),
         use_default_image=True,
         clean_ingredients=False,
@@ -105,7 +106,7 @@ async def quick_add_menu_item(
     # Create recipe with minimal data - ingredients and instructions are optional
     recipe = await recipe_service.create_recipe(
         db,
-        current_user.id,
+        int(current_user.id),
         {
             "title": quick_data.title,
             "category": quick_data.category,
@@ -143,7 +144,7 @@ async def list_recipes(
         current_user.id, page, page_size, category
     )
     # Get user's group IDs
-    group_result = await db.execute(
+    group_result: Any = await db.execute(
         select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
     )
     user_group_ids = [row[0] for row in group_result.all()]
@@ -238,13 +239,13 @@ async def get_all_tags(
 ) -> dict:
     """Get all unique tags used in recipes accessible to the user."""
     # Get user's group IDs
-    group_result = await db.execute(
+    group_result: Any = await db.execute(
         select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
     )
     user_group_ids = [row[0] for row in group_result.all()]
 
     # Get tags from accessible recipes
-    result = await db.execute(
+    result: Any = await db.execute(
         select(RecipeTag.tag_name, RecipeTag.tag_category, func.count(RecipeTag.id).label("count"))
         .join(Recipe, Recipe.id == RecipeTag.recipe_id)
         .where(
@@ -835,8 +836,8 @@ async def calculate_nutrition(
         )
 
     nutrition = calculate_recipe_nutrition(
-        recipe.ingredients or [],
-        recipe.serving_size or 4,
+        cast(list[dict[str, Any]], recipe.ingredients or []),
+        int(recipe.serving_size) if recipe.serving_size else 4,
     )
 
     return nutrition
@@ -981,7 +982,7 @@ async def import_seed_recipes(
 
                 await recipe_service.create_recipe(
                     db,
-                    seed_user.id,
+                    int(seed_user.id),
                     {
                         "title": recipe_data.get("title"),
                         "description": recipe_data.get("description"),
@@ -1057,7 +1058,7 @@ async def import_recipes(
 
                 await recipe_service.create_recipe(
                     db,
-                    current_user.id,
+                    int(current_user.id),
                     {
                         "title": recipe_data.get("title"),
                         "description": recipe_data.get("description"),

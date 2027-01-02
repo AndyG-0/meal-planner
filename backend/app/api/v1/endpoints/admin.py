@@ -331,7 +331,7 @@ async def list_all_recipes(
     category: str | None = None,
     difficulty: str | None = None,
     visibility: str | None = None,
-):
+) -> list[dict]:
     """List all recipes with details and filters (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -383,7 +383,7 @@ async def get_recipe_details(
     recipe_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific recipe (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -492,7 +492,7 @@ async def list_all_calendars(
     _admin: Annotated[User, Depends(require_admin)],
     skip: int = 0,
     limit: int = 100,
-):
+) -> list[dict]:
     """List all calendars with details (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -521,7 +521,7 @@ async def get_calendar_details(
     calendar_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific calendar (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -553,7 +553,7 @@ async def update_calendar(
     calendar_data: dict,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Update a calendar (admin only)."""
 
     result = await db.execute(select(Calendar).where(Calendar.id == calendar_id))
@@ -602,7 +602,7 @@ async def list_all_groups(
     _admin: Annotated[User, Depends(require_admin)],
     skip: int = 0,
     limit: int = 100,
-):
+) -> list[dict]:
     """List all groups with details (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -633,7 +633,7 @@ async def get_group_details(
     group_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific group (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -679,7 +679,7 @@ async def update_group(
     group_data: dict,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Update a group (admin only)."""
 
     result = await db.execute(select(Group).where(Group.id == group_id))
@@ -859,7 +859,7 @@ async def get_openai_settings(
 
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = settings.searxng_url or "http://localhost:8085"
+    response.searxng_url = str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
     return response
 
 
@@ -885,7 +885,7 @@ async def update_openai_settings(
     await db.refresh(settings)
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = settings.searxng_url or "http://localhost:8085"
+    response.searxng_url = str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
     return response
 
 
@@ -908,7 +908,7 @@ async def get_openai_models(
         )
 
     try:
-        client = AsyncOpenAI(api_key=settings.api_key)
+        client = AsyncOpenAI(api_key=str(settings.api_key))
         models_response = await client.models.list()
 
         # Filter for chat-capable models

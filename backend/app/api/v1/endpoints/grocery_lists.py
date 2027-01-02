@@ -3,6 +3,7 @@
 import csv
 import logging
 from io import StringIO
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -20,8 +21,8 @@ router = APIRouter(prefix="/grocery-lists", tags=["Grocery Lists"])
 
 def consolidate_ingredients(recipes: list[Recipe]) -> list[dict]:
     """Consolidate ingredients from multiple recipes."""
-    ingredient_map = {}
-    menu_items = []
+    ingredient_map: dict[str, dict[str, Any]] = {}
+    menu_items: list[dict[str, Any]] = []
 
     for recipe in recipes:
         # If recipe has no ingredients or empty ingredients list, add it as a menu item
@@ -36,7 +37,7 @@ def consolidate_ingredients(recipes: list[Recipe]) -> list[dict]:
             })
             continue
 
-        for ingredient in recipe.ingredients:
+        for ingredient in list(recipe.ingredients):
             name = ingredient["name"].lower()
             quantity = float(ingredient["quantity"])
             unit = ingredient["unit"]
@@ -111,7 +112,7 @@ async def create_grocery_list(
             if list_data.date_from.tzinfo
             else list_data.date_from
         )
-        query = query.where(CalendarMeal.meal_date >= date_from_naive)
+        query = query.where(CalendarMeal.__table__.c.meal_date >= date_from_naive)
     if list_data.date_to:
         # Convert timezone-aware datetime to naive (UTC) for comparison
         date_to_naive = (
@@ -119,7 +120,7 @@ async def create_grocery_list(
             if list_data.date_to.tzinfo
             else list_data.date_to
         )
-        query = query.where(CalendarMeal.meal_date <= date_to_naive)
+        query = query.where(CalendarMeal.__table__.c.meal_date <= date_to_naive)
 
     result = await db.execute(query)
     meals = result.scalars().all()
@@ -256,7 +257,7 @@ async def update_grocery_list(
         )
 
     # Update items
-    grocery_list.items = items
+    setattr(grocery_list, "items", items)
     await db.commit()
     await db.refresh(grocery_list)
 
@@ -293,8 +294,8 @@ async def export_grocery_list_csv(
     writer.writerow(["Item", "Quantity", "Unit", "Category", "Checked"])
 
     # Group items by category
-    items_by_category = {}
-    for item in grocery_list.items:
+    items_by_category: dict[str, list[dict[str, Any]]] = {}
+    for item in list(grocery_list.items):
         category = item.get("category", "Other")
         if category not in items_by_category:
             items_by_category[category] = []
@@ -359,8 +360,8 @@ async def export_grocery_list_txt(
         lines.append("")
 
     # Group items by category
-    items_by_category = {}
-    for item in grocery_list.items:
+    items_by_category: dict[str, list[dict[str, Any]]] = {}
+    for item in list(grocery_list.items):
         category = item.get("category", "Other")
         if category not in items_by_category:
             items_by_category[category] = []
@@ -409,8 +410,8 @@ async def print_grocery_list(
         )
 
     # Group items by category
-    items_by_category = {}
-    for item in grocery_list.items:
+    items_by_category: dict[str, list[dict[str, Any]]] = {}
+    for item in list(grocery_list.items):
         category = item.get("category", "Other")
         if category not in items_by_category:
             items_by_category[category] = []

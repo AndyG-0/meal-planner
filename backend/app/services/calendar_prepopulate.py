@@ -3,6 +3,7 @@
 import logging
 import random
 from datetime import datetime, timedelta
+from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -109,7 +110,7 @@ class CalendarPrepopulateService:
         # Generate meal plan
         meals_created = 0
         current_date = start_date
-        used_recipe_ids = set() if avoid_duplicates else None
+        used_recipe_ids: set[int] | None = set() if avoid_duplicates else None
 
         while current_date <= end_date:
             # Add regular meals
@@ -166,10 +167,10 @@ class CalendarPrepopulateService:
             List of recipes
         """
         # Get user's group IDs
-        group_result = await self.db.execute(
+        group_result: Any = await self.db.execute(
             select(GroupMember.group_id).where(GroupMember.user_id == user.id)
         )
-        user_group_ids = [row[0] for row in group_result.all()]
+        user_group_ids: list[int] = [row[0] for row in group_result.all()]
 
         # If collection_id is provided, get recipes from that collection
         if collection_id is not None:
