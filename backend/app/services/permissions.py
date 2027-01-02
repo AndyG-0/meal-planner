@@ -32,7 +32,7 @@ class PermissionService:
 
         # Group recipes can be viewed by group members
         if recipe.visibility == "group" and recipe.group_id:
-            return PermissionService._is_group_member(db, recipe.group_id, user.id)
+            return PermissionService._is_group_member(db, int(recipe.group_id), int(user.id))
 
         return False
 
@@ -49,7 +49,7 @@ class PermissionService:
 
         # Group admins can edit group recipes
         if recipe.visibility == "group" and recipe.group_id:
-            return PermissionService._is_group_admin(db, recipe.group_id, user.id)
+            return PermissionService._is_group_admin(db, int(recipe.group_id), int(user.id))
 
         return False
 
@@ -61,7 +61,7 @@ class PermissionService:
             return True
 
         # Only owner can delete
-        return recipe.owner_id == user.id
+        return bool(recipe.owner_id == user.id)
 
     @staticmethod
     def can_view_calendar(db: Session, calendar: "Calendar", user: "User | None") -> bool:
@@ -84,7 +84,7 @@ class PermissionService:
 
         # Group calendars can be viewed by group members
         if calendar.visibility == "group" and calendar.group_id:
-            return PermissionService._is_group_member(db, calendar.group_id, user.id)
+            return PermissionService._is_group_member(db, int(calendar.group_id), int(user.id))
 
         return False
 
@@ -101,7 +101,7 @@ class PermissionService:
 
         # Group admins can edit group calendars
         if calendar.visibility == "group" and calendar.group_id:
-            return PermissionService._is_group_admin(db, calendar.group_id, user.id)
+            return PermissionService._is_group_admin(db, int(calendar.group_id), int(user.id))
 
         return False
 
@@ -113,7 +113,7 @@ class PermissionService:
             return True
 
         # Only owner can delete
-        return calendar.owner_id == user.id
+        return bool(calendar.owner_id == user.id)
 
     @staticmethod
     def can_view_grocery_list(
@@ -138,7 +138,7 @@ class PermissionService:
 
         # Group grocery lists can be viewed by group members
         if grocery_list.visibility == "group" and grocery_list.group_id:
-            return PermissionService._is_group_member(db, grocery_list.group_id, user.id)
+            return PermissionService._is_group_member(db, int(grocery_list.group_id), int(user.id))
 
         return False
 
@@ -155,7 +155,7 @@ class PermissionService:
 
         # Group members can edit group grocery lists
         if grocery_list.visibility == "group" and grocery_list.group_id:
-            return PermissionService._is_group_member(db, grocery_list.group_id, user.id)
+            return PermissionService._is_group_member(db, int(grocery_list.group_id), int(user.id))
 
         return False
 
@@ -167,7 +167,7 @@ class PermissionService:
             return True
 
         # Only owner can delete
-        return grocery_list.user_id == user.id
+        return bool(grocery_list.user_id == user.id)
 
     @staticmethod
     def _is_group_member(db: Session, group_id: int, user_id: int) -> bool:

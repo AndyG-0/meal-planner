@@ -40,14 +40,20 @@ async def test_get_and_delete_user_as_admin(client, db_session):
     await db_session.refresh(u)
 
     token = create_access_token({"sub": str(admin.id)})
-    resp = await client.get(f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
 
-    resp2 = await client.delete(f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.delete(
+        f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp2.status_code == 204
 
     # get now should 404
-    resp3 = await client.get(f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"})
+    resp3 = await client.get(
+        f"/api/v1/admin/users/{u.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp3.status_code == 404
 
 
@@ -60,7 +66,11 @@ async def test_admin_update_user_success(client, db_session):
     await db_session.refresh(u)
 
     token = create_access_token({"sub": str(admin.id)})
-    resp = await client.patch(f"/api/v1/admin/users/{u.id}", json={"email": "new@example.com", "is_admin": True}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        f"/api/v1/admin/users/{u.id}",
+        json={"email": "new@example.com", "is_admin": True},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["email"] == "new@example.com"

@@ -54,7 +54,7 @@ function App() {
 
     try {
       const { setup_required } = await authService.checkSetupRequired()
-      
+
       if (setup_required) {
         // Redirect to setup page if not already there
         if (location.pathname !== '/setup') {
@@ -75,8 +75,8 @@ function App() {
 
   useEffect(() => {
     checkSetup()
-  // location.pathname intentionally excluded to prevent re-checking on navigation
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // location.pathname intentionally excluded to prevent re-checking on navigation
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupComplete, markSetupComplete, navigate])
 
   if (setupError) {
@@ -91,8 +91,8 @@ function App() {
           p: 3,
         }}
       >
-        <Alert 
-          severity="error" 
+        <Alert
+          severity="error"
           sx={{ mb: 2, maxWidth: 500 }}
           action={
             <Button color="inherit" size="small" onClick={retrySetupCheck}>
@@ -130,15 +130,78 @@ function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/kroger/callback" element={<KrogerCallback />} />
       <Route path="/" element={<Layout />}>
-        <Route index element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="recipes" element={<ProtectedRoute><Recipes /></ProtectedRoute>} />
-        <Route path="calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-        <Route path="calendar-management" element={<ProtectedRoute><CalendarManagement /></ProtectedRoute>} />
-        <Route path="grocery-lists" element={<ProtectedRoute><GroceryList /></ProtectedRoute>} />
-        <Route path="groups" element={<ProtectedRoute><Groups /></ProtectedRoute>} />
-        <Route path="collections" element={<ProtectedRoute><Collections /></ProtectedRoute>} />
-        <Route path="settings" element={<ProtectedRoute><UserSettings /></ProtectedRoute>} />
-        <Route path="admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+        <Route
+          index
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="recipes"
+          element={
+            <ProtectedRoute>
+              <Recipes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="calendar"
+          element={
+            <ProtectedRoute>
+              <Calendar />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="calendar-management"
+          element={
+            <ProtectedRoute>
+              <CalendarManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="grocery-lists"
+          element={
+            <ProtectedRoute>
+              <GroceryList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="groups"
+          element={
+            <ProtectedRoute>
+              <Groups />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="collections"
+          element={
+            <ProtectedRoute>
+              <Collections />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute>
+              <UserSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   )

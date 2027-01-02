@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.dependencies import get_current_user, get_db
+from app.api.v1.dependencies import get_db, require_admin
 from app.config import get_app_version, settings
 from app.models import (
     BlockedImageDomain,
@@ -51,15 +51,6 @@ from app.utils.auth import get_password_hash
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin", tags=["admin"])
-
-
-def require_admin(current_user: Annotated[User, Depends(get_current_user)]) -> User:
-    """Dependency to require admin privileges."""
-    if not bool(current_user.is_admin):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin privileges required"
-        )
-    return current_user
 
 
 @router.get("/stats", response_model=AdminStatsResponse)
@@ -283,9 +274,7 @@ async def admin_reset_user_password(
     # Send email if requested and SendGrid is configured
     if reset_data.send_email:
         # Load API key from database settings, fallback to environment variable
-        email_settings_result = await db.execute(
-            select(EmailSettings).where(EmailSettings.id == 1)
-        )
+        email_settings_result = await db.execute(select(EmailSettings).where(EmailSettings.id == 1))
         email_settings = email_settings_result.scalar_one_or_none()
         api_key = email_settings.sendgrid_api_key if email_settings else None
         admin_email = email_settings.admin_email if email_settings else None
@@ -331,7 +320,7 @@ async def list_all_recipes(
     category: str | None = None,
     difficulty: str | None = None,
     visibility: str | None = None,
-):
+) -> list[dict]:
     """List all recipes with details and filters (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -383,7 +372,7 @@ async def get_recipe_details(
     recipe_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific recipe (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -492,7 +481,7 @@ async def list_all_calendars(
     _admin: Annotated[User, Depends(require_admin)],
     skip: int = 0,
     limit: int = 100,
-):
+) -> list[dict]:
     """List all calendars with details (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -521,7 +510,7 @@ async def get_calendar_details(
     calendar_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific calendar (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -553,7 +542,7 @@ async def update_calendar(
     calendar_data: dict,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Update a calendar (admin only)."""
 
     result = await db.execute(select(Calendar).where(Calendar.id == calendar_id))
@@ -602,7 +591,7 @@ async def list_all_groups(
     _admin: Annotated[User, Depends(require_admin)],
     skip: int = 0,
     limit: int = 100,
-):
+) -> list[dict]:
     """List all groups with details (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -633,7 +622,7 @@ async def get_group_details(
     group_id: int,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Get detailed information about a specific group (admin only)."""
     from sqlalchemy.orm import selectinload
 
@@ -679,7 +668,7 @@ async def update_group(
     group_data: dict,
     db: Annotated[AsyncSession, Depends(get_db)],
     _admin: Annotated[User, Depends(require_admin)],
-):
+) -> dict:
     """Update a group (admin only)."""
 
     result = await db.execute(select(Group).where(Group.id == group_id))
@@ -859,7 +848,9 @@ async def get_openai_settings(
 
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = settings.searxng_url or "http://localhost:8085"
+    response.searxng_url = (
+        str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    )
     return response
 
 
@@ -885,7 +876,9 @@ async def update_openai_settings(
     await db.refresh(settings)
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = settings.searxng_url or "http://localhost:8085"
+    response.searxng_url = (
+        str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    )
     return response
 
 
@@ -908,7 +901,7 @@ async def get_openai_models(
         )
 
     try:
-        client = AsyncOpenAI(api_key=settings.api_key)
+        client = AsyncOpenAI(api_key=str(settings.api_key))
         models_response = await client.models.list()
 
         # Filter for chat-capable models
@@ -1014,14 +1007,14 @@ async def get_blocked_domains(
     _admin: Annotated[User, Depends(require_admin)],
 ) -> list[BlockedDomainResponse]:
     """Get all blocked image domains (admin only)."""
-    result = await db.execute(
-        select(BlockedImageDomain).order_by(BlockedImageDomain.domain)
-    )
+    result = await db.execute(select(BlockedImageDomain).order_by(BlockedImageDomain.domain))
     domains = result.scalars().all()
     return [BlockedDomainResponse.model_validate(d) for d in domains]
 
 
-@router.post("/blocked-domains", response_model=BlockedDomainResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/blocked-domains", response_model=BlockedDomainResponse, status_code=status.HTTP_201_CREATED
+)
 async def add_blocked_domain(
     domain_data: BlockedDomainCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -1037,14 +1030,11 @@ async def add_blocked_domain(
     )
     if result.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Domain already blocked"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Domain already blocked"
         )
 
     blocked_domain = BlockedImageDomain(
-        domain=normalized_domain,
-        reason=domain_data.reason,
-        created_by_id=admin.id
+        domain=normalized_domain, reason=domain_data.reason, created_by_id=admin.id
     )
     db.add(blocked_domain)
     await db.commit()
@@ -1061,20 +1051,18 @@ async def remove_blocked_domain(
     _admin: Annotated[User, Depends(require_admin)],
 ) -> None:
     """Remove a domain from the block list (admin only)."""
-    result = await db.execute(
-        select(BlockedImageDomain).where(BlockedImageDomain.id == domain_id)
-    )
+    result = await db.execute(select(BlockedImageDomain).where(BlockedImageDomain.id == domain_id))
     domain = result.scalar_one_or_none()
 
     if not domain:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Blocked domain not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Blocked domain not found"
         )
 
     logger.info("Removing blocked image domain: %s", domain.domain)
     await db.delete(domain)
     await db.commit()
+
 
 # Email Settings Management
 @router.get("/email-settings", response_model=EmailSettingsResponse)
@@ -1180,4 +1168,3 @@ async def update_kroger_settings(
         and getattr(settings_obj, "oauth_client_secret", None)
     )
     return response
-

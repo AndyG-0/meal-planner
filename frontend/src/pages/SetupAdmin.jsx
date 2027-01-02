@@ -80,17 +80,17 @@ export default function SetupAdmin() {
     try {
       // Create the initial admin user
       await authService.setupAdmin(username, email, password)
-      
+
       // Log the user in automatically
       const loginData = await authService.login(username, password)
-      
+
       // Fetch user details with admin flag
       const user = await authService.getCurrentUser()
       setAuth(user, loginData.access_token, loginData.refresh_token)
-      
+
       // Only mark setup as complete after successful authentication
       markSetupComplete()
-      
+
       // Navigate to dashboard
       navigate('/')
     } catch (err) {
@@ -138,9 +138,10 @@ export default function SetupAdmin() {
             variant="body2"
             align="center"
             sx={{
-              color: "text.secondary",
-              mb: 2
-            }}>
+              color: 'text.secondary',
+              mb: 2,
+            }}
+          >
             Create the first admin account to get started
           </Typography>
           {error && (
@@ -209,5 +210,5 @@ export default function SetupAdmin() {
         </Paper>
       </Box>
     </Container>
-  );
+  )
 }

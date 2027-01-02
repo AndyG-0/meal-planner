@@ -1,4 +1,3 @@
-
 import pytest
 
 from app.models import Recipe, RecipeTag, User
@@ -6,9 +5,18 @@ from app.utils.auth import create_access_token
 
 
 @pytest.mark.asyncio
-async def test_list_recipes_cleans_ingredients_and_includes_tags(client, db_session, test_user, test_token):
+async def test_list_recipes_cleans_ingredients_and_includes_tags(
+    client, db_session, test_user, test_token
+):
     # create recipe with messy ingredient name
-    r = Recipe(title="CleanR", owner_id=test_user.id, category="dinner", visibility="public", ingredients=[{"name": "1 cup flour", "quantity": None, "unit": ""}], instructions=[])
+    r = Recipe(
+        title="CleanR",
+        owner_id=test_user.id,
+        category="dinner",
+        visibility="public",
+        ingredients=[{"name": "1 cup flour", "quantity": None, "unit": ""}],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)

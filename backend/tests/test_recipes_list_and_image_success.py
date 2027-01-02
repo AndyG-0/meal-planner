@@ -21,7 +21,9 @@ async def test_upload_recipe_image_success_and_cleanup(client, db_session):
     token = create_access_token({"sub": str(u.id)})
 
     files = {"file": ("image.jpg", b"\xff\xd8\xff", "image/jpeg")}
-    resp = await client.post(f"/api/v1/recipes/{r.id}/image", files=files, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.post(
+        f"/api/v1/recipes/{r.id}/image", files=files, headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "image_url" in data
@@ -57,7 +59,9 @@ async def test_list_favorite_recipes_and_is_favorite_flag(client, db_session):
     await db_session.commit()
 
     token = create_access_token({"sub": str(u.id)})
-    resp = await client.get("/api/v1/recipes/favorites", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/recipes/favorites", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert any(item["id"] == r1.id and item["is_favorite"] for item in data)
@@ -92,7 +96,9 @@ async def test_list_recipes_tags_multiple_and_pagination(client, db_session):
     assert any(item["title"] in ("T1", "T2") for item in [x for x in data["items"]])
 
     # pagination edge: high page returns zero items
-    resp2 = await client.get("/api/v1/recipes?page=99&page_size=10", headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.get(
+        "/api/v1/recipes?page=99&page_size=10", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp2.status_code == 200
     data2 = resp2.json()
     assert isinstance(data2["items"], list)
@@ -105,12 +111,22 @@ async def test_list_recipes_prep_cook_none_included(client, db_session):
     await db_session.commit()
     await db_session.refresh(u)
 
-    r = Recipe(title="NoTimes", owner_id=u.id, visibility="public", prep_time=None, cook_time=None, ingredients=[], instructions=[])
+    r = Recipe(
+        title="NoTimes",
+        owner_id=u.id,
+        visibility="public",
+        prep_time=None,
+        cook_time=None,
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
 
     token = create_access_token({"sub": str(u.id)})
-    resp = await client.get("/api/v1/recipes?max_prep_time=10", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/recipes?max_prep_time=10", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     # recipe with None prep_time should be included per query logic

@@ -1,14 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
-import {
-  Container,
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  Paper,
-} from '@mui/material'
+import { Container, Box, Typography, TextField, Button, Alert, Paper } from '@mui/material'
 import api from '../services/api'
 
 export default function ResetPassword() {
@@ -53,7 +45,7 @@ export default function ResetPassword() {
         new_password: newPassword,
       })
       setSuccess(response.data.message)
-      
+
       // Redirect to login after 2 seconds
       setTimeout(() => {
         navigate('/login')
@@ -83,18 +75,20 @@ export default function ResetPassword() {
             variant="body2"
             align="center"
             sx={{
-              color: "text.secondary",
-              mb: 2
-            }}>
-            Enter your new password below. If an administrator reset your password, you must change it here.
+              color: 'text.secondary',
+              mb: 2,
+            }}
+          >
+            Enter your new password below. If an administrator reset your password, you must change
+            it here.
           </Typography>
-          
+
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
             </Alert>
           )}
-          
+
           {success && (
             <Alert severity="success" sx={{ mb: 2 }}>
               {success}
@@ -103,7 +97,7 @@ export default function ResetPassword() {
               </Typography>
             </Alert>
           )}
-          
+
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
             <TextField
               margin="normal"
@@ -149,5 +143,5 @@ export default function ResetPassword() {
         </Paper>
       </Box>
     </Container>
-  );
+  )
 }

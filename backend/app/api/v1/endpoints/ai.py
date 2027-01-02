@@ -2,15 +2,15 @@
 
 import json
 import logging
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.dependencies import get_current_user, get_db
-from app.models import RecipeTag, User, UserFavorite
-from app.schemas import AIChatRequest, AIChatResponse, RecipeResponse, RecipeTagResponse
+from app.models import User
+from app.schemas import AIChatRequest, AIChatResponse
+from app.services import recipes as recipe_service
 from app.services.openai_service import OpenAIService
 
 logger = logging.getLogger(__name__)
@@ -36,9 +36,9 @@ async def ai_chat(
         service = OpenAIService(db)
         await service.initialize()
 
-        messages = []
+        messages: list[dict[str, Any]] = []
         for msg in chat_request.messages:
-            message_dict = {"role": msg.role, "content": msg.content}
+            message_dict: dict[str, Any] = {"role": msg.role, "content": msg.content}
 
             # Add tool_call_id for tool messages
             if msg.tool_call_id:
@@ -103,84 +103,16 @@ async def execute_ai_tool(
 
         if tool_name == "create_recipe":
             recipe = await service.create_recipe(arguments, current_user)
-
-            # Load tags eagerly to avoid lazy loading issues
-            tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-            recipe_tags = tag_result.scalars().all()
-
-            # Check if favorited
-            favorite_result = await db.execute(
-                select(UserFavorite).where(
-                    UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe.id
-                )
+            recipe_response = await recipe_service.to_response_with_meta(
+                db, int(current_user.id), recipe
             )
-            is_favorited = favorite_result.scalar_one_or_none() is not None
-
-            recipe_response = RecipeResponse(
-                id=recipe.id,
-                owner_id=recipe.owner_id,
-                title=recipe.title,
-                description=recipe.description,
-                ingredients=recipe.ingredients,
-                instructions=recipe.instructions,
-                serving_size=recipe.serving_size,
-                prep_time=recipe.prep_time,
-                cook_time=recipe.cook_time,
-                difficulty=recipe.difficulty,
-                category=recipe.category,
-                nutritional_info=recipe.nutritional_info,
-                visibility=recipe.visibility,
-                group_id=recipe.group_id,
-                is_shared=recipe.is_shared,
-                is_public=recipe.is_public,
-                image_url=recipe.image_url,
-                created_at=recipe.created_at,
-                updated_at=recipe.updated_at,
-                is_favorite=is_favorited,
-                tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-            )
-
             return {"success": True, "action": "create", "recipe": recipe_response.model_dump()}
 
         elif tool_name == "update_recipe":
             recipe = await service.update_recipe(arguments, current_user)
-
-            # Load tags eagerly to avoid lazy loading issues
-            tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-            recipe_tags = tag_result.scalars().all()
-
-            # Check if favorited
-            favorite_result = await db.execute(
-                select(UserFavorite).where(
-                    UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe.id
-                )
+            recipe_response = await recipe_service.to_response_with_meta(
+                db, int(current_user.id), recipe
             )
-            is_favorited = favorite_result.scalar_one_or_none() is not None
-
-            recipe_response = RecipeResponse(
-                id=recipe.id,
-                owner_id=recipe.owner_id,
-                title=recipe.title,
-                description=recipe.description,
-                ingredients=recipe.ingredients,
-                instructions=recipe.instructions,
-                serving_size=recipe.serving_size,
-                prep_time=recipe.prep_time,
-                cook_time=recipe.cook_time,
-                difficulty=recipe.difficulty,
-                category=recipe.category,
-                nutritional_info=recipe.nutritional_info,
-                visibility=recipe.visibility,
-                group_id=recipe.group_id,
-                is_shared=recipe.is_shared,
-                is_public=recipe.is_public,
-                image_url=recipe.image_url,
-                created_at=recipe.created_at,
-                updated_at=recipe.updated_at,
-                is_favorite=is_favorited,
-                tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-            )
-
             return {"success": True, "action": "update", "recipe": recipe_response.model_dump()}
 
         elif tool_name == "list_user_recipes":

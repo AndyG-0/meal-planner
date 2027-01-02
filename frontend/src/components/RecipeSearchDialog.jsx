@@ -35,7 +35,12 @@ import { recipeService } from '../services'
 const DIFFICULTIES = ['easy', 'medium', 'hard']
 const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert', 'staple', 'frozen']
 
-export default function RecipeSearchDialog({ open, onClose, onSelect, title = "Search Menu Items" }) {
+export default function RecipeSearchDialog({
+  open,
+  onClose,
+  onSelect,
+  title = 'Search Menu Items',
+}) {
   const [searchTerm, setSearchTerm] = useState('')
   const [recipes, setRecipes] = useState([])
   const [loading, setLoading] = useState(false)
@@ -44,14 +49,14 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
   const [quickAddTitle, setQuickAddTitle] = useState('')
   const [quickAddCategory, setQuickAddCategory] = useState('')
   const [quickAddLoading, setQuickAddLoading] = useState(false)
-  
+
   // Filters
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedDifficulty, setSelectedDifficulty] = useState('')
   const [selectedTags, setSelectedTags] = useState([])
   const [maxPrepTime, setMaxPrepTime] = useState('')
   const [maxCookTime, setMaxCookTime] = useState('')
-  
+
   // Available tags
   const [allTagsList, setAllTagsList] = useState([])
 
@@ -66,11 +71,11 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
   const loadTags = async () => {
     try {
       const tags = await recipeService.getAllTags()
-      
+
       // Flatten tags for autocomplete
       const tagsList = []
-      Object.keys(tags).forEach(category => {
-        tags[category].forEach(tag => {
+      Object.keys(tags).forEach((category) => {
+        tags[category].forEach((tag) => {
           tagsList.push({ name: tag.name, category, count: tag.count })
         })
       })
@@ -84,31 +89,31 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
     setLoading(true)
     try {
       const params = {}
-      
+
       if (searchTerm) {
         params.search = searchTerm
       }
-      
+
       if (selectedCategory) {
         params.category = selectedCategory
       }
-      
+
       if (selectedDifficulty) {
         params.difficulty = selectedDifficulty
       }
-      
+
       if (selectedTags.length > 0) {
         params.tags = selectedTags.join(',')
       }
-      
+
       if (maxPrepTime) {
         params.max_prep_time = parseInt(maxPrepTime)
       }
-      
+
       if (maxCookTime) {
         params.max_cook_time = parseInt(maxCookTime)
       }
-      
+
       const data = await recipeService.getRecipes(params)
       // Backend returns paginated response: { items: [], pagination: {} }
       setRecipes(data.items || [])
@@ -154,12 +159,12 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
         quickAddTitle.trim(),
         quickAddCategory || null
       )
-      
+
       // Call onSelect with the newly created menu item
       if (onSelect) {
         onSelect(newMenuItem)
       }
-      
+
       // Reset and close
       setQuickAddTitle('')
       setQuickAddCategory('')
@@ -173,7 +178,8 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
     }
   }
 
-  const hasActiveFilters = selectedCategory || selectedDifficulty || selectedTags.length > 0 || maxPrepTime || maxCookTime
+  const hasActiveFilters =
+    selectedCategory || selectedDifficulty || selectedTags.length > 0 || maxPrepTime || maxCookTime
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
@@ -195,13 +201,26 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
             slotProps={{
               input: {
                 startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-              }
+              },
             }}
           />
 
           {/* Quick Add Section */}
-          <Box sx={{ mb: 2, p: 2, bgcolor: 'background.paper', border: '1px dashed', borderColor: 'divider', borderRadius: 1 }}>
-            <Typography variant="subtitle2" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              mb: 2,
+              p: 2,
+              bgcolor: 'background.paper',
+              border: '1px dashed',
+              borderColor: 'divider',
+              borderRadius: 1,
+            }}
+          >
+            <Typography
+              variant="subtitle2"
+              gutterBottom
+              sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+            >
               <AddIcon fontSize="small" />
               Quick Add Menu Item
             </Typography>
@@ -275,20 +294,16 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                }}
+              >
                 <FilterIcon />
                 <Typography>
                   Advanced Filters
                   {hasActiveFilters && (
-                    <Chip 
-                      label="Active" 
-                      size="small" 
-                      color="primary" 
-                      sx={{ ml: 1 }} 
-                    />
+                    <Chip label="Active" size="small" color="primary" sx={{ ml: 1 }} />
                   )}
                 </Typography>
               </Box>
@@ -299,8 +314,9 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 <Grid
                   size={{
                     xs: 12,
-                    sm: 6
-                  }}>
+                    sm: 6,
+                  }}
+                >
                   <FormControl fullWidth>
                     <InputLabel>Category</InputLabel>
                     <Select
@@ -324,8 +340,9 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 <Grid
                   size={{
                     xs: 12,
-                    sm: 6
-                  }}>
+                    sm: 6,
+                  }}
+                >
                   <FormControl fullWidth>
                     <InputLabel>Difficulty</InputLabel>
                     <Select
@@ -352,16 +369,12 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                     options={allTagsList}
                     getOptionLabel={(option) => option.name}
                     groupBy={(option) => option.category}
-                    value={allTagsList.filter(tag => selectedTags.includes(tag.name))}
+                    value={allTagsList.filter((tag) => selectedTags.includes(tag.name))}
                     onChange={(event, newValue) => {
-                      setSelectedTags(newValue.map(tag => tag.name))
+                      setSelectedTags(newValue.map((tag) => tag.name))
                     }}
                     renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Tags"
-                        placeholder="Select tags..."
-                      />
+                      <TextField {...params} label="Tags" placeholder="Select tags..." />
                     )}
                     renderValue={(value, getItemProps) =>
                       value.map((option, index) => (
@@ -380,8 +393,9 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 <Grid
                   size={{
                     xs: 12,
-                    sm: 6
-                  }}>
+                    sm: 6,
+                  }}
+                >
                   <TextField
                     fullWidth
                     type="number"
@@ -389,7 +403,7 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                     value={maxPrepTime}
                     onChange={(e) => setMaxPrepTime(e.target.value)}
                     slotProps={{
-                      htmlInput: { min: 0 }
+                      htmlInput: { min: 0 },
                     }}
                   />
                 </Grid>
@@ -397,8 +411,9 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 <Grid
                   size={{
                     xs: 12,
-                    sm: 6
-                  }}>
+                    sm: 6,
+                  }}
+                >
                   <TextField
                     fullWidth
                     type="number"
@@ -406,7 +421,7 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                     value={maxCookTime}
                     onChange={(e) => setMaxCookTime(e.target.value)}
                     slotProps={{
-                      htmlInput: { min: 0 }
+                      htmlInput: { min: 0 },
                     }}
                   />
                 </Grid>
@@ -415,20 +430,14 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                 <Grid size={12}>
                   <Box
                     sx={{
-                      display: "flex",
-                      justifyContent: "space-between"
-                    }}>
-                    <Button 
-                      onClick={handleClearFilters} 
-                      disabled={!hasActiveFilters}
-                    >
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Button onClick={handleClearFilters} disabled={!hasActiveFilters}>
                       Clear All Filters
                     </Button>
-                    <Button 
-                      variant="contained" 
-                      onClick={handleSearch}
-                      startIcon={<SearchIcon />}
-                    >
+                    <Button variant="contained" onClick={handleSearch} startIcon={<SearchIcon />}>
                       Search
                     </Button>
                   </Box>
@@ -442,29 +451,34 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
             {loading ? (
               <Box
                 sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  p: 3
-                }}>
+                  display: 'flex',
+                  justifyContent: 'center',
+                  p: 3,
+                }}
+              >
                 <CircularProgress />
               </Box>
             ) : recipes.length === 0 ? (
               <Typography
                 align="center"
                 sx={{
-                  color: "text.secondary",
-                  py: 3
-                }}>
-                {searchTerm || hasActiveFilters ? 'No recipes found. Try adjusting your search.' : 'Start searching to see recipes.'}
+                  color: 'text.secondary',
+                  py: 3,
+                }}
+              >
+                {searchTerm || hasActiveFilters
+                  ? 'No recipes found. Try adjusting your search.'
+                  : 'Start searching to see recipes.'}
               </Typography>
             ) : (
               <>
                 <Typography
                   variant="subtitle2"
                   sx={{
-                    color: "text.secondary",
-                    mb: 1
-                  }}>
+                    color: 'text.secondary',
+                    mb: 1,
+                  }}
+                >
                   {recipes.length} recipe{recipes.length !== 1 ? 's' : ''} found
                 </Typography>
                 <List sx={{ maxHeight: 400, overflow: 'auto' }}>
@@ -479,34 +493,34 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
                           secondary={
                             <Box component="span">
                               {recipe.category && (
-                                <Chip 
-                                  label={recipe.category} 
-                                  size="small" 
-                                  sx={{ mr: 0.5, mt: 0.5 }} 
+                                <Chip
+                                  label={recipe.category}
+                                  size="small"
+                                  sx={{ mr: 0.5, mt: 0.5 }}
                                 />
                               )}
                               {recipe.difficulty && (
-                                <Chip 
-                                  label={recipe.difficulty} 
-                                  size="small" 
-                                  sx={{ mr: 0.5, mt: 0.5 }} 
+                                <Chip
+                                  label={recipe.difficulty}
+                                  size="small"
+                                  sx={{ mr: 0.5, mt: 0.5 }}
                                 />
                               )}
-                              {recipe.tags?.slice(0, 3).map(tag => (
-                                <Chip 
+                              {recipe.tags?.slice(0, 3).map((tag) => (
+                                <Chip
                                   key={tag.id}
-                                  label={tag.tag_name} 
-                                  size="small" 
+                                  label={tag.tag_name}
+                                  size="small"
                                   variant="outlined"
-                                  sx={{ mr: 0.5, mt: 0.5 }} 
+                                  sx={{ mr: 0.5, mt: 0.5 }}
                                 />
                               ))}
                               {recipe.tags?.length > 3 && (
-                                <Chip 
-                                  label={`+${recipe.tags.length - 3} more`} 
-                                  size="small" 
+                                <Chip
+                                  label={`+${recipe.tags.length - 3} more`}
+                                  size="small"
                                   variant="outlined"
-                                  sx={{ mt: 0.5 }} 
+                                  sx={{ mt: 0.5 }}
                                 />
                               )}
                             </Box>
@@ -523,14 +537,10 @@ export default function RecipeSearchDialog({ open, onClose, onSelect, title = "S
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose}>Cancel</Button>
-        <Button
-          onClick={handleSelectRecipe}
-          variant="contained"
-          disabled={!selectedRecipe}
-        >
+        <Button onClick={handleSelectRecipe} variant="contained" disabled={!selectedRecipe}>
           Select
         </Button>
       </DialogActions>
     </Dialog>
-  );
+  )
 }

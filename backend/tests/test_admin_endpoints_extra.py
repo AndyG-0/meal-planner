@@ -17,7 +17,12 @@ async def test_feature_toggles_crud(client, db_session):
     # Create toggle
     resp = await client.post(
         "/api/v1/admin/feature-toggles",
-        json={"feature_key": "test_feature", "feature_name": "Test Feature", "is_enabled": True, "description": "t1"},
+        json={
+            "feature_key": "test_feature",
+            "feature_name": "Test Feature",
+            "is_enabled": True,
+            "description": "t1",
+        },
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 201
@@ -25,21 +30,31 @@ async def test_feature_toggles_crud(client, db_session):
     assert t["feature_key"] == "test_feature"
 
     # List
-    resp = await client.get("/api/v1/admin/feature-toggles", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/feature-toggles", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     assert any(x["feature_key"] == "test_feature" for x in resp.json())
 
     # Get single
-    resp = await client.get("/api/v1/admin/feature-toggles/test_feature", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/feature-toggles/test_feature", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
 
     # Patch
-    resp = await client.patch("/api/v1/admin/feature-toggles/test_feature", json={"is_enabled": False}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        "/api/v1/admin/feature-toggles/test_feature",
+        json={"is_enabled": False},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["is_enabled"] is False
 
     # Delete
-    resp = await client.delete("/api/v1/admin/feature-toggles/test_feature", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.delete(
+        "/api/v1/admin/feature-toggles/test_feature", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 204
 
 
@@ -53,7 +68,9 @@ async def test_openai_settings_and_models(client, db_session, monkeypatch):
     token = create_access_token({"sub": str(admin.id)})
 
     # GET should create default if none exists
-    resp = await client.get("/api/v1/admin/openai-settings", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-settings", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "has_api_key" in data
@@ -101,7 +118,9 @@ async def test_openai_settings_and_models(client, db_session, monkeypatch):
 
     monkeypatch.setattr("openai.AsyncOpenAI", FakeAsyncOpenAI)
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     models = resp.json()["models"]
     # Should include gpt-4o and gpt-3.5-turbo, but not whisper
@@ -120,11 +139,17 @@ async def test_session_settings_get_and_patch(client, db_session):
     await db_session.commit()
     token = create_access_token({"sub": str(admin.id)})
 
-    resp = await client.get("/api/v1/admin/session-settings", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/session-settings", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "session_ttl_unit" in data
 
-    resp = await client.patch("/api/v1/admin/session-settings", json={"session_ttl_value": 30, "session_ttl_unit": "minutes"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        "/api/v1/admin/session-settings",
+        json={"session_ttl_value": 30, "session_ttl_unit": "minutes"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["session_ttl_value"] == 30

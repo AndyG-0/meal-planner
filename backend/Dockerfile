@@ -19,6 +19,7 @@ COPY alembic ./alembic
 COPY alembic.ini ./
 COPY data ./data
 COPY seed_docker.py ./
+COPY populate_sample_data.py ./
 
 # Install dependencies
 RUN uv pip install --system -e .

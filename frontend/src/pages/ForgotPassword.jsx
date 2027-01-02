@@ -1,14 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Container,
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  Paper,
-} from '@mui/material'
+import { Container, Box, Typography, TextField, Button, Alert, Paper } from '@mui/material'
 import api from '../services/api'
 
 export default function ForgotPassword() {
@@ -77,18 +69,19 @@ export default function ForgotPassword() {
                 variant="body2"
                 align="center"
                 sx={{
-                  color: "text.secondary",
-                  mb: 2
-                }}>
+                  color: 'text.secondary',
+                  mb: 2,
+                }}
+              >
                 Enter your email address and we&apos;ll send you a link to reset your password.
               </Typography>
-              
+
               {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
                   {error}
                 </Alert>
               )}
-              
+
               {success && (
                 <Alert severity="success" sx={{ mb: 2 }}>
                   {success}
@@ -134,14 +127,33 @@ export default function ForgotPassword() {
                   Password reset via email is not currently available.
                 </Typography>
               </Alert>
-              <Box sx={{ mt: 2, p: 2, backgroundColor: 'action.hover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant="body2" gutterBottom sx={{
-                  color: "text.primary"
-                }}>
+              <Box
+                sx={{
+                  mt: 2,
+                  p: 2,
+                  backgroundColor: 'action.hover',
+                  borderRadius: 1,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  gutterBottom
+                  sx={{
+                    color: 'text.primary',
+                  }}
+                >
                   Please contact the administrator to reset your password:
                 </Typography>
-                <Typography variant="body2" sx={{ mt: 1, fontWeight: 'bold', color: 'primary.main' }}>
-                  <a href={`mailto:${adminEmail}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 1, fontWeight: 'bold', color: 'primary.main' }}
+                >
+                  <a
+                    href={`mailto:${adminEmail}`}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
                     {adminEmail}
                   </a>
                 </Typography>
@@ -158,5 +170,5 @@ export default function ForgotPassword() {
         </Paper>
       </Box>
     </Container>
-  );
+  )
 }

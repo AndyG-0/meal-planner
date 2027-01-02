@@ -124,7 +124,7 @@ async def update_group(
         )
 
     if group_data.name is not None:
-        group.name = group_data.name
+        setattr(group, "name", group_data.name)
 
     await db.commit()
     await db.refresh(group)
@@ -194,7 +194,7 @@ async def get_group_members(
         .limit(limit)
     )
 
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 
 @router.post(
@@ -207,8 +207,12 @@ async def add_group_member(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> GroupMember:
     """Add a member to a group (owner or admin only)."""
-    logger.info("Adding member to group: group_id=%s, new_user_id=%s, by_user_id=%s",
-                group_id, member_data.user_id, current_user.id)
+    logger.info(
+        "Adding member to group: group_id=%s, new_user_id=%s, by_user_id=%s",
+        group_id,
+        member_data.user_id,
+        current_user.id,
+    )
     # Check if group exists
     group_result = await db.execute(select(Group).where(Group.id == group_id))
     group = group_result.scalar_one_or_none()
@@ -227,8 +231,11 @@ async def add_group_member(
             )
         )
         if not member_result.scalar_one_or_none():
-            logger.warning("Unauthorized group member addition attempt: group_id=%s, user_id=%s",
-                          group_id, current_user.id)
+            logger.warning(
+                "Unauthorized group member addition attempt: group_id=%s, user_id=%s",
+                group_id,
+                current_user.id,
+            )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only group owner or admin can add members",
@@ -247,7 +254,9 @@ async def add_group_member(
         )
     )
     if existing_result.scalar_one_or_none():
-        logger.debug("User already a member of group: group_id=%s, user_id=%s", group_id, member_data.user_id)
+        logger.debug(
+            "User already a member of group: group_id=%s, user_id=%s", group_id, member_data.user_id
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="User is already a member of this group"
         )

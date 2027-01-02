@@ -43,12 +43,13 @@ async def get_session_ttl_timedelta(db: AsyncSession | None = None) -> timedelta
             return timedelta(days=90)
 
         # Convert the configured value to timedelta
+        ttl_value = int(session_settings.session_ttl_value)
         if session_settings.session_ttl_unit == "minutes":
-            return timedelta(minutes=session_settings.session_ttl_value)
+            return timedelta(minutes=ttl_value)
         elif session_settings.session_ttl_unit == "hours":
-            return timedelta(hours=session_settings.session_ttl_value)
+            return timedelta(hours=ttl_value)
         else:  # days
-            return timedelta(days=session_settings.session_ttl_value)
+            return timedelta(days=ttl_value)
     except Exception:
         # Fallback to default on any error
         return timedelta(days=90)
@@ -66,7 +67,7 @@ async def create_access_token_async(
         ttl = await get_session_ttl_timedelta(db)
         expire = datetime.utcnow() + ttl
     to_encode.update({"exp": expire, "type": "access"})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    encoded_jwt: str = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 
@@ -78,7 +79,7 @@ def create_access_token(data: dict[str, Any], expires_delta: timedelta | None = 
     else:
         expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire, "type": "access"})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    encoded_jwt: str = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 
@@ -87,14 +88,16 @@ def create_refresh_token(data: dict[str, Any]) -> str:
     to_encode = data.copy()
     expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({"exp": expire, "type": "refresh"})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    encoded_jwt: str = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 
 def decode_token(token: str) -> dict[str, Any] | None:
     """Decode a JWT token."""
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        payload: dict[str, Any] = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        )
         return payload
     except JWTError:
         return None

@@ -49,18 +49,30 @@ async def test_update_and_delete_group_permissions(client, db_session, test_user
     await db_session.refresh(other)
     other_token = create_access_token({"sub": str(other.id)})
 
-    resp = await client.patch(f"/api/v1/groups/{g.id}", json={"name": "X"}, headers={"Authorization": f"Bearer {other_token}"})
+    resp = await client.patch(
+        f"/api/v1/groups/{g.id}",
+        json={"name": "X"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
     assert resp.status_code == 403
 
     # owner can update
-    resp2 = await client.patch(f"/api/v1/groups/{g.id}", json={"name": "X"}, headers={"Authorization": f"Bearer {test_token}"})
+    resp2 = await client.patch(
+        f"/api/v1/groups/{g.id}",
+        json={"name": "X"},
+        headers={"Authorization": f"Bearer {test_token}"},
+    )
     assert resp2.status_code == 200
     assert resp2.json()["name"] == "X"
 
     # non-owner cannot delete
-    resp3 = await client.delete(f"/api/v1/groups/{g.id}", headers={"Authorization": f"Bearer {other_token}"})
+    resp3 = await client.delete(
+        f"/api/v1/groups/{g.id}", headers={"Authorization": f"Bearer {other_token}"}
+    )
     assert resp3.status_code == 403
 
     # owner can delete
-    resp4 = await client.delete(f"/api/v1/groups/{g.id}", headers={"Authorization": f"Bearer {test_token}"})
+    resp4 = await client.delete(
+        f"/api/v1/groups/{g.id}", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp4.status_code == 204

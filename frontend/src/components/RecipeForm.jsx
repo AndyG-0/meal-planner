@@ -18,16 +18,31 @@ import {
   Select,
   Chip,
 } from '@mui/material'
-import { Add as AddIcon, Delete as DeleteIcon, CloudUpload, Close, Search as SearchIcon } from '@mui/icons-material'
+import {
+  Add as AddIcon,
+  Delete as DeleteIcon,
+  CloudUpload,
+  Close,
+  Search as SearchIcon,
+} from '@mui/icons-material'
 import api from '../services/api'
 import ImageSearchDialog from './ImageSearchDialog'
 
 const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard']
 const CATEGORY_OPTIONS = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert', 'staple', 'frozen']
 const COMMON_TAGS = {
-  dietary: ['vegan', 'vegetarian', 'gluten-free', 'dairy-free', 'nut-free', 'keto', 'paleo', 'low-carb'],
+  dietary: [
+    'vegan',
+    'vegetarian',
+    'gluten-free',
+    'dairy-free',
+    'nut-free',
+    'keto',
+    'paleo',
+    'low-carb',
+  ],
   cuisine: ['italian', 'mexican', 'asian', 'american', 'indian', 'mediterranean'],
-  other: ['quick', 'budget-friendly', 'comfort-food', 'healthy', 'kid-friendly']
+  other: ['quick', 'budget-friendly', 'comfort-food', 'healthy', 'kid-friendly'],
 }
 const VISIBILITY_OPTIONS = [
   { value: 'private', label: 'Private (Only me)' },
@@ -48,7 +63,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
     group_id: '',
     is_public: false,
   })
-  
+
   const [ingredients, setIngredients] = useState([{ name: '', quantity: '', unit: '' }])
   const [instructions, setInstructions] = useState([''])
   const [tags, setTags] = useState([])
@@ -74,7 +89,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
       try {
         const [groupsResponse, staplesResponse] = await Promise.all([
           api.get('/groups'),
-          api.get('/recipes', { params: { category: 'staple', limit: 100 } })
+          api.get('/recipes', { params: { category: 'staple', limit: 100 } }),
         ])
         setGroups(groupsResponse.data)
         setStapleRecipes(staplesResponse.data)
@@ -103,19 +118,17 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
       })
       setIngredients(
         initialData.ingredients?.length > 0
-          ? initialData.ingredients.map(ing => ({
+          ? initialData.ingredients.map((ing) => ({
               ingredient_type: ing.ingredient_recipe_id ? 'staple' : 'regular',
               ingredient_recipe_id: ing.ingredient_recipe_id || '',
               name: ing.name || '',
               quantity: ing.quantity || '',
               unit: ing.unit || '',
-              notes: ing.notes || ''
+              notes: ing.notes || '',
             }))
           : [{ ingredient_type: 'regular', name: '', quantity: '', unit: '', notes: '' }]
       )
-      setInstructions(
-        initialData.instructions?.length > 0 ? initialData.instructions : ['']
-      )
+      setInstructions(initialData.instructions?.length > 0 ? initialData.instructions : [''])
       setTags(initialData.tags || [])
       setNutritionalInfo(
         initialData.nutritional_info || {
@@ -163,7 +176,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
 
   const handleIngredientChange = (index, field, value) => {
     const newIngredients = [...ingredients]
-    
+
     // Handle switching between staple recipe and regular ingredient
     if (field === 'ingredient_type') {
       if (value === 'staple') {
@@ -173,7 +186,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           ingredient_recipe_id: '',
           quantity: newIngredients[index].quantity || '',
           unit: newIngredients[index].unit || '',
-          notes: newIngredients[index].notes || ''
+          notes: newIngredients[index].notes || '',
         }
       } else {
         // Clear staple fields when switching to regular
@@ -182,33 +195,56 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           name: '',
           quantity: newIngredients[index].quantity || '',
           unit: newIngredients[index].unit || '',
-          notes: newIngredients[index].notes || ''
+          notes: newIngredients[index].notes || '',
         }
       }
     } else {
       newIngredients[index][field] = value
     }
-    
+
     // Validate ingredient name doesn't contain measurements (only for regular ingredients)
     if (field === 'name' && value && newIngredients[index].ingredient_type !== 'staple') {
       const trimmedValue = value.trim()
       // Check if it starts with a number or opening parenthesis
       if (trimmedValue && (trimmedValue[0].match(/[0-9(]/) || /^\d/.test(trimmedValue))) {
-        setError('Warning: Ingredient names should not start with measurements. Put measurements in the Quantity and Unit fields.')
+        setError(
+          'Warning: Ingredient names should not start with measurements. Put measurements in the Quantity and Unit fields.'
+        )
       }
       // Check if first word is an exact measurement unit
       const firstWord = trimmedValue.split(/\s+/)[0]?.toLowerCase()
-      const exactUnits = ['tsp', 'tbsp', 'cup', 'cups', 'oz', 'lb', 'lbs', 'g', 'kg', 'ml', 'l', 'qt', 'gal', 'pint', 'quart']
+      const exactUnits = [
+        'tsp',
+        'tbsp',
+        'cup',
+        'cups',
+        'oz',
+        'lb',
+        'lbs',
+        'g',
+        'kg',
+        'ml',
+        'l',
+        'qt',
+        'gal',
+        'pint',
+        'quart',
+      ]
       if (exactUnits.includes(firstWord)) {
-        setError('Warning: Ingredient names should not start with measurement units. Put measurements in the Quantity and Unit fields.')
+        setError(
+          'Warning: Ingredient names should not start with measurement units. Put measurements in the Quantity and Unit fields.'
+        )
       }
     }
-    
+
     setIngredients(newIngredients)
   }
 
   const handleAddIngredient = () => {
-    setIngredients([...ingredients, { ingredient_type: 'regular', name: '', quantity: '', unit: '', notes: '' }])
+    setIngredients([
+      ...ingredients,
+      { ingredient_type: 'regular', name: '', quantity: '', unit: '', notes: '' },
+    ])
   }
 
   const handleRemoveIngredient = (index) => {
@@ -278,19 +314,19 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
 
   const handleAddTag = (tagName, category = 'other') => {
     const trimmedTag = tagName.trim().toLowerCase()
-    if (trimmedTag && !tags.some(t => t.tag_name === trimmedTag)) {
+    if (trimmedTag && !tags.some((t) => t.tag_name === trimmedTag)) {
       setTags([...tags, { tag_name: trimmedTag, tag_category: category }])
       setNewTag('')
     }
   }
 
   const handleRemoveTag = (tagToRemove) => {
-    setTags(tags.filter(t => t.tag_name !== tagToRemove.tag_name))
+    setTags(tags.filter((t) => t.tag_name !== tagToRemove.tag_name))
   }
 
   const handleSubmit = async () => {
     setError('')
-    
+
     // Validation
     if (!formData.title.trim()) {
       setError('Title is required')
@@ -311,15 +347,35 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
       if (ing.ingredient_type === 'regular') {
         const name = ing.name.trim()
         // Check if name starts with number or parenthesis
-        if (name && (name[0].match(/[0-9(]/))) {
-          setError(`Ingredient "${name}" appears to contain measurements. Please put measurements in the Quantity and Unit fields only.`)
+        if (name && name[0].match(/[0-9(]/)) {
+          setError(
+            `Ingredient "${name}" appears to contain measurements. Please put measurements in the Quantity and Unit fields only.`
+          )
           return
         }
         // Check if first word is an exact measurement unit
         const firstWord = name.split(/\s+/)[0]?.toLowerCase()
-        const exactUnits = ['tsp', 'tbsp', 'cup', 'cups', 'oz', 'lb', 'lbs', 'g', 'kg', 'ml', 'l', 'qt', 'gal', 'pint', 'quart']
+        const exactUnits = [
+          'tsp',
+          'tbsp',
+          'cup',
+          'cups',
+          'oz',
+          'lb',
+          'lbs',
+          'g',
+          'kg',
+          'ml',
+          'l',
+          'qt',
+          'gal',
+          'pint',
+          'quart',
+        ]
         if (exactUnits.includes(firstWord)) {
-          setError(`Ingredient "${name}" appears to start with a measurement unit. Please put measurements in the Quantity and Unit fields only.`)
+          setError(
+            `Ingredient "${name}" appears to start with a measurement unit. Please put measurements in the Quantity and Unit fields only.`
+          )
           return
         }
       } else {
@@ -329,19 +385,25 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           return
         }
       }
-      
+
       if (!ing.quantity || parseFloat(ing.quantity) <= 0) {
-        const displayName = ing.ingredient_type === 'staple' 
-          ? stapleRecipes.find(r => r.id === parseInt(ing.ingredient_recipe_id))?.title || 'Staple recipe'
-          : ing.name
+        const displayName =
+          ing.ingredient_type === 'staple'
+            ? stapleRecipes.find((r) => r.id === parseInt(ing.ingredient_recipe_id))?.title ||
+              'Staple recipe'
+            : ing.name
         setError(`Ingredient "${displayName}" must have a quantity greater than 0`)
         return
       }
       if (!ing.unit || !ing.unit.trim()) {
-        const displayName = ing.ingredient_type === 'staple' 
-          ? stapleRecipes.find(r => r.id === parseInt(ing.ingredient_recipe_id))?.title || 'Staple recipe'
-          : ing.name
-        setError(`Ingredient "${displayName}" must have a unit (e.g., cup, tbsp, oz, g, batch, recipe)`)
+        const displayName =
+          ing.ingredient_type === 'staple'
+            ? stapleRecipes.find((r) => r.id === parseInt(ing.ingredient_recipe_id))?.title ||
+              'Staple recipe'
+            : ing.name
+        setError(
+          `Ingredient "${displayName}" must have a unit (e.g., cup, tbsp, oz, g, batch, recipe)`
+        )
         return
       }
     }
@@ -360,14 +422,14 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             ingredient_recipe_id: parseInt(ing.ingredient_recipe_id),
             quantity: parseFloat(ing.quantity) || 0,
             unit: ing.unit,
-            notes: ing.notes || null
+            notes: ing.notes || null,
           }
         } else {
           return {
             name: ing.name,
             quantity: parseFloat(ing.quantity) || 0,
             unit: ing.unit,
-            notes: ing.notes || null
+            notes: ing.notes || null,
           }
         }
       }),
@@ -390,16 +452,18 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
       resetForm()
     } catch (err) {
       console.error('Recipe form error:', err.response?.data)
-      
+
       // Handle validation errors from FastAPI (422)
       if (err.response?.status === 422 && err.response?.data?.detail) {
         const detail = err.response.data.detail
         if (Array.isArray(detail)) {
           // Format validation errors
-          const errorMessages = detail.map(error => {
-            const field = error.loc?.slice(-1)[0] || 'field'
-            return `${field}: ${error.msg}`
-          }).join('; ')
+          const errorMessages = detail
+            .map((error) => {
+              const field = error.loc?.slice(-1)[0] || 'field'
+              return `${field}: ${error.msg}`
+            })
+            .join('; ')
           setError(errorMessages)
         } else if (typeof detail === 'string') {
           setError(detail)
@@ -434,10 +498,11 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               {imagePreview ? (
                 <Box
                   sx={{
-                    position: "relative",
-                    display: "inline-block",
-                    width: "100%"
-                  }}>
+                    position: 'relative',
+                    display: 'inline-block',
+                    width: '100%',
+                  }}
+                >
                   <CardMedia
                     component="img"
                     image={imagePreview}
@@ -467,9 +532,10 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               ) : (
                 <Box
                   sx={{
-                    display: "flex",
-                    gap: 1
-                  }}>
+                    display: 'flex',
+                    gap: 1,
+                  }}
+                >
                   <Button
                     variant="outlined"
                     component="label"
@@ -477,12 +543,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                     sx={{ flex: 1 }}
                   >
                     Upload Image
-                    <input
-                      type="file"
-                      hidden
-                      accept="image/*"
-                      onChange={handleImageChange}
-                    />
+                    <input type="file" hidden accept="image/*" onChange={handleImageChange} />
                   </Button>
                   <Button
                     variant="outlined"
@@ -497,10 +558,11 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               <Typography
                 variant="caption"
                 sx={{
-                  color: "text.secondary",
-                  display: "block",
-                  mt: 1
-                }}>
+                  color: 'text.secondary',
+                  display: 'block',
+                  mt: 1,
+                }}
+              >
                 Upload from your device or search online (max 5MB)
               </Typography>
             </Box>
@@ -538,7 +600,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={formData.serving_size}
               onChange={handleChange}
               slotProps={{
-                htmlInput: { min: 1 }
+                htmlInput: { min: 1 },
               }}
             />
           </Grid>
@@ -552,7 +614,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={formData.prep_time}
               onChange={handleChange}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -566,7 +628,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={formData.cook_time}
               onChange={handleChange}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -615,11 +677,12 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           <Grid size={12}>
             <Box
               sx={{
-                display: "flex",
-                flexWrap: "wrap",
+                display: 'flex',
+                flexWrap: 'wrap',
                 gap: 1,
-                mb: 2
-              }}>
+                mb: 2,
+              }}
+            >
               {tags.map((tag) => (
                 <Chip
                   key={tag.tag_name}
@@ -681,21 +744,28 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               Common tags by category:
             </Typography>
             {Object.entries(COMMON_TAGS).map(([category, tagList]) => (
-              <Box key={category} sx={{
-                mt: 1
-              }}>
-                <Typography variant="caption" sx={{
-                  fontWeight: "bold"
-                }}>
+              <Box
+                key={category}
+                sx={{
+                  mt: 1,
+                }}
+              >
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   {category.charAt(0).toUpperCase() + category.slice(1)}:
                 </Typography>
                 <Box
                   sx={{
-                    display: "flex",
-                    flexWrap: "wrap",
+                    display: 'flex',
+                    flexWrap: 'wrap',
                     gap: 0.5,
-                    mt: 0.5
-                  }}>
+                    mt: 0.5,
+                  }}
+                >
                   {tagList.map((tagName) => (
                     <Chip
                       key={tagName}
@@ -716,7 +786,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               Sharing Settings
             </Typography>
           </Grid>
-          
+
           <Grid size={formData.visibility === 'group' ? 6 : 12}>
             <FormControl fullWidth>
               <InputLabel>Visibility</InputLabel>
@@ -757,9 +827,10 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                   variant="caption"
                   color="error"
                   sx={{
-                    display: "block",
-                    mt: 1
-                  }}>
+                    display: 'block',
+                    mt: 1,
+                  }}
+                >
                   No groups available. Create a group first to share with.
                 </Typography>
               )}
@@ -770,11 +841,12 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           <Grid size={12}>
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 1
-              }}>
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                mb: 1,
+              }}
+            >
               <Typography variant="h6">Ingredients</Typography>
               <IconButton onClick={handleAddIngredient} color="primary">
                 <AddIcon />
@@ -783,14 +855,19 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
             <Typography
               variant="caption"
               sx={{
-                color: "text.secondary",
-                display: "block",
-                mb: 2
-              }}>
-              Add regular ingredients or select staple menu items (like sauces, doughs) as ingredients.
+                color: 'text.secondary',
+                display: 'block',
+                mb: 2,
+              }}
+            >
+              Add regular ingredients or select staple menu items (like sauces, doughs) as
+              ingredients.
             </Typography>
             {ingredients.map((ingredient, index) => (
-              <Box key={index} sx={{ mb: 2, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+              <Box
+                key={index}
+                sx={{ mb: 2, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}
+              >
                 <Grid container spacing={1}>
                   {/* Ingredient Type Selector */}
                   <Grid size={12}>
@@ -798,7 +875,9 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                       <InputLabel>Ingredient Type</InputLabel>
                       <Select
                         value={ingredient.ingredient_type || 'regular'}
-                        onChange={(e) => handleIngredientChange(index, 'ingredient_type', e.target.value)}
+                        onChange={(e) =>
+                          handleIngredientChange(index, 'ingredient_type', e.target.value)
+                        }
                         label="Ingredient Type"
                       >
                         <MenuItem value="regular">Regular Ingredient</MenuItem>
@@ -829,7 +908,9 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                         <InputLabel>Select Staple Menu Item</InputLabel>
                         <Select
                           value={ingredient.ingredient_recipe_id || ''}
-                          onChange={(e) => handleIngredientChange(index, 'ingredient_recipe_id', e.target.value)}
+                          onChange={(e) =>
+                            handleIngredientChange(index, 'ingredient_recipe_id', e.target.value)
+                          }
                           label="Select Staple Menu Item"
                         >
                           {stapleRecipes.length === 0 && (
@@ -848,11 +929,13 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                         <Typography
                           variant="caption"
                           sx={{
-                            color: "text.secondary",
-                            display: "block",
-                            mt: 1
-                          }}>
-                          Create menu items with category &quot;Staple&quot; first (e.g., Pizza Dough, Tomato Sauce)
+                            color: 'text.secondary',
+                            display: 'block',
+                            mt: 1,
+                          }}
+                        >
+                          Create menu items with category &quot;Staple&quot; first (e.g., Pizza
+                          Dough, Tomato Sauce)
                         </Typography>
                       )}
                     </Grid>
@@ -869,7 +952,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                       value={ingredient.quantity || ''}
                       onChange={(e) => handleIngredientChange(index, 'quantity', e.target.value)}
                       slotProps={{
-                        htmlInput: { min: 0, step: 0.25 }
+                        htmlInput: { min: 0, step: 0.25 },
                       }}
                     />
                   </Grid>
@@ -878,7 +961,11 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
                       fullWidth
                       size="small"
                       label="Unit"
-                      placeholder={ingredient.ingredient_type === 'staple' ? 'e.g., batch, serving' : 'e.g., cups, tbsp'}
+                      placeholder={
+                        ingredient.ingredient_type === 'staple'
+                          ? 'e.g., batch, serving'
+                          : 'e.g., cups, tbsp'
+                      }
                       value={ingredient.unit || ''}
                       onChange={(e) => handleIngredientChange(index, 'unit', e.target.value)}
                     />
@@ -913,11 +1000,12 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
           <Grid size={12}>
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 1
-              }}>
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                mb: 1,
+              }}
+            >
               <Typography variant="h6">Instructions</Typography>
               <IconButton onClick={handleAddInstruction} color="primary">
                 <AddIcon />
@@ -927,10 +1015,11 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               <Box
                 key={index}
                 sx={{
-                  display: "flex",
+                  display: 'flex',
                   gap: 1,
-                  mb: 1
-                }}>
+                  mb: 1,
+                }}
+              >
                 <TextField
                   fullWidth
                   multiline
@@ -963,7 +1052,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={nutritionalInfo.calories}
               onChange={(e) => handleNutritionalChange('calories', e.target.value)}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -975,7 +1064,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={nutritionalInfo.protein}
               onChange={(e) => handleNutritionalChange('protein', e.target.value)}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -987,7 +1076,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={nutritionalInfo.carbs}
               onChange={(e) => handleNutritionalChange('carbs', e.target.value)}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -999,7 +1088,7 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
               value={nutritionalInfo.fat}
               onChange={(e) => handleNutritionalChange('fat', e.target.value)}
               slotProps={{
-                htmlInput: { min: 0 }
+                htmlInput: { min: 0 },
               }}
             />
           </Grid>
@@ -1020,5 +1109,5 @@ export default function RecipeForm({ open, onClose, onSubmit, initialData }) {
         initialQuery={formData.title}
       />
     </Dialog>
-  );
+  )
 }

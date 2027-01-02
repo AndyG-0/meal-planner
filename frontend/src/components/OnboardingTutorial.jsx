@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'react'
 import {
   Dialog,
   DialogTitle,
@@ -14,7 +14,7 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-} from '@mui/material';
+} from '@mui/material'
 import {
   Restaurant,
   CalendarMonth,
@@ -22,17 +22,18 @@ import {
   Group as GroupIcon,
   Favorite,
   Settings as SettingsIcon,
-} from '@mui/icons-material';
+} from '@mui/icons-material'
 
 const tutorialSteps = [
   {
     title: 'Welcome to Meal Planner!',
-    content: 'Let\'s take a quick tour of the key features to help you get started.',
+    content: "Let's take a quick tour of the key features to help you get started.",
     icon: <Restaurant />,
   },
   {
     title: 'Manage Your Recipes',
-    content: 'Create, edit, and organize your favorite recipes. You can also use AI to generate new recipe ideas!',
+    content:
+      'Create, edit, and organize your favorite recipes. You can also use AI to generate new recipe ideas!',
     icon: <Restaurant />,
     features: [
       'Add custom recipes with ingredients and instructions',
@@ -86,35 +87,35 @@ const tutorialSteps = [
       'Adjust calendar settings',
     ],
   },
-];
+]
 
 export default function OnboardingTutorial({ open, onClose }) {
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStep] = useState(0)
 
   const handleNext = () => {
     if (activeStep < tutorialSteps.length - 1) {
-      setActiveStep(activeStep + 1);
+      setActiveStep(activeStep + 1)
     } else {
-      handleComplete();
+      handleComplete()
     }
-  };
+  }
 
   const handleBack = () => {
-    setActiveStep(activeStep - 1);
-  };
+    setActiveStep(activeStep - 1)
+  }
 
   const handleComplete = () => {
     // Mark tutorial as completed in localStorage
-    localStorage.setItem('tutorialCompleted', 'true');
-    onClose();
-  };
+    localStorage.setItem('tutorialCompleted', 'true')
+    onClose()
+  }
 
   const handleSkip = () => {
-    localStorage.setItem('tutorialCompleted', 'true');
-    onClose();
-  };
+    localStorage.setItem('tutorialCompleted', 'true')
+    onClose()
+  }
 
-  const currentStep = tutorialSteps[activeStep];
+  const currentStep = tutorialSteps[activeStep]
 
   return (
     <Dialog
@@ -129,7 +130,7 @@ export default function OnboardingTutorial({ open, onClose }) {
             maxHeight: { xs: '90vh', sm: '90vh' },
             m: { xs: 1, sm: 2 },
           },
-        }
+        },
       }}
     >
       <DialogTitle id="tutorial-dialog-title" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
@@ -180,10 +181,11 @@ export default function OnboardingTutorial({ open, onClose }) {
           <Typography
             variant="body1"
             sx={{
-              color: "text.secondary",
+              color: 'text.secondary',
               fontSize: { xs: '0.875rem', sm: '1rem' },
-              marginBottom: "16px"
-            }}>
+              marginBottom: '16px',
+            }}
+          >
             {currentStep.content}
           </Typography>
         </Box>
@@ -195,9 +197,12 @@ export default function OnboardingTutorial({ open, onClose }) {
                 <ListItemIcon sx={{ minWidth: { xs: 36, sm: 40 } }}>
                   <Favorite color="primary" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                 </ListItemIcon>
-                <ListItemText primary={feature} slotProps={{
-                  primary: { sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } }
-                }} />
+                <ListItemText
+                  primary={feature}
+                  slotProps={{
+                    primary: { sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } },
+                  }}
+                />
               </ListItem>
             ))}
           </List>
@@ -212,7 +217,11 @@ export default function OnboardingTutorial({ open, onClose }) {
           flexWrap: { xs: 'wrap', sm: 'nowrap' },
         }}
       >
-        <Button onClick={handleSkip} color="inherit" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
+        <Button
+          onClick={handleSkip}
+          color="inherit"
+          sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+        >
           Skip Tutorial
         </Button>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -240,5 +249,5 @@ export default function OnboardingTutorial({ open, onClose }) {
         </Box>
       </DialogActions>
     </Dialog>
-  );
+  )
 }

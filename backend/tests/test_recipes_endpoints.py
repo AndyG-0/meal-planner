@@ -300,17 +300,28 @@ async def test_nutrition_and_export_import(
 
 
 @pytest.mark.asyncio
-async def test_list_recipes_pagination_and_metadata(client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession):
+async def test_list_recipes_pagination_and_metadata(
+    client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession
+):
     # Create multiple public recipes
     recipes = []
     for i in range(5):
-        r = Recipe(title=f"Paginated {i}", owner_id=test_user.id, category="dinner", visibility="public", ingredients=[], instructions=[])
+        r = Recipe(
+            title=f"Paginated {i}",
+            owner_id=test_user.id,
+            category="dinner",
+            visibility="public",
+            ingredients=[],
+            instructions=[],
+        )
         recipes.append(r)
         db_session.add(r)
     await db_session.commit()
 
     # Request page 2 with page_size=2
-    resp = await client.get("/api/v1/recipes?page=2&page_size=2", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes?page=2&page_size=2", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["pagination"]["page"] == 2
@@ -319,7 +330,9 @@ async def test_list_recipes_pagination_and_metadata(client: AsyncClient, test_us
 
 
 @pytest.mark.asyncio
-async def test_group_visibility_and_admin_edit(client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession):
+async def test_group_visibility_and_admin_edit(
+    client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession
+):
     # Create a group and another user who owns a group recipe
     from app.models import Group, GroupMember
 
@@ -332,12 +345,22 @@ async def test_group_visibility_and_admin_edit(client: AsyncClient, test_user: U
     await db_session.commit()
 
     # Owner creates a group recipe
-    r = Recipe(title="GroupRecipe", owner_id=owner.id, category="dinner", visibility="group", group_id=group.id, ingredients=[], instructions=[])
+    r = Recipe(
+        title="GroupRecipe",
+        owner_id=owner.id,
+        category="dinner",
+        visibility="group",
+        group_id=group.id,
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
 
     # test_user is not a member yet -> cannot access
-    resp = await client.get(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 403
 
     # Add test_user as group member (admin)
@@ -346,37 +369,61 @@ async def test_group_visibility_and_admin_edit(client: AsyncClient, test_user: U
     await db_session.commit()
 
     # Now test_user can access
-    resp = await client.get(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
 
     # And can update because admin
-    resp = await client.put(f"/api/v1/recipes/{r.id}", json={"title": "Updated"}, headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.put(
+        f"/api/v1/recipes/{r.id}",
+        json={"title": "Updated"},
+        headers={"Authorization": f"Bearer {test_token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["title"] == "Updated"
 
 
 @pytest.mark.asyncio
-async def test_delete_recipe_permissions(client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession):
+async def test_delete_recipe_permissions(
+    client: AsyncClient, test_user: User, test_token: str, db_session: AsyncSession
+):
     # Create recipe owned by other
     other = User(username="otherdel", email="od@example.com", password_hash=get_password_hash("p"))
     db_session.add(other)
     await db_session.commit()
 
-    r = Recipe(title="ToDelete", owner_id=other.id, category="dinner", visibility="public", ingredients=[], instructions=[])
+    r = Recipe(
+        title="ToDelete",
+        owner_id=other.id,
+        category="dinner",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
 
     # test_user cannot delete
-    resp = await client.delete(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.delete(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 403
 
     # Admin can delete
-    admin = User(username="admindel", email="adm@example.com", password_hash=get_password_hash("p"), is_admin=True)
+    admin = User(
+        username="admindel",
+        email="adm@example.com",
+        password_hash=get_password_hash("p"),
+        is_admin=True,
+    )
     db_session.add(admin)
     await db_session.commit()
     token_admin = create_access_token({"sub": str(admin.id)})
 
-    resp = await client.delete(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_admin}"})
+    resp = await client.delete(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_admin}"}
+    )
     assert resp.status_code == 204
 
     # Export (should include user's recipes)

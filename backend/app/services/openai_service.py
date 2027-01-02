@@ -2,7 +2,7 @@
 
 import json
 import logging
-from typing import Any
+from typing import Any, cast
 
 import httpx
 from bs4 import BeautifulSoup
@@ -10,8 +10,8 @@ from openai import AsyncOpenAI
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.models import FeatureToggle, GroupMember, OpenAISettings, Recipe, RecipeTag, User
+from app.services import recipes as recipe_service
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class OpenAIService:
         if not self.settings or not self.settings.api_key:
             raise ValueError("OpenAI API key is not configured")
 
-        self.client = AsyncOpenAI(api_key=self.settings.api_key)
+        self.client = AsyncOpenAI(api_key=str(self.settings.api_key))
 
     async def get_system_prompt(self, user: User, use_dietary_preferences: bool = True) -> str:
         """Get the system prompt for recipe creation.
@@ -54,7 +54,7 @@ class OpenAIService:
             use_dietary_preferences: Whether to include dietary preferences
         """
         if self.settings and self.settings.system_prompt:
-            return self.settings.system_prompt
+            return str(self.settings.system_prompt)
 
         # Get available tags for context
         tags_context = await self._get_tags_context(user)
@@ -154,13 +154,13 @@ Always be conversational and helpful. If the user's request is unclear, ask clar
             String containing tag examples and guidance
         """
         # Get user's group IDs
-        group_result = await self.db.execute(
+        group_result: Any = await self.db.execute(
             select(GroupMember.group_id).where(GroupMember.user_id == user.id)
         )
         user_group_ids = [row[0] for row in group_result.all()]
 
         # Get popular tags from accessible recipes
-        result = await self.db.execute(
+        result: Any = await self.db.execute(
             select(
                 RecipeTag.tag_name, RecipeTag.tag_category, func.count(RecipeTag.id).label("count")
             )
@@ -239,7 +239,11 @@ Always include relevant tags in the 'tags' array when creating or updating recip
             String containing dietary preferences or empty string if disabled
         """
         # Check if user has enabled dietary preferences in AI and this request wants to use them
-        if use_dietary_preferences and user.dietary_preferences is not None and user.dietary_preferences:
+        if (
+            use_dietary_preferences
+            and user.dietary_preferences is not None
+            and user.dietary_preferences
+        ):
             prefs = ", ".join(user.dietary_preferences)
             dietary_text = """
 
@@ -518,6 +522,8 @@ Create recipes based solely on their requests without dietary restrictions.
         """
         if not self.client:
             await self.initialize()
+        if not self.client:
+            raise ValueError("OpenAI client failed to initialize")
 
         # Prepend system message with user context
         system_prompt = await self.get_system_prompt(user, use_dietary_preferences)
@@ -532,9 +538,9 @@ Create recipes based solely on their requests without dietary restrictions.
 
         try:
             response = await self.client.chat.completions.create(
-                model=self.settings.model if self.settings else "gpt-4",
-                messages=full_messages,
-                tools=self.get_tools_definition(),
+                model=str(self.settings.model) if self.settings else "gpt-4",
+                messages=cast(Any, full_messages),
+                tools=cast(Any, self.get_tools_definition()),
             )
 
             message = response.choices[0].message
@@ -548,13 +554,16 @@ Create recipes based solely on their requests without dietary restrictions.
             if message.tool_calls:
                 tool_calls = []
                 for tool_call in message.tool_calls:
+                    fn = getattr(tool_call, "function", None)
+                    if fn is None:
+                        continue
                     tool_data = {
                         "id": tool_call.id,
-                        "name": tool_call.function.name,
-                        "arguments": json.loads(tool_call.function.arguments),
+                        "name": fn.name,
+                        "arguments": json.loads(fn.arguments),
                     }
                     tool_calls.append(tool_data)
-                    logger.info(f"AI requested tool: {tool_call.function.name}")
+                    logger.info(f"AI requested tool: {fn.name}")
                     logger.debug(f"Tool arguments: {json.dumps(tool_data['arguments'], indent=2)}")
                 result["tool_calls"] = tool_calls
 
@@ -607,7 +616,9 @@ Create recipes based solely on their requests without dietary restrictions.
                         "Measurements should only be in quantity and unit fields."
                     )
 
-                cleaned_ingredients.append({"name": name, "quantity": float(quantity), "unit": unit})
+                cleaned_ingredients.append(
+                    {"name": name, "quantity": float(quantity), "unit": unit}
+                )
 
         # Use image_url from recipe_data if provided, otherwise search for one
         image_url = recipe_data.get("image_url")
@@ -622,35 +633,29 @@ Create recipes based solely on their requests without dietary restrictions.
                     logger.info(f"Found image for recipe: {image_url}")
                 else:
                     logger.warning(f"No images found for '{recipe_name}', using placeholder")
-                    # Use placeholder image from configuration
-                    image_url = settings.DEFAULT_RECIPE_IMAGE
-                    if image_url and not image_url.startswith(("http://", "https://")):
-                        image_url = f"{settings.BACKEND_URL}{image_url}"
+                    image_url = recipe_service.default_image_url()
             except Exception as e:
                 logger.warning(f"Image search failed: {str(e)}, using placeholder")
-                # Use placeholder image from configuration
-                image_url = settings.DEFAULT_RECIPE_IMAGE
-                if image_url and not image_url.startswith(("http://", "https://")):
-                    image_url = f"{settings.BACKEND_URL}{image_url}"
+                image_url = recipe_service.default_image_url()
 
-        recipe = Recipe(
-            owner_id=user.id,
-            title=recipe_data["name"],
-            description=recipe_data.get("description", ""),
-            ingredients=cleaned_ingredients if cleaned_ingredients else None,  # Optional
-            instructions=recipe_data.get("instructions"),  # Optional
-            prep_time=recipe_data.get("prep_time"),  # Optional
-            cook_time=recipe_data.get("cook_time"),  # Optional
-            serving_size=recipe_data.get("servings", 4),  # Default to 4
-            difficulty=recipe_data.get("difficulty"),
-            category=recipe_data.get("category"),  # Add category field
-            visibility="private",  # Default to private
-            image_url=image_url,
+        recipe = await recipe_service.create_recipe(
+            self.db,
+            int(user.id),
+            {
+                "title": recipe_data["name"],
+                "description": recipe_data.get("description", ""),
+                "ingredients": cleaned_ingredients if cleaned_ingredients else None,
+                "instructions": recipe_data.get("instructions"),
+                "prep_time": recipe_data.get("prep_time"),
+                "cook_time": recipe_data.get("cook_time"),
+                "serving_size": recipe_data.get("servings", 4),
+                "difficulty": recipe_data.get("difficulty"),
+                "category": recipe_data.get("category"),
+                "visibility": "private",
+                "image_url": image_url,
+            },
+            clean_ingredients=False,
         )
-
-        self.db.add(recipe)
-        await self.db.commit()
-        await self.db.refresh(recipe)
 
         # Add tags if provided
         tags = recipe_data.get("tags", [])
@@ -935,7 +940,7 @@ Create recipes based solely on their requests without dietary restrictions.
                 soup = BeautifulSoup(response.text, "html.parser")
 
                 # Get title
-                title = soup.title.string if soup.title else "No title"
+                title = (soup.title.string or "No title") if soup.title else "No title"
                 logger.debug(f"Page title: {title}")
 
                 # Try to find recipe-specific content first
@@ -943,7 +948,7 @@ Create recipes based solely on their requests without dietary restrictions.
 
                 # Look for common recipe schema.org markup
                 recipe_schema = soup.find("script", type="application/ld+json")
-                if recipe_schema:
+                if recipe_schema and recipe_schema.string:
                     try:
                         schema_data = json.loads(recipe_schema.string)
                         if isinstance(schema_data, dict) and schema_data.get("@type") == "Recipe":
@@ -1040,9 +1045,7 @@ Create recipes based solely on their requests without dietary restrictions.
         )
 
         # Fetch blocked domains from database
-        blocked_result = await self.db.execute(
-            select(BlockedImageDomain.domain)
-        )
+        blocked_result: Any = await self.db.execute(select(BlockedImageDomain.domain))
         blocked_domains = {domain for (domain,) in blocked_result.fetchall()}
         logger.debug(f"Filtering out {len(blocked_domains)} blocked domains from image search")
 

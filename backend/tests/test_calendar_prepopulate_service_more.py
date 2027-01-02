@@ -20,9 +20,30 @@ async def test_prepopulate_day_and_snack_and_dessert(db_session):
     await db_session.refresh(cal)
 
     # create recipes for breakfast and snack and dessert
-    r_b = Recipe(title="B1", owner_id=user.id, category="breakfast", visibility="public", ingredients=[], instructions=[])
-    r_s = Recipe(title="S1", owner_id=user.id, category="snack", visibility="public", ingredients=[], instructions=[])
-    r_d = Recipe(title="D1", owner_id=user.id, category="dessert", visibility="public", ingredients=[], instructions=[])
+    r_b = Recipe(
+        title="B1",
+        owner_id=user.id,
+        category="breakfast",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
+    r_s = Recipe(
+        title="S1",
+        owner_id=user.id,
+        category="snack",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
+    r_d = Recipe(
+        title="D1",
+        owner_id=user.id,
+        category="dessert",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add_all([r_b, r_s, r_d])
     await db_session.commit()
 
@@ -49,7 +70,9 @@ async def test_prepopulate_day_and_snack_and_dessert(db_session):
 @pytest.mark.asyncio
 async def test_prepopulate_week_with_dietary_filter(db_session):
     # user with dietary preference
-    user = User(username="dietu", email="diet@example.com", password_hash="x", dietary_preferences=["vegan"])
+    user = User(
+        username="dietu", email="diet@example.com", password_hash="x", dietary_preferences=["vegan"]
+    )
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)
@@ -60,8 +83,22 @@ async def test_prepopulate_week_with_dietary_filter(db_session):
     await db_session.refresh(cal)
 
     # create vegan dinner recipe and another non-vegan
-    r1 = Recipe(title="VegDinner", owner_id=user.id, category="dinner", visibility="public", ingredients=[], instructions=[])
-    r2 = Recipe(title="MeatDinner", owner_id=user.id, category="dinner", visibility="public", ingredients=[], instructions=[])
+    r1 = Recipe(
+        title="VegDinner",
+        owner_id=user.id,
+        category="dinner",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
+    r2 = Recipe(
+        title="MeatDinner",
+        owner_id=user.id,
+        category="dinner",
+        visibility="public",
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add_all([r1, r2])
     await db_session.commit()
     await db_session.refresh(r1)

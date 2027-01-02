@@ -28,10 +28,7 @@ router = APIRouter(prefix="/calendars", tags=["Calendars"])
 
 
 async def check_calendar_access(
-    calendar: Calendar,
-    user: User,
-    db: AsyncSession,
-    require_write: bool = False
+    calendar: Calendar, user: User, db: AsyncSession, require_write: bool = False
 ) -> tuple[bool, bool]:
     """Check if user has access to a calendar.
 
@@ -50,8 +47,7 @@ async def check_calendar_access(
     if calendar.visibility == "group" and calendar.group_id:
         result = await db.execute(
             select(GroupMember).where(
-                GroupMember.group_id == calendar.group_id,
-                GroupMember.user_id == user.id
+                GroupMember.group_id == calendar.group_id, GroupMember.user_id == user.id
             )
         )
         member = result.scalar_one_or_none()
@@ -124,7 +120,7 @@ async def list_calendars(
             # Group calendars where user is a member
             Calendar.group_id.in_(
                 select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
-            )
+            ),
         )
     )
 
@@ -313,6 +309,7 @@ async def add_meal_to_calendar(
 
     # Load the recipe relationship to populate recipe_name
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
         select(CalendarMeal)
         .where(CalendarMeal.id == meal.id)
@@ -332,7 +329,7 @@ async def list_calendar_meals(
     limit: int = Query(100, ge=1, le=1000),
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
-) -> list[CalendarMeal]:
+) -> list[CalendarMealResponse]:
     """List meals in a calendar with pagination."""
     # Check if calendar exists and user has permission
     result = await db.execute(select(Calendar).where(Calendar.id == calendar_id))
@@ -364,11 +361,11 @@ async def list_calendar_meals(
     if date_from:
         # Convert timezone-aware datetime to naive (UTC) for comparison
         date_from_naive = date_from.replace(tzinfo=None) if date_from.tzinfo else date_from
-        query = query.where(CalendarMeal.meal_date >= date_from_naive)
+        query = query.where(CalendarMeal.__table__.c.meal_date >= date_from_naive)
     if date_to:
         # Convert timezone-aware datetime to naive (UTC) for comparison
         date_to_naive = date_to.replace(tzinfo=None) if date_to.tzinfo else date_to
-        query = query.where(CalendarMeal.meal_date <= date_to_naive)
+        query = query.where(CalendarMeal.__table__.c.meal_date <= date_to_naive)
 
     # Apply pagination
     query = query.offset(skip).limit(limit)
@@ -377,18 +374,19 @@ async def list_calendar_meals(
     meals = result.scalars().all()
 
     # Convert to response format with recipe_name
-    meal_responses = []
+    meal_responses: list[CalendarMealResponse] = []
     for meal in meals:
-        meal_dict = {
-            "id": meal.id,
-            "calendar_id": meal.calendar_id,
-            "recipe_id": meal.recipe_id,
-            "meal_date": meal.meal_date,
-            "meal_type": meal.meal_type,
-            "recipe_name": meal.recipe.title if meal.recipe else None,
-            "created_at": meal.created_at,
-        }
-        meal_responses.append(CalendarMealResponse(**meal_dict))
+        meal_responses.append(
+            CalendarMealResponse(
+                id=meal.id,
+                calendar_id=meal.calendar_id,
+                recipe_id=meal.recipe_id,
+                meal_date=meal.meal_date,
+                meal_type=meal.meal_type,
+                recipe_name=meal.recipe.title if meal.recipe else None,
+                created_at=meal.created_at,
+            )
+        )
 
     return meal_responses
 
@@ -641,8 +639,8 @@ async def copy_calendar_period(
         select(CalendarMeal)
         .where(
             CalendarMeal.calendar_id == calendar_id,
-            CalendarMeal.meal_date >= source_start,
-            CalendarMeal.meal_date < source_end,
+            CalendarMeal.__table__.c.meal_date >= source_start,
+            CalendarMeal.__table__.c.meal_date < source_end,
         )
         .options(selectinload(CalendarMeal.recipe))
     )
@@ -660,8 +658,8 @@ async def copy_calendar_period(
     if not copy_data.overwrite:
         target_query = select(CalendarMeal).where(
             CalendarMeal.calendar_id == calendar_id,
-            CalendarMeal.meal_date >= target_start,
-            CalendarMeal.meal_date < target_end,
+            CalendarMeal.__table__.c.meal_date >= target_start,
+            CalendarMeal.__table__.c.meal_date < target_end,
         )
         result = await db.execute(target_query)
         existing_target_meals = result.scalars().all()
@@ -672,8 +670,8 @@ async def copy_calendar_period(
         # If overwrite is True, delete existing meals in target range
         delete_query = select(CalendarMeal).where(
             CalendarMeal.calendar_id == calendar_id,
-            CalendarMeal.meal_date >= target_start,
-            CalendarMeal.meal_date < target_end,
+            CalendarMeal.__table__.c.meal_date >= target_start,
+            CalendarMeal.__table__.c.meal_date < target_end,
         )
         result = await db.execute(delete_query)
         meals_to_delete = result.scalars().all()

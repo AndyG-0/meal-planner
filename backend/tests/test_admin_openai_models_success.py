@@ -33,11 +33,13 @@ async def test_openai_models_success(client, db_session, monkeypatch):
         class Models:
             @staticmethod
             async def list():
-                return FakeModelsResp([
-                    FakeModel("gpt-4o", "openai", 1),
-                    FakeModel("gpt-3.5-turbo", "openai", 2),
-                    FakeModel("whisper-1", "openai", 3),
-                ])
+                return FakeModelsResp(
+                    [
+                        FakeModel("gpt-4o", "openai", 1),
+                        FakeModel("gpt-3.5-turbo", "openai", 2),
+                        FakeModel("whisper-1", "openai", 3),
+                    ]
+                )
 
         @property
         def models(self):
@@ -45,7 +47,9 @@ async def test_openai_models_success(client, db_session, monkeypatch):
 
     monkeypatch.setattr("openai.AsyncOpenAI", FakeAsyncOpenAI)
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     models = resp.json()["models"]
     ids = [m["id"] for m in models]

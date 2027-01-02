@@ -81,18 +81,18 @@ export default function AdminDashboard() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [activeTab, setActiveTab] = useState(0)
-  
+
   // Pagination state for recipes
   const [recipesSkip, setRecipesSkip] = useState(0)
   const [recipesHasMore, setRecipesHasMore] = useState(false)
   const [recipesLoading, setRecipesLoading] = useState(false)
-  
+
   // Recipe filter states
   const [recipeSearch, setRecipeSearch] = useState('')
   const [recipeCategory, setRecipeCategory] = useState('')
   const [recipeDifficulty, setRecipeDifficulty] = useState('')
   const [recipeVisibility, setRecipeVisibility] = useState('')
-  
+
   // Dialog states
   const [editUserDialog, setEditUserDialog] = useState(false)
   const [editRecipeDialog, setEditRecipeDialog] = useState(false)
@@ -100,14 +100,14 @@ export default function AdminDashboard() {
   const [editGroupDialog, setEditGroupDialog] = useState(false)
   const [viewDetailsDialog, setViewDetailsDialog] = useState(false)
   const [passwordResetDialog, setPasswordResetDialog] = useState(false)
-  
+
   // Edit states
   const [editingUser, setEditingUser] = useState(null)
   const [editingRecipe, setEditingRecipe] = useState(null)
   const [editingCalendar, setEditingCalendar] = useState(null)
   const [editingGroup, setEditingGroup] = useState(null)
   const [viewingDetails, setViewingDetails] = useState(null)
-  
+
   // Password reset states
   const [passwordResetUser, setPasswordResetUser] = useState(null)
   const [temporaryPassword, setTemporaryPassword] = useState('')
@@ -117,15 +117,27 @@ export default function AdminDashboard() {
     try {
       setLoading(true)
       const limit = 100
-      
+
       // Build filter params for recipes
       const recipeParams = { skip: 0, limit }
       if (recipeSearch) recipeParams.search = recipeSearch
       if (recipeCategory) recipeParams.category = recipeCategory
       if (recipeDifficulty) recipeParams.difficulty = recipeDifficulty
       if (recipeVisibility) recipeParams.visibility = recipeVisibility
-      
-      const [statsRes, usersRes, recipesRes, calendarsRes, groupsRes, togglesRes, openaiRes, emailRes, sessionRes, krogerRes, blockedDomainsRes] = await Promise.all([
+
+      const [
+        statsRes,
+        usersRes,
+        recipesRes,
+        calendarsRes,
+        groupsRes,
+        togglesRes,
+        openaiRes,
+        emailRes,
+        sessionRes,
+        krogerRes,
+        blockedDomainsRes,
+      ] = await Promise.all([
         api.get('/admin/stats'),
         api.get('/admin/users'),
         api.get('/admin/recipes', { params: recipeParams }),
@@ -149,11 +161,11 @@ export default function AdminDashboard() {
       setSessionSettings(sessionRes.data)
       setKrogerSettings(krogerRes.data)
       setBlockedDomains(blockedDomainsRes.data)
-      
+
       // Set pagination state for recipes
       setRecipesSkip(limit)
       setRecipesHasMore(recipesRes.data.length === limit)
-      
+
       // Load available OpenAI models
       try {
         const modelsRes = await api.get('/admin/openai-models')
@@ -167,7 +179,7 @@ export default function AdminDashboard() {
           { id: 'gpt-3.5-turbo', name: 'GPT-3.5 Turbo' },
         ])
       }
-      
+
       setError('')
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to load admin data')
@@ -186,20 +198,20 @@ export default function AdminDashboard() {
 
   const loadMoreRecipes = async () => {
     if (recipesLoading || !recipesHasMore) return
-    
+
     try {
       setRecipesLoading(true)
       const limit = 100
-      
+
       // Build filter params for recipes
       const recipeParams = { skip: recipesSkip, limit }
       if (recipeSearch) recipeParams.search = recipeSearch
       if (recipeCategory) recipeParams.category = recipeCategory
       if (recipeDifficulty) recipeParams.difficulty = recipeDifficulty
       if (recipeVisibility) recipeParams.visibility = recipeVisibility
-      
+
       const recipesRes = await api.get('/admin/recipes', { params: recipeParams })
-      
+
       setRecipes([...recipes, ...recipesRes.data])
       setRecipesSkip(recipesSkip + limit)
       setRecipesHasMore(recipesRes.data.length === limit)
@@ -209,14 +221,14 @@ export default function AdminDashboard() {
       setRecipesLoading(false)
     }
   }
-  
+
   const handleRecipeFilterChange = () => {
     // Reset pagination and reload with filters
     setRecipesSkip(0)
     setRecipes([])
     loadData()
   }
-  
+
   const handleClearRecipeFilters = () => {
     setRecipeSearch('')
     setRecipeCategory('')
@@ -523,7 +535,7 @@ export default function AdminDashboard() {
     try {
       await api.post('/admin/blocked-domains', {
         domain: newDomain.trim(),
-        reason: newDomainReason.trim() || 'Manually blocked'
+        reason: newDomainReason.trim() || 'Manually blocked',
       })
       setNewDomain('')
       setNewDomainReason('')
@@ -556,10 +568,11 @@ export default function AdminDashboard() {
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <Box
         sx={{
-          display: "flex",
-          alignItems: "center",
-          mb: 3
-        }}>
+          display: 'flex',
+          alignItems: 'center',
+          mb: 3,
+        }}
+      >
         <AdminIcon sx={{ fontSize: 40, mr: 2 }} />
         <Typography variant="h4" component="h1">
           Admin Dashboard
@@ -584,16 +597,18 @@ export default function AdminDashboard() {
           size={{
             xs: 12,
             sm: 6,
-            md: 3
-          }}>
+            md: 3,
+          }}
+        >
           <Card>
             <CardContent>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between"
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Users
@@ -610,16 +625,18 @@ export default function AdminDashboard() {
           size={{
             xs: 12,
             sm: 6,
-            md: 3
-          }}>
+            md: 3,
+          }}
+        >
           <Card>
             <CardContent>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between"
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Menu Items
@@ -636,16 +653,18 @@ export default function AdminDashboard() {
           size={{
             xs: 12,
             sm: 6,
-            md: 3
-          }}>
+            md: 3,
+          }}
+        >
           <Card>
             <CardContent>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between"
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Calendars
@@ -662,16 +681,18 @@ export default function AdminDashboard() {
           size={{
             xs: 12,
             sm: 6,
-            md: 3
-          }}>
+            md: 3,
+          }}
+        >
           <Card>
             <CardContent>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between"
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     Total Groups
@@ -691,16 +712,18 @@ export default function AdminDashboard() {
           size={{
             xs: 12,
             sm: 6,
-            md: 4
-          }}>
+            md: 4,
+          }}
+        >
           <Card>
             <CardContent>
               <Box
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between"
-                }}>
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <div>
                   <Typography color="textSecondary" gutterBottom>
                     App Version
@@ -728,8 +751,16 @@ export default function AdminDashboard() {
           }}
         >
           <Tab label={`Users (${users.length})`} icon={<PersonIcon />} iconPosition="start" />
-          <Tab label={`Menu Items (${recipes.length})`} icon={<RestaurantIcon />} iconPosition="start" />
-          <Tab label={`Calendars (${calendars.length})`} icon={<CalendarIcon />} iconPosition="start" />
+          <Tab
+            label={`Menu Items (${recipes.length})`}
+            icon={<RestaurantIcon />}
+            iconPosition="start"
+          />
+          <Tab
+            label={`Calendars (${calendars.length})`}
+            icon={<CalendarIcon />}
+            iconPosition="start"
+          />
           <Tab label={`Groups (${groups.length})`} icon={<GroupIcon />} iconPosition="start" />
           <Tab label="Settings" icon={<SettingsIcon />} iconPosition="start" />
         </Tabs>
@@ -801,14 +832,19 @@ export default function AdminDashboard() {
         <TabPanel value={activeTab} index={1}>
           {/* Recipe Filters */}
           <Box sx={{ mb: 3 }}>
-            <Grid container spacing={2} sx={{
-              alignItems: "center"
-            }}>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                alignItems: 'center',
+              }}
+            >
               <Grid
                 size={{
                   xs: 12,
-                  md: 4
-                }}>
+                  md: 4,
+                }}
+              >
                 <TextField
                   fullWidth
                   size="small"
@@ -818,13 +854,14 @@ export default function AdminDashboard() {
                   onKeyPress={(e) => e.key === 'Enter' && handleRecipeFilterChange()}
                 />
               </Grid>
-              
+
               <Grid
                 size={{
                   xs: 12,
                   sm: 4,
-                  md: 2
-                }}>
+                  md: 2,
+                }}
+              >
                 <FormControl fullWidth size="small">
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -843,13 +880,14 @@ export default function AdminDashboard() {
                   </Select>
                 </FormControl>
               </Grid>
-              
+
               <Grid
                 size={{
                   xs: 12,
                   sm: 4,
-                  md: 2
-                }}>
+                  md: 2,
+                }}
+              >
                 <FormControl fullWidth size="small">
                   <InputLabel>Difficulty</InputLabel>
                   <Select
@@ -864,13 +902,14 @@ export default function AdminDashboard() {
                   </Select>
                 </FormControl>
               </Grid>
-              
+
               <Grid
                 size={{
                   xs: 12,
                   sm: 4,
-                  md: 2
-                }}>
+                  md: 2,
+                }}
+              >
                 <FormControl fullWidth size="small">
                   <InputLabel>Visibility</InputLabel>
                   <Select
@@ -885,13 +924,14 @@ export default function AdminDashboard() {
                   </Select>
                 </FormControl>
               </Grid>
-              
+
               <Grid
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 1
-                }}>
+                  md: 1,
+                }}
+              >
                 <Button
                   fullWidth
                   variant="contained"
@@ -901,13 +941,14 @@ export default function AdminDashboard() {
                   Search
                 </Button>
               </Grid>
-              
+
               <Grid
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 1
-                }}>
+                  md: 1,
+                }}
+              >
                 <Button
                   fullWidth
                   variant="outlined"
@@ -916,14 +957,16 @@ export default function AdminDashboard() {
                     handleClearRecipeFilters()
                     handleRecipeFilterChange()
                   }}
-                  disabled={!recipeSearch && !recipeCategory && !recipeDifficulty && !recipeVisibility}
+                  disabled={
+                    !recipeSearch && !recipeCategory && !recipeDifficulty && !recipeVisibility
+                  }
                 >
                   Clear
                 </Button>
               </Grid>
             </Grid>
           </Box>
-          
+
           <TableContainer sx={{ overflowX: { xs: 'auto', sm: 'auto' } }}>
             <Table sx={{ minWidth: { xs: 400, sm: 600, md: 800 } }}>
               <TableHead>
@@ -945,39 +988,59 @@ export default function AdminDashboard() {
                     <TableCell>{recipe.title}</TableCell>
                     <TableCell>{recipe.owner_username}</TableCell>
                     <TableCell>
-                      <Chip 
-                        label={recipe.visibility} 
+                      <Chip
+                        label={recipe.visibility}
                         size="small"
                         color={
-                          recipe.visibility === 'public' ? 'success' :
-                          recipe.visibility === 'group' ? 'info' : 'default'
+                          recipe.visibility === 'public'
+                            ? 'success'
+                            : recipe.visibility === 'group'
+                              ? 'info'
+                              : 'default'
                         }
                       />
                     </TableCell>
                     <TableCell>
                       {recipe.difficulty ? (
-                        <Chip 
-                          label={recipe.difficulty} 
+                        <Chip
+                          label={recipe.difficulty}
                           size="small"
                           color={
-                            recipe.difficulty === 'easy' ? 'success' :
-                            recipe.difficulty === 'medium' ? 'warning' : 'error'
+                            recipe.difficulty === 'easy'
+                              ? 'success'
+                              : recipe.difficulty === 'medium'
+                                ? 'warning'
+                                : 'error'
                           }
                         />
-                      ) : '-'}
+                      ) : (
+                        '-'
+                      )}
                     </TableCell>
                     <TableCell>
                       {recipe.prep_time || 0}m / {recipe.cook_time || 0}m
                     </TableCell>
                     <TableCell>{new Date(recipe.created_at).toLocaleDateString()}</TableCell>
                     <TableCell align="right">
-                      <IconButton size="small" onClick={() => handleViewRecipe(recipe.id)} color="info">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleViewRecipe(recipe.id)}
+                        color="info"
+                      >
                         <ViewIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleEditRecipe(recipe)} color="primary">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleEditRecipe(recipe)}
+                        color="primary"
+                      >
                         <EditIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleDeleteRecipe(recipe.id)} color="error">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteRecipe(recipe.id)}
+                        color="error"
+                      >
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>
@@ -986,36 +1049,45 @@ export default function AdminDashboard() {
               </TableBody>
             </Table>
           </TableContainer>
-          
+
           {/* Load More button for recipes */}
           {recipesHasMore && (
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 3
-              }}>
+                display: 'flex',
+                justifyContent: 'center',
+                mt: 3,
+              }}
+            >
               <Button
                 variant="outlined"
                 onClick={loadMoreRecipes}
                 disabled={recipesLoading}
                 size="large"
               >
-                {recipesLoading ? <CircularProgress size={24} /> : `Load More Recipes (${recipes.length} of ${stats?.total_recipes || 0})`}
+                {recipesLoading ? (
+                  <CircularProgress size={24} />
+                ) : (
+                  `Load More Recipes (${recipes.length} of ${stats?.total_recipes || 0})`
+                )}
               </Button>
             </Box>
           )}
-          
+
           {!recipesHasMore && recipes.length > 0 && (
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 3
-              }}>
-              <Typography variant="body2" sx={{
-                color: "text.secondary"
-              }}>
+                display: 'flex',
+                justifyContent: 'center',
+                mt: 3,
+              }}
+            >
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Showing all {recipes.length} recipes
               </Typography>
             </Box>
@@ -1044,25 +1116,40 @@ export default function AdminDashboard() {
                     <TableCell>{calendar.name}</TableCell>
                     <TableCell>{calendar.owner_username}</TableCell>
                     <TableCell>
-                      <Chip 
-                        label={calendar.visibility} 
+                      <Chip
+                        label={calendar.visibility}
                         size="small"
                         color={
-                          calendar.visibility === 'public' ? 'success' :
-                          calendar.visibility === 'group' ? 'info' : 'default'
+                          calendar.visibility === 'public'
+                            ? 'success'
+                            : calendar.visibility === 'group'
+                              ? 'info'
+                              : 'default'
                         }
                       />
                     </TableCell>
                     <TableCell>{calendar.group_id || '-'}</TableCell>
                     <TableCell>{new Date(calendar.created_at).toLocaleDateString()}</TableCell>
                     <TableCell align="right">
-                      <IconButton size="small" onClick={() => handleViewCalendar(calendar.id)} color="info">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleViewCalendar(calendar.id)}
+                        color="info"
+                      >
                         <ViewIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleEditCalendar(calendar)} color="primary">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleEditCalendar(calendar)}
+                        color="primary"
+                      >
                         <EditIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleDeleteCalendar(calendar.id)} color="error">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteCalendar(calendar.id)}
+                        color="error"
+                      >
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>
@@ -1096,13 +1183,25 @@ export default function AdminDashboard() {
                     <TableCell>{group.member_count}</TableCell>
                     <TableCell>{new Date(group.created_at).toLocaleDateString()}</TableCell>
                     <TableCell align="right">
-                      <IconButton size="small" onClick={() => handleViewGroup(group.id)} color="info">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleViewGroup(group.id)}
+                        color="info"
+                      >
                         <ViewIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleEditGroup(group)} color="primary">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleEditGroup(group)}
+                        color="primary"
+                      >
                         <EditIcon />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleDeleteGroup(group.id)} color="error">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteGroup(group.id)}
+                        color="error"
+                      >
                         <DeleteIcon />
                       </IconButton>
                     </TableCell>
@@ -1156,7 +1255,9 @@ export default function AdminDashboard() {
                                 control={
                                   <Switch
                                     checked={toggle.is_enabled}
-                                    onChange={() => handleToggleFeature(toggle.feature_key, toggle.is_enabled)}
+                                    onChange={() =>
+                                      handleToggleFeature(toggle.feature_key, toggle.is_enabled)
+                                    }
                                   />
                                 }
                                 label=""
@@ -1186,18 +1287,27 @@ export default function AdminDashboard() {
                         label="API Key"
                         type="password"
                         value={openaiSettings.api_key || ''}
-                        onChange={(e) => setOpenaiSettings({ ...openaiSettings, api_key: e.target.value })}
+                        onChange={(e) =>
+                          setOpenaiSettings({ ...openaiSettings, api_key: e.target.value })
+                        }
                         margin="normal"
                         placeholder="sk-..."
-                        helperText={openaiSettings.has_api_key ? "API key is set (enter new key to update)" : "Your OpenAI API key (kept secure)"}
+                        helperText={
+                          openaiSettings.has_api_key
+                            ? 'API key is set (enter new key to update)'
+                            : 'Your OpenAI API key (kept secure)'
+                        }
                         slotProps={{
                           input: {
                             endAdornment: openaiSettings.has_api_key && (
                               <InputAdornment position="end">
-                                <CheckCircleIcon color="success" titleAccess="API key is configured" />
+                                <CheckCircleIcon
+                                  color="success"
+                                  titleAccess="API key is configured"
+                                />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
                       <FormControl fullWidth margin="normal">
@@ -1206,21 +1316,27 @@ export default function AdminDashboard() {
                           labelId="model-select-label"
                           label="Model"
                           value={openaiSettings.model || 'gpt-4'}
-                          onChange={(e) => setOpenaiSettings({ ...openaiSettings, model: e.target.value })}
+                          onChange={(e) =>
+                            setOpenaiSettings({ ...openaiSettings, model: e.target.value })
+                          }
                         >
-                          {availableModels.length > 0 ? (
-                            availableModels.map((model) => (
-                              <MenuItem key={model.id} value={model.id}>
-                                {model.name || model.id}
-                              </MenuItem>
-                            ))
-                          ) : (
-                            [
-                              <MenuItem key="gpt-4" value="gpt-4">GPT-4</MenuItem>,
-                              <MenuItem key="gpt-4-turbo" value="gpt-4-turbo">GPT-4 Turbo</MenuItem>,
-                              <MenuItem key="gpt-3.5-turbo" value="gpt-3.5-turbo">GPT-3.5 Turbo</MenuItem>,
-                            ]
-                          )}
+                          {availableModels.length > 0
+                            ? availableModels.map((model) => (
+                                <MenuItem key={model.id} value={model.id}>
+                                  {model.name || model.id}
+                                </MenuItem>
+                              ))
+                            : [
+                                <MenuItem key="gpt-4" value="gpt-4">
+                                  GPT-4
+                                </MenuItem>,
+                                <MenuItem key="gpt-4-turbo" value="gpt-4-turbo">
+                                  GPT-4 Turbo
+                                </MenuItem>,
+                                <MenuItem key="gpt-3.5-turbo" value="gpt-3.5-turbo">
+                                  GPT-3.5 Turbo
+                                </MenuItem>,
+                              ]}
                         </Select>
                       </FormControl>
                       <TextField
@@ -1229,7 +1345,9 @@ export default function AdminDashboard() {
                         multiline
                         rows={6}
                         value={openaiSettings.system_prompt || ''}
-                        onChange={(e) => setOpenaiSettings({ ...openaiSettings, system_prompt: e.target.value })}
+                        onChange={(e) =>
+                          setOpenaiSettings({ ...openaiSettings, system_prompt: e.target.value })
+                        }
                         margin="normal"
                         helperText="Instructions for the AI assistant"
                       />
@@ -1237,7 +1355,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="SEARXNG URL"
                         value={openaiSettings.searxng_url || 'http://localhost:8085'}
-                        onChange={(e) => setOpenaiSettings({ ...openaiSettings, searxng_url: e.target.value })}
+                        onChange={(e) =>
+                          setOpenaiSettings({ ...openaiSettings, searxng_url: e.target.value })
+                        }
                         margin="normal"
                         helperText="URL for SEARXNG search engine (used for web search and recipe import)"
                       />
@@ -1270,18 +1390,27 @@ export default function AdminDashboard() {
                         label="SendGrid API Key"
                         type="password"
                         value={emailSettings.sendgrid_api_key || ''}
-                        onChange={(e) => setEmailSettings({ ...emailSettings, sendgrid_api_key: e.target.value })}
+                        onChange={(e) =>
+                          setEmailSettings({ ...emailSettings, sendgrid_api_key: e.target.value })
+                        }
                         margin="normal"
                         placeholder="SG...."
-                        helperText={emailSettings.has_sendgrid_key ? "SendGrid API key is set (enter new key to update)" : "Your SendGrid API key (kept secure)"}
+                        helperText={
+                          emailSettings.has_sendgrid_key
+                            ? 'SendGrid API key is set (enter new key to update)'
+                            : 'Your SendGrid API key (kept secure)'
+                        }
                         slotProps={{
                           input: {
                             endAdornment: emailSettings.has_sendgrid_key && (
                               <InputAdornment position="end">
-                                <CheckCircleIcon color="success" titleAccess="SendGrid API key is configured" />
+                                <CheckCircleIcon
+                                  color="success"
+                                  titleAccess="SendGrid API key is configured"
+                                />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
                       <TextField
@@ -1289,7 +1418,9 @@ export default function AdminDashboard() {
                         label="Admin Email"
                         type="email"
                         value={emailSettings.admin_email || ''}
-                        onChange={(e) => setEmailSettings({ ...emailSettings, admin_email: e.target.value })}
+                        onChange={(e) =>
+                          setEmailSettings({ ...emailSettings, admin_email: e.target.value })
+                        }
                         margin="normal"
                         helperText="Administrator email address for password reset contact"
                       />
@@ -1318,19 +1449,25 @@ export default function AdminDashboard() {
                   {sessionSettings && (
                     <Box component="form" sx={{ mt: 2 }}>
                       <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                        Configure how long user sessions remain active before requiring re-authentication.
+                        Configure how long user sessions remain active before requiring
+                        re-authentication.
                       </Typography>
                       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
                         <TextField
                           label="Session Duration"
                           type="number"
                           value={sessionSettings.session_ttl_value || 90}
-                          onChange={(e) => setSessionSettings({ ...sessionSettings, session_ttl_value: parseInt(e.target.value) || 1 })}
+                          onChange={(e) =>
+                            setSessionSettings({
+                              ...sessionSettings,
+                              session_ttl_value: parseInt(e.target.value) || 1,
+                            })
+                          }
                           margin="normal"
                           sx={{ flexGrow: 1 }}
                           helperText="Enter a value between 1 and 365"
                           slotProps={{
-                            htmlInput: { min: 1, max: 365 }
+                            htmlInput: { min: 1, max: 365 },
                           }}
                         />
                         <FormControl margin="normal" sx={{ minWidth: 120 }}>
@@ -1339,7 +1476,12 @@ export default function AdminDashboard() {
                             labelId="session-unit-label"
                             label="Unit"
                             value={sessionSettings.session_ttl_unit || 'days'}
-                            onChange={(e) => setSessionSettings({ ...sessionSettings, session_ttl_unit: e.target.value })}
+                            onChange={(e) =>
+                              setSessionSettings({
+                                ...sessionSettings,
+                                session_ttl_unit: e.target.value,
+                              })
+                            }
                           >
                             <MenuItem value="minutes">Minutes</MenuItem>
                             <MenuItem value="hours">Hours</MenuItem>
@@ -1347,9 +1489,15 @@ export default function AdminDashboard() {
                           </Select>
                         </FormControl>
                       </Box>
-                      <Typography variant="caption" color="textSecondary" sx={{ mt: 1, display: 'block' }}>
-                        Current setting: {sessionSettings.session_ttl_value} {sessionSettings.session_ttl_unit}
-                        {sessionSettings.updated_at && ` (Last updated: ${new Date(sessionSettings.updated_at).toLocaleString()})`}
+                      <Typography
+                        variant="caption"
+                        color="textSecondary"
+                        sx={{ mt: 1, display: 'block' }}
+                      >
+                        Current setting: {sessionSettings.session_ttl_value}{' '}
+                        {sessionSettings.session_ttl_unit}
+                        {sessionSettings.updated_at &&
+                          ` (Last updated: ${new Date(sessionSettings.updated_at).toLocaleString()})`}
                       </Typography>
                       <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
                         <Button
@@ -1376,7 +1524,8 @@ export default function AdminDashboard() {
                   {krogerSettings && (
                     <Box component="form" sx={{ mt: 2 }}>
                       <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                        Configure Kroger API credentials for product search and shopping cart integration.
+                        Configure Kroger API credentials for product search and shopping cart
+                        integration.
                       </Typography>
 
                       {/* Client Credentials (for catalog/location) */}
@@ -1387,7 +1536,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Client ID"
                         value={krogerSettings.client_id || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, client_id: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, client_id: e.target.value })
+                        }
                         margin="normal"
                         helperText="Client ID for catalog and location APIs"
                         slotProps={{
@@ -1397,7 +1548,7 @@ export default function AdminDashboard() {
                                 <CheckCircleIcon color="success" />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
                       <TextField
@@ -1405,7 +1556,9 @@ export default function AdminDashboard() {
                         label="Client Secret"
                         type="password"
                         value={krogerSettings.client_secret || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, client_secret: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, client_secret: e.target.value })
+                        }
                         margin="normal"
                         helperText="Client Secret for catalog and location APIs"
                         slotProps={{
@@ -1415,7 +1568,7 @@ export default function AdminDashboard() {
                                 <CheckCircleIcon color="success" />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
 
@@ -1427,7 +1580,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="OAuth Client ID"
                         value={krogerSettings.oauth_client_id || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, oauth_client_id: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, oauth_client_id: e.target.value })
+                        }
                         margin="normal"
                         helperText="OAuth Client ID for cart and identity APIs"
                         slotProps={{
@@ -1437,7 +1592,7 @@ export default function AdminDashboard() {
                                 <CheckCircleIcon color="success" />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
                       <TextField
@@ -1445,7 +1600,12 @@ export default function AdminDashboard() {
                         label="OAuth Client Secret"
                         type="password"
                         value={krogerSettings.oauth_client_secret || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, oauth_client_secret: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({
+                            ...krogerSettings,
+                            oauth_client_secret: e.target.value,
+                          })
+                        }
                         margin="normal"
                         helperText="OAuth Client Secret for cart and identity APIs"
                         slotProps={{
@@ -1455,14 +1615,16 @@ export default function AdminDashboard() {
                                 <CheckCircleIcon color="success" />
                               </InputAdornment>
                             ),
-                          }
+                          },
                         }}
                       />
                       <TextField
                         fullWidth
                         label="Redirect URI"
                         value={krogerSettings.redirect_uri || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, redirect_uri: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, redirect_uri: e.target.value })
+                        }
                         margin="normal"
                         helperText="OAuth redirect URI (e.g., http://localhost:3080/kroger/callback)"
                       />
@@ -1477,7 +1639,9 @@ export default function AdminDashboard() {
                           labelId="kroger-env-label"
                           label="Environment"
                           value={krogerSettings.environment || 'production'}
-                          onChange={(e) => setKrogerSettings({ ...krogerSettings, environment: e.target.value })}
+                          onChange={(e) =>
+                            setKrogerSettings({ ...krogerSettings, environment: e.target.value })
+                          }
                         >
                           <MenuItem value="production">Production</MenuItem>
                           <MenuItem value="certification">Certification</MenuItem>
@@ -1487,7 +1651,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Base URL"
                         value={krogerSettings.base_url || 'https://api.kroger.com'}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, base_url: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, base_url: e.target.value })
+                        }
                         margin="normal"
                         helperText="Kroger API base URL (usually https://api.kroger.com)"
                       />
@@ -1500,7 +1666,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Checkout URL (Production)"
                         value={krogerSettings.checkout_url || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, checkout_url: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, checkout_url: e.target.value })
+                        }
                         margin="normal"
                         helperText="URL to redirect users to for Kroger checkout in production environment"
                         placeholder="e.g., https://www.kroger.com/checkout"
@@ -1509,7 +1677,12 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Checkout URL (Certification)"
                         value={krogerSettings.certification_checkout_url || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, certification_checkout_url: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({
+                            ...krogerSettings,
+                            certification_checkout_url: e.target.value,
+                          })
+                        }
                         margin="normal"
                         helperText="URL to redirect users to for Kroger checkout in certification environment"
                         placeholder="e.g., https://www-cert.kroger.com/checkout"
@@ -1523,7 +1696,9 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Cart URL (Production)"
                         value={krogerSettings.cart_url || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, cart_url: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({ ...krogerSettings, cart_url: e.target.value })
+                        }
                         margin="normal"
                         helperText="URL to redirect users to for viewing Kroger cart in production environment"
                         placeholder="e.g., https://www.kroger.com/cart"
@@ -1532,7 +1707,12 @@ export default function AdminDashboard() {
                         fullWidth
                         label="Cart URL (Certification)"
                         value={krogerSettings.certification_cart_url || ''}
-                        onChange={(e) => setKrogerSettings({ ...krogerSettings, certification_cart_url: e.target.value })}
+                        onChange={(e) =>
+                          setKrogerSettings({
+                            ...krogerSettings,
+                            certification_cart_url: e.target.value,
+                          })
+                        }
                         margin="normal"
                         helperText="URL to redirect users to for viewing Kroger cart in certification environment"
                         placeholder="e.g., https://www-cert.kroger.com/cart"
@@ -1540,11 +1720,18 @@ export default function AdminDashboard() {
 
                       <Alert severity="info" sx={{ mt: 2 }}>
                         <Typography variant="body2">
-                          <strong>Feature Toggles:</strong> After configuring credentials, enable the appropriate feature toggles:
+                          <strong>Feature Toggles:</strong> After configuring credentials, enable
+                          the appropriate feature toggles:
                         </Typography>
                         <ul style={{ marginTop: '8px', paddingLeft: '20px' }}>
-                          <li><strong>kroger_product_search</strong> - For location and product catalog search</li>
-                          <li><strong>kroger_shopping_cart</strong> - For shopping cart and user identity</li>
+                          <li>
+                            <strong>kroger_product_search</strong> - For location and product
+                            catalog search
+                          </li>
+                          <li>
+                            <strong>kroger_shopping_cart</strong> - For shopping cart and user
+                            identity
+                          </li>
                         </ul>
                       </Alert>
 
@@ -1571,9 +1758,10 @@ export default function AdminDashboard() {
                     <Typography variant="h6">Image Download Block List</Typography>
                   </Box>
                   <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                    Domains that are blocked from being used as image sources. Images from these domains cannot be downloaded.
+                    Domains that are blocked from being used as image sources. Images from these
+                    domains cannot be downloaded.
                   </Typography>
-                  
+
                   {/* Add New Domain Form */}
                   <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
                     <TextField
@@ -1680,16 +1868,24 @@ export default function AdminDashboard() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditUserDialog(false)}>Cancel</Button>
-          <Button onClick={handleSaveUser} variant="contained">Save</Button>
+          <Button onClick={handleSaveUser} variant="contained">
+            Save
+          </Button>
         </DialogActions>
       </Dialog>
 
       {/* Password Reset Dialog */}
-      <Dialog open={passwordResetDialog} onClose={() => setPasswordResetDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={passwordResetDialog}
+        onClose={() => setPasswordResetDialog(false)}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Reset Password for {passwordResetUser?.username}</DialogTitle>
         <DialogContent sx={{ pt: 2 }}>
           <Typography variant="body2" color="textSecondary" gutterBottom>
-            Set a temporary password for this user. They will be required to change it on their next login.
+            Set a temporary password for this user. They will be required to change it on their next
+            login.
           </Typography>
           <Box sx={{ my: 2 }}>
             <TextField
@@ -1701,12 +1897,7 @@ export default function AdminDashboard() {
               margin="normal"
               helperText="Minimum 8 characters"
             />
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={generateRandomPassword}
-              sx={{ mt: 1 }}
-            >
+            <Button variant="outlined" size="small" onClick={generateRandomPassword} sx={{ mt: 1 }}>
               Generate Random Password
             </Button>
             {temporaryPassword && (
@@ -1715,7 +1906,8 @@ export default function AdminDashboard() {
                   Generated password: <code>{temporaryPassword}</code>
                 </Typography>
                 <Typography variant="caption" color="error" component="div">
-                  Warning: This temporary password is visible on screen. Ensure no one can see your screen when you use or share it.
+                  Warning: This temporary password is visible on screen. Ensure no one can see your
+                  screen when you use or share it.
                 </Typography>
               </Box>
             )}
@@ -1790,7 +1982,9 @@ export default function AdminDashboard() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditRecipeDialog(false)}>Cancel</Button>
-          <Button onClick={handleSaveRecipe} variant="contained">Save</Button>
+          <Button onClick={handleSaveRecipe} variant="contained">
+            Save
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -1810,7 +2004,9 @@ export default function AdminDashboard() {
             <Select
               value={editingCalendar?.visibility || 'private'}
               label="Visibility"
-              onChange={(e) => setEditingCalendar({ ...editingCalendar, visibility: e.target.value })}
+              onChange={(e) =>
+                setEditingCalendar({ ...editingCalendar, visibility: e.target.value })
+              }
             >
               <MenuItem value="private">Private</MenuItem>
               <MenuItem value="group">Group</MenuItem>
@@ -1820,7 +2016,9 @@ export default function AdminDashboard() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditCalendarDialog(false)}>Cancel</Button>
-          <Button onClick={handleSaveCalendar} variant="contained">Save</Button>
+          <Button onClick={handleSaveCalendar} variant="contained">
+            Save
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -1838,13 +2036,15 @@ export default function AdminDashboard() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditGroupDialog(false)}>Cancel</Button>
-          <Button onClick={handleSaveGroup} variant="contained">Save</Button>
+          <Button onClick={handleSaveGroup} variant="contained">
+            Save
+          </Button>
         </DialogActions>
       </Dialog>
 
       {/* View Details Dialog */}
-      <Dialog 
-        open={viewDetailsDialog} 
+      <Dialog
+        open={viewDetailsDialog}
         onClose={() => setViewDetailsDialog(false)}
         maxWidth="md"
         fullWidth
@@ -1927,8 +2127,8 @@ export default function AdminDashboard() {
                       <TableRow key={member.id}>
                         <TableCell>{member.username}</TableCell>
                         <TableCell>
-                          <Chip 
-                            label={member.role} 
+                          <Chip
+                            label={member.role}
                             size="small"
                             color={member.role === 'admin' ? 'primary' : 'default'}
                           />
@@ -1936,7 +2136,9 @@ export default function AdminDashboard() {
                         <TableCell align="right">
                           <IconButton
                             size="small"
-                            onClick={() => handleRemoveGroupMember(viewingDetails.data.id, member.id)}
+                            onClick={() =>
+                              handleRemoveGroupMember(viewingDetails.data.id, member.id)
+                            }
                             color="error"
                           >
                             <DeleteIcon />
@@ -1955,5 +2157,5 @@ export default function AdminDashboard() {
         </DialogActions>
       </Dialog>
     </Container>
-  );
+  )
 }

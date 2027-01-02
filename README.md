@@ -207,7 +207,8 @@ To populate the database with sample recipes, users, and meal plans for testing:
 ./scripts/populate-data.sh
 ```
 
-This creates 3 users (all password: `password123`), 8 
+This creates 3 users (all password: `password123`), 8 detailed recipes, and pre-planned meals.  
+See [docs/SAMPLE_DATA.md](docs/SAMPLE_DATA.md) for full details.
 
 ## Progressive Web App (PWA)
 
@@ -215,11 +216,6 @@ The Meal Planner is a fully functional Progressive Web App that can be installed
 
 ### Testing PWA Locally
 
-```bash
-./test-pwa.sh
-```
-
-Or manually:
 ```bash
 cd frontend
 npm run build
@@ -239,13 +235,12 @@ Then open Chrome DevTools → Application tab to verify PWA functionality.
 - **iOS**: Safari → Share → Add to Home Screen
 - **Android**: Chrome → Menu → Install app
 
-See [PWA_GUIDE.md](PWA_GUIDE.md) for complete PWA documentation including:
+See [docs/PWA_GUIDE.md](docs/PWA_GUIDE.md) for complete PWA documentation including:
 - Configuration details
 - Caching strategies
 - Icon generation
 - Production checklist
-- Troubleshooting guidedetailed recipes, and pre-planned meals.  
-See [SAMPLE_DATA.md](SAMPLE_DATA.md) for full details.
+- Troubleshooting guide
 
 ## Running Tests
 
@@ -320,8 +315,7 @@ meal-planner/
 │   │   ├── api/v1/endpoints/    # API endpoints
 │   │   ├── models/              # Database models
 │   │   ├── schemas/             # Pydantic schemas
-│   │WA Guide**: See [PWA_GUIDE.md](PWA_GUIDE.md) for Progressive Web App documentation
-- **P   ├── services/            # Business logic
+│   │   ├── services/            # Business logic
 │   │   ├── utils/               # Utility functions
 │   │   ├── config.py            # Configuration
 │   │   ├── database.py          # Database setup
@@ -340,11 +334,15 @@ meal-planner/
 │   │   └── main.jsx
 │   ├── package.json
 │   └── Dockerfile
+├── docs/                        # Feature and troubleshooting guides
+├── scripts/
+│   ├── start.sh                 # Quick start script
+│   ├── setup-local.sh           # Local development setup
+│   ├── populate-data.sh         # Populate local sample data
+│   ├── populate-data-docker.sh  # Populate Docker sample data
+│   ├── run-checks.sh            # Run lint/test checks
+│   └── release.sh               # Release promotion script
 ├── docker-compose.yml
-├── start.sh                     # Quick start script
-├── setup-local.sh               # Local development setup
-├── FEATURES.md                  # Feature implementation details
-├── TROUBLESHOOTING.md           # Common issues and solutions
 ├── .github/workflows/           # CI/CD pipelines
 └── README.md
 ```
@@ -359,11 +357,10 @@ meal-planner/
 
 ## Support
 
-- **Permissions System**: See [PERMISSIONS.md](PERMISSIONS.md) for detailed permissions documentation
-- **Quick Start**: See [QUICKSTART_PERMISSIONS.md](QUICKSTART_PERMISSIONS.md) for permissions quick start guide
-- **Sample Data**: See [SAMPLE_DATA.md](SAMPLE_DATA.md) for populating test data
-- **Documentation**: See [FEATURES.md](FEATURES.md) for detailed feature list
-- **Troubleshooting**: See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for common issues
+- **Permissions System**: See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for detailed permissions documentation
+- **PWA Guide**: See [docs/PWA_GUIDE.md](docs/PWA_GUIDE.md) for Progressive Web App documentation
+- **Sample Data**: See [docs/SAMPLE_DATA.md](docs/SAMPLE_DATA.md) for populating test data
+- **Troubleshooting**: See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues
 - **Issues**: For bugs and questions, please open an issue on GitHub
 
 ## License

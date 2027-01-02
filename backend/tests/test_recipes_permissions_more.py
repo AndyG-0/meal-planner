@@ -19,14 +19,25 @@ async def test_update_and_delete_recipe_owner_and_group_admin(client, db_session
     await db_session.refresh(grp)
 
     # group recipe owned by owner
-    r = Recipe(title="UpdateR", owner_id=owner.id, visibility="group", group_id=grp.id, ingredients=[], instructions=[])
+    r = Recipe(
+        title="UpdateR",
+        owner_id=owner.id,
+        visibility="group",
+        group_id=grp.id,
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
 
     # other is not member and cannot update
     token_other = create_access_token({"sub": str(other.id)})
-    resp = await client.put(f"/api/v1/recipes/{r.id}", json={"title": "X"}, headers={"Authorization": f"Bearer {token_other}"})
+    resp = await client.put(
+        f"/api/v1/recipes/{r.id}",
+        json={"title": "X"},
+        headers={"Authorization": f"Bearer {token_other}"},
+    )
     assert resp.status_code == 403
 
     # add other as group admin and now can edit
@@ -34,17 +45,25 @@ async def test_update_and_delete_recipe_owner_and_group_admin(client, db_session
     db_session.add(gm)
     await db_session.commit()
 
-    resp2 = await client.put(f"/api/v1/recipes/{r.id}", json={"title": "X"}, headers={"Authorization": f"Bearer {token_other}"})
+    resp2 = await client.put(
+        f"/api/v1/recipes/{r.id}",
+        json={"title": "X"},
+        headers={"Authorization": f"Bearer {token_other}"},
+    )
     assert resp2.status_code == 200
     assert resp2.json()["title"] == "X"
 
     # owner can delete
     token_owner = create_access_token({"sub": str(owner.id)})
-    resp3 = await client.delete(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_owner}"})
+    resp3 = await client.delete(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_owner}"}
+    )
     assert resp3.status_code == 204
 
     # now get -> 404
-    resp4 = await client.get(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_owner}"})
+    resp4 = await client.get(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_owner}"}
+    )
     assert resp4.status_code == 404
 
 
@@ -55,8 +74,24 @@ async def test_list_recipes_category_difficulty_and_dietary_filters(client, db_s
     await db_session.commit()
     await db_session.refresh(u)
 
-    r1 = Recipe(title="CatA", owner_id=u.id, visibility="public", category="dessert", difficulty="easy", ingredients=[], instructions=[])
-    r2 = Recipe(title="CatB", owner_id=u.id, visibility="public", category="dinner", difficulty="hard", ingredients=[], instructions=[])
+    r1 = Recipe(
+        title="CatA",
+        owner_id=u.id,
+        visibility="public",
+        category="dessert",
+        difficulty="easy",
+        ingredients=[],
+        instructions=[],
+    )
+    r2 = Recipe(
+        title="CatB",
+        owner_id=u.id,
+        visibility="public",
+        category="dinner",
+        difficulty="hard",
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add_all([r1, r2])
     await db_session.commit()
 
@@ -67,15 +102,21 @@ async def test_list_recipes_category_difficulty_and_dietary_filters(client, db_s
 
     token = create_access_token({"sub": str(u.id)})
 
-    resp = await client.get("/api/v1/recipes?category=dessert", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/recipes?category=dessert", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     assert any(item["title"] == "CatA" for item in resp.json()["items"])
 
-    resp2 = await client.get("/api/v1/recipes?difficulty=hard", headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.get(
+        "/api/v1/recipes?difficulty=hard", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp2.status_code == 200
     assert any(item["title"] == "CatB" for item in resp2.json()["items"])
 
-    resp3 = await client.get("/api/v1/recipes?dietary=vegan", headers={"Authorization": f"Bearer {token}"})
+    resp3 = await client.get(
+        "/api/v1/recipes?dietary=vegan", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp3.status_code == 200
     assert any(item["title"] == "CatB" for item in resp3.json()["items"])
 
@@ -94,7 +135,14 @@ async def test_list_recipes_group_visibility_requires_membership(client, db_sess
     await db_session.commit()
     await db_session.refresh(grp)
 
-    r = Recipe(title="GroupOnly", owner_id=owner.id, visibility="group", group_id=grp.id, ingredients=[], instructions=[])
+    r = Recipe(
+        title="GroupOnly",
+        owner_id=owner.id,
+        visibility="group",
+        group_id=grp.id,
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
 

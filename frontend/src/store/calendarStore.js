@@ -10,7 +10,7 @@ export const useCalendarStore = create((set) => ({
   error: null,
 
   setCalendars: (calendars) => set({ calendars }),
-  
+
   setSelectedCalendar: (calendar) => {
     // Save the selected calendar ID to localStorage
     if (calendar?.id) {
@@ -28,36 +28,26 @@ export const useCalendarStore = create((set) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
 
-  addCalendar: (calendar) =>
-    set((state) => ({ calendars: [...state.calendars, calendar] })),
+  addCalendar: (calendar) => set((state) => ({ calendars: [...state.calendars, calendar] })),
 
   updateCalendar: (updatedCalendar) =>
     set((state) => {
-      const isSelected =
-        state.selectedCalendar?.id === updatedCalendar.id
-      const updatedSelectedCalendar = isSelected
-        ? updatedCalendar
-        : state.selectedCalendar
+      const isSelected = state.selectedCalendar?.id === updatedCalendar.id
+      const updatedSelectedCalendar = isSelected ? updatedCalendar : state.selectedCalendar
 
       if (isSelected && updatedCalendar?.id) {
-        localStorage.setItem(
-          LAST_ACTIVE_CALENDAR_KEY,
-          updatedCalendar.id.toString()
-        )
+        localStorage.setItem(LAST_ACTIVE_CALENDAR_KEY, updatedCalendar.id.toString())
       }
 
       return {
-        calendars: state.calendars.map((c) =>
-          c.id === updatedCalendar.id ? updatedCalendar : c
-        ),
+        calendars: state.calendars.map((c) => (c.id === updatedCalendar.id ? updatedCalendar : c)),
         selectedCalendar: updatedSelectedCalendar,
       }
     }),
 
   removeCalendar: (calendarId) =>
     set((state) => {
-      const isRemovingSelected =
-        state.selectedCalendar?.id === calendarId
+      const isRemovingSelected = state.selectedCalendar?.id === calendarId
 
       if (isRemovingSelected) {
         localStorage.removeItem(LAST_ACTIVE_CALENDAR_KEY)
@@ -69,8 +59,7 @@ export const useCalendarStore = create((set) => ({
       }
     }),
 
-  addMeal: (meal) =>
-    set((state) => ({ meals: [...state.meals, meal] })),
+  addMeal: (meal) => set((state) => ({ meals: [...state.meals, meal] })),
 
   removeMeal: (mealId) =>
     set((state) => ({

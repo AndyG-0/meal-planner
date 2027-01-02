@@ -11,7 +11,9 @@ async def test_list_recipes_search_and_multi_tag(client, db_session):
     await db_session.commit()
     await db_session.refresh(u)
 
-    r1 = Recipe(title="SearchMe", owner_id=u.id, visibility="public", ingredients=[], instructions=[])
+    r1 = Recipe(
+        title="SearchMe", owner_id=u.id, visibility="public", ingredients=[], instructions=[]
+    )
     r2 = Recipe(title="TagA", owner_id=u.id, visibility="public", ingredients=[], instructions=[])
     r3 = Recipe(title="TagB", owner_id=u.id, visibility="public", ingredients=[], instructions=[])
     db_session.add_all([r1, r2, r3])
@@ -25,12 +27,16 @@ async def test_list_recipes_search_and_multi_tag(client, db_session):
     token = create_access_token({"sub": str(u.id)})
 
     # search
-    resp = await client.get("/api/v1/recipes?search=SearchMe", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/recipes?search=SearchMe", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     assert any(item["title"] == "SearchMe" for item in resp.json()["items"])
 
     # multi-tags
-    resp2 = await client.get("/api/v1/recipes?tags=a,b", headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.get(
+        "/api/v1/recipes?tags=a,b", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp2.status_code == 200
     titles = [x["title"] for x in resp2.json()["items"]]
     assert "TagA" in titles and "TagB" in titles
@@ -54,10 +60,14 @@ async def test_get_all_tags_user_grouping(client, db_session):
     await db_session.commit()
 
     token = create_access_token({"sub": str(u.id)})
-    resp = await client.get("/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
-    assert ("diet" in data and any(x["name"] == "veggie" for x in data["diet"])) or ("other" in data and any(x["name"] == "fast" for x in data.get("other", [])))
+    assert ("diet" in data and any(x["name"] == "veggie" for x in data["diet"])) or (
+        "other" in data and any(x["name"] == "fast" for x in data.get("other", []))
+    )
 
 
 @pytest.mark.asyncio
@@ -73,6 +83,10 @@ async def test_owner_update_recipe_success(client, db_session):
     await db_session.refresh(r)
 
     token = create_access_token({"sub": str(u.id)})
-    resp = await client.put(f"/api/v1/recipes/{r.id}", json={"title": "OwnUp2"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.put(
+        f"/api/v1/recipes/{r.id}",
+        json={"title": "OwnUp2"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["title"] == "OwnUp2"

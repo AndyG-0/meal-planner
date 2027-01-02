@@ -110,11 +110,21 @@ export default function Layout() {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+          <Typography
+            variant="h6"
+            noWrap
+            component="div"
+            sx={{ flexGrow: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}
+          >
             Meal Planner
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 2 } }}>
-            <IconButton color="inherit" onClick={toggleTheme} title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`} size="small">
+            <IconButton
+              color="inherit"
+              onClick={toggleTheme}
+              title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}
+              size="small"
+            >
               {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
             </IconButton>
             <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1 }}>
@@ -123,7 +133,10 @@ export default function Layout() {
                 <Typography variant="body2" sx={{ lineHeight: 1.2, fontWeight: 500 }}>
                   {user?.username}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.2 }}>
+                <Typography
+                  variant="caption"
+                  sx={{ color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.2 }}
+                >
                   {user?.email}
                   {user?.is_admin && ' • Admin'}
                 </Typography>
@@ -135,10 +148,7 @@ export default function Layout() {
           </Box>
         </Toolbar>
       </AppBar>
-      <Box
-        component="nav"
-        sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
-      >
+      <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
         <Drawer
           variant="temporary"
           open={mobileOpen}

@@ -1,4 +1,3 @@
-
 import pytest
 from starlette.requests import Request
 from starlette.responses import Response
@@ -13,7 +12,13 @@ async def test_rate_limit_skipped_when_testing_env(monkeypatch):
 
     mw = RateLimitMiddleware(app=None)
 
-    scope = {"type": "http", "method": "GET", "path": "/test", "client": ("127.0.0.1", 1234), "headers": []}
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/test",
+        "client": ("127.0.0.1", 1234),
+        "headers": [],
+    }
     request = Request(scope)
 
     async def call_next(req):
@@ -29,7 +34,13 @@ async def test_rate_limit_blocks_and_headers(monkeypatch):
 
     mw = RateLimitMiddleware(app=None, requests_per_minute=1, requests_per_hour=1)
 
-    scope = {"type": "http", "method": "GET", "path": "/test", "client": ("127.0.0.1", 1234), "headers": []}
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/test",
+        "client": ("127.0.0.1", 1234),
+        "headers": [],
+    }
     request = Request(scope)
 
     async def call_next(req):
