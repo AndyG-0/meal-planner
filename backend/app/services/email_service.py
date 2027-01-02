@@ -28,9 +28,9 @@ class EmailService:
         """
         # Use provided api_key, fall back to settings only if not provided at all
         if api_key is self._NOT_PROVIDED:
-            key = settings.SENDGRID_API_KEY
+            key: str | None = settings.SENDGRID_API_KEY
         else:
-            key = api_key
+            key = api_key if isinstance(api_key, str) else None
 
         self.client = SendGridAPIClient(key) if key else None
         self.api_key = key
@@ -56,7 +56,7 @@ class EmailService:
         Returns:
             True if email was sent successfully, False otherwise
         """
-        if not self.is_configured():
+        if not self.is_configured() or self.client is None:
             logger.warning("SendGrid is not configured, cannot send password reset email")
             return False
 
@@ -110,7 +110,9 @@ The Meal Planner Team
                 logger.info("Password reset email sent successfully to %s", to_email)
                 return True
             else:
-                logger.error("Failed to send password reset email to %s: %s", to_email, response.status_code)
+                logger.error(
+                    "Failed to send password reset email to %s: %s", to_email, response.status_code
+                )
                 return False
 
         except Exception as e:  # noqa: BLE001
@@ -133,7 +135,7 @@ The Meal Planner Team
         Returns:
             True if email was sent successfully, False otherwise
         """
-        if not self.is_configured():
+        if not self.is_configured() or self.client is None:
             logger.warning("SendGrid is not configured, cannot send admin password email")
             return False
 
@@ -187,7 +189,9 @@ The Meal Planner Team
                 logger.info("Admin password email sent successfully to %s", to_email)
                 return True
             else:
-                logger.error("Failed to send admin password email to %s: %s", to_email, response.status_code)
+                logger.error(
+                    "Failed to send admin password email to %s: %s", to_email, response.status_code
+                )
                 return False
 
         except Exception as e:  # noqa: BLE001

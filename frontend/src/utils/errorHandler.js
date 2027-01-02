@@ -4,7 +4,7 @@
  * - String messages
  * - Pydantic validation errors (array of error objects)
  * - Error objects with detail property
- * 
+ *
  * @param {any} errorData - The error data from response
  * @param {string} fallbackMessage - Default message if extraction fails
  * @returns {string} A user-friendly error message

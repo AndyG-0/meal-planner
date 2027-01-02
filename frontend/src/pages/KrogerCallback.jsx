@@ -39,7 +39,7 @@ export default function KrogerCallback() {
     try {
       await krogerService.handleCallback(code, state)
       setStatus('success')
-      
+
       // Redirect to grocery lists after 2 seconds
       setTimeout(() => {
         navigate('/grocery-lists')
@@ -47,10 +47,7 @@ export default function KrogerCallback() {
     } catch (err) {
       setStatus('error')
       setError(
-        getErrorMessage(
-          err.response?.data?.detail,
-          'Failed to complete Kroger authorization'
-        )
+        getErrorMessage(err.response?.data?.detail, 'Failed to complete Kroger authorization')
       )
     }
   }
@@ -62,22 +59,25 @@ export default function KrogerCallback() {
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        p: 3
-      }}>
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        p: 3,
+      }}
+    >
       {status === 'processing' && (
         <>
           <CircularProgress size={60} sx={{ mb: 3 }} />
           <Typography variant="h5" gutterBottom>
             Connecting to Kroger...
           </Typography>
-          <Typography sx={{
-            color: "text.secondary"
-          }}>
+          <Typography
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Please wait while we complete the authorization
           </Typography>
         </>
@@ -89,14 +89,20 @@ export default function KrogerCallback() {
           <Typography variant="h5" gutterBottom>
             Successfully Connected!
           </Typography>
-          <Typography gutterBottom sx={{
-            color: "text.secondary"
-          }}>
+          <Typography
+            gutterBottom
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Your Kroger account has been linked
           </Typography>
-          <Typography variant="body2" sx={{
-            color: "text.secondary"
-          }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Redirecting to grocery lists...
           </Typography>
         </>
@@ -117,5 +123,5 @@ export default function KrogerCallback() {
         </>
       )}
     </Box>
-  );
+  )
 }

@@ -45,24 +45,24 @@ export default function CalendarManagement() {
   const navigate = useNavigate()
   const { user } = useAuthStore()
   const { setSelectedCalendar, updateCalendar, removeCalendar } = useCalendarStore()
-  
+
   const [calendars, setCalendars] = useState([])
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  
+
   // Create calendar dialog
   const [openCreateCalendar, setOpenCreateCalendar] = useState(false)
-  
+
   // Pagination
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [totalCount, setTotalCount] = useState(0)
-  
+
   // Search
   const [searchTerm, setSearchTerm] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  
+
   // Edit dialog
   const [openEdit, setOpenEdit] = useState(false)
   const [editingCalendar, setEditingCalendar] = useState(null)
@@ -71,7 +71,7 @@ export default function CalendarManagement() {
     visibility: 'private',
     group_id: null,
   })
-  
+
   // Delete dialog
   const [openDelete, setOpenDelete] = useState(false)
   const [deletingCalendar, setDeletingCalendar] = useState(null)
@@ -99,7 +99,9 @@ export default function CalendarManagement() {
       const data = await calendarService.getCalendars(params)
       setCalendars(data)
       // Since we don't have total count from backend, estimate it
-      setTotalCount(data.length < rowsPerPage ? page * rowsPerPage + data.length : (page + 1) * rowsPerPage + 1)
+      setTotalCount(
+        data.length < rowsPerPage ? page * rowsPerPage + data.length : (page + 1) * rowsPerPage + 1
+      )
     } catch (err) {
       setError(getErrorMessage(err.response?.data?.detail, 'Failed to load calendars'))
     } finally {
@@ -153,7 +155,7 @@ export default function CalendarManagement() {
 
     try {
       const updated = await calendarService.updateCalendar(editingCalendar.id, editFormData)
-      setCalendars(calendars.map(c => c.id === updated.id ? updated : c))
+      setCalendars(calendars.map((c) => (c.id === updated.id ? updated : c)))
       updateCalendar(updated) // Update global store
       setOpenEdit(false)
       setEditingCalendar(null)
@@ -172,7 +174,7 @@ export default function CalendarManagement() {
 
     try {
       await calendarService.deleteCalendar(deletingCalendar.id)
-      setCalendars(calendars.filter(c => c.id !== deletingCalendar.id))
+      setCalendars(calendars.filter((c) => c.id !== deletingCalendar.id))
       removeCalendar(deletingCalendar.id) // Update global store
       setOpenDelete(false)
       setDeletingCalendar(null)
@@ -182,16 +184,20 @@ export default function CalendarManagement() {
   }
 
   const getVisibilityLabel = (visibility) => {
-    const option = VISIBILITY_OPTIONS.find(opt => opt.value === visibility)
+    const option = VISIBILITY_OPTIONS.find((opt) => opt.value === visibility)
     return option ? option.label : visibility
   }
 
   const getVisibilityColor = (visibility) => {
     switch (visibility) {
-      case 'private': return 'default'
-      case 'group': return 'primary'
-      case 'public': return 'success'
-      default: return 'default'
+      case 'private':
+        return 'default'
+      case 'group':
+        return 'primary'
+      case 'public':
+        return 'success'
+      default:
+        return 'default'
     }
   }
 
@@ -204,18 +210,14 @@ export default function CalendarManagement() {
     <Box>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 2
-        }}>
-        <Typography variant="h4">
-          Calendar Management
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={() => setOpenCreateCalendar(true)}
-        >
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 2,
+        }}
+      >
+        <Typography variant="h4">Calendar Management</Typography>
+        <Button variant="contained" onClick={() => setOpenCreateCalendar(true)}>
           New Calendar
         </Button>
       </Box>
@@ -237,14 +239,10 @@ export default function CalendarManagement() {
           slotProps={{
             input: {
               startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-            }
+            },
           }}
         />
-        <Button
-          variant="contained"
-          onClick={handleSearch}
-          sx={{ minWidth: 100 }}
-        >
+        <Button variant="contained" onClick={handleSearch} sx={{ minWidth: 100 }}>
           Search
         </Button>
       </Box>
@@ -278,9 +276,12 @@ export default function CalendarManagement() {
               calendars.map((calendar) => (
                 <TableRow key={calendar.id} hover>
                   <TableCell>
-                    <Typography variant="body1" sx={{
-                      fontWeight: "medium"
-                    }}>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontWeight: 'medium',
+                      }}
+                    >
                       {calendar.name}
                     </Typography>
                   </TableCell>
@@ -411,7 +412,8 @@ export default function CalendarManagement() {
         <DialogTitle>Delete Calendar</DialogTitle>
         <DialogContent>
           <Typography>
-            Are you sure you want to delete &quot;{deletingCalendar?.name}&quot;? This action cannot be undone.
+            Are you sure you want to delete &quot;{deletingCalendar?.name}&quot;? This action cannot
+            be undone.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -429,5 +431,5 @@ export default function CalendarManagement() {
         onCalendarCreated={handleCalendarCreated}
       />
     </Box>
-  );
+  )
 }

@@ -43,5 +43,7 @@ async def test_get_openai_models_no_key(client, db_session):
     await db_session.execute(text("DELETE FROM openai_settings"))
     await db_session.commit()
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 400

@@ -20,15 +20,45 @@ async def test_create_recipe_validation_errors(db_session, test_user):
 
     # Ingredient as non-dict
     with pytest.raises(ValueError):
-        await service.create_recipe({"name": "X", "ingredients": ["invalid"], "instructions": ["a"], "prep_time": 1, "cook_time": 1, "servings": 1}, test_user)
+        await service.create_recipe(
+            {
+                "name": "X",
+                "ingredients": ["invalid"],
+                "instructions": ["a"],
+                "prep_time": 1,
+                "cook_time": 1,
+                "servings": 1,
+            },
+            test_user,
+        )
 
     # Missing numeric quantity
     with pytest.raises(ValueError):
-        await service.create_recipe({"name": "X", "ingredients": [{"name": "salt", "unit": "tsp"}], "instructions": ["a"], "prep_time": 1, "cook_time": 1, "servings": 1}, test_user)
+        await service.create_recipe(
+            {
+                "name": "X",
+                "ingredients": [{"name": "salt", "unit": "tsp"}],
+                "instructions": ["a"],
+                "prep_time": 1,
+                "cook_time": 1,
+                "servings": 1,
+            },
+            test_user,
+        )
 
     # Name contains measurements
     with pytest.raises(ValueError):
-        await service.create_recipe({"name": "X", "ingredients": [{"name": "1/2 tsp sugar", "quantity": 1, "unit": "tsp"}], "instructions": ["a"], "prep_time": 1, "cook_time": 1, "servings": 1}, test_user)
+        await service.create_recipe(
+            {
+                "name": "X",
+                "ingredients": [{"name": "1/2 tsp sugar", "quantity": 1, "unit": "tsp"}],
+                "instructions": ["a"],
+                "prep_time": 1,
+                "cook_time": 1,
+                "servings": 1,
+            },
+            test_user,
+        )
 
 
 @pytest.mark.asyncio
@@ -54,7 +84,9 @@ async def test_create_recipe_with_tags_and_placeholder_image(db_session, test_us
     assert recipe.title == "AI Dish"
 
     # tags should have been created
-    tags_result = await db_session.execute(RecipeTag.__table__.select().where(RecipeTag.recipe_id == recipe.id))
+    tags_result = await db_session.execute(
+        RecipeTag.__table__.select().where(RecipeTag.recipe_id == recipe.id)
+    )
     tags = tags_result.all()
     assert len(tags) == 2
 
@@ -62,7 +94,15 @@ async def test_create_recipe_with_tags_and_placeholder_image(db_session, test_us
 @pytest.mark.asyncio
 async def test_update_recipe_and_replace_tags(db_session, test_user):
     # create initial recipe
-    r = Recipe(title="Old", owner_id=test_user.id, ingredients=[{"name": "salt", "quantity": 1, "unit": "tsp"}], instructions=["ok"], prep_time=1, cook_time=1, serving_size=1)
+    r = Recipe(
+        title="Old",
+        owner_id=test_user.id,
+        ingredients=[{"name": "salt", "quantity": 1, "unit": "tsp"}],
+        instructions=["ok"],
+        prep_time=1,
+        cook_time=1,
+        serving_size=1,
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
@@ -74,7 +114,9 @@ async def test_update_recipe_and_replace_tags(db_session, test_user):
 
     assert updated.title == "New"
 
-    tags_result = await db_session.execute(RecipeTag.__table__.select().where(RecipeTag.recipe_id == r.id))
+    tags_result = await db_session.execute(
+        RecipeTag.__table__.select().where(RecipeTag.recipe_id == r.id)
+    )
     tags = tags_result.all()
     assert len(tags) == 2
 
@@ -108,7 +150,9 @@ async def test_search_web_and_fetch_url(monkeypatch):
         async def get(self, url, params=None, headers=None):
             if "format" in (params or {}):
                 # search_web
-                return FakeResp(json_data={"results": [{"title": "R", "url": "http://x", "content": "c"}]})
+                return FakeResp(
+                    json_data={"results": [{"title": "R", "url": "http://x", "content": "c"}]}
+                )
             else:
                 # fetch_url
                 html = "<html><head><title>Test</title></head><body><article><p>some content</p></article></body></html>"
@@ -125,13 +169,14 @@ async def test_search_web_and_fetch_url(monkeypatch):
         class FakeSoup:
             def __init__(self, text, parser):
                 self._text = text
-                m = re.search(r'<title>(.*?)</title>', text, re.I | re.S)
-                self.title = type('T', (), {'string': m.group(1)}) if m else None
+                m = re.search(r"<title>(.*?)</title>", text, re.I | re.S)
+                self.title = type("T", (), {"string": m.group(1)}) if m else None
 
             def find(self, name, *args, **kwargs):
-                if name == 'script' and kwargs.get('type') == 'application/ld+json':
+                if name == "script" and kwargs.get("type") == "application/ld+json":
                     return None
-                if name == 'article':
+                if name == "article":
+
                     class A:
                         def __init__(self, outer):
                             self._text = outer._text
@@ -142,7 +187,7 @@ async def test_search_web_and_fetch_url(monkeypatch):
                         def get_text(self, separator="\n", strip=True):
                             import re
 
-                            return re.sub(r'<[^>]+>', '', self._text)
+                            return re.sub(r"<[^>]+>", "", self._text)
 
                     return A(self)
                 return None
@@ -153,7 +198,7 @@ async def test_search_web_and_fetch_url(monkeypatch):
             def get_text(self, separator="\n", strip=True):
                 import re
 
-                return re.sub(r'<[^>]+>', '', self._text)
+                return re.sub(r"<[^>]+>", "", self._text)
 
         monkeypatch.setattr("app.services.openai_service.BeautifulSoup", FakeSoup)
 

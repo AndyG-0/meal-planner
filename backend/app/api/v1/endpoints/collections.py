@@ -16,8 +16,8 @@ from app.schemas import (
     RecipeCollectionResponse,
     RecipeCollectionUpdate,
     RecipeResponse,
-    RecipeTagResponse,
 )
+from app.services import recipes as recipe_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/collections", tags=["Recipe Collections"])
@@ -221,54 +221,12 @@ async def get_collection_recipes(
         return []
 
     # Get full recipe details
-    from app.models import UserFavorite
-
     recipes_result = await db.execute(
-        select(Recipe)
-        .where(Recipe.id.in_(recipe_ids), Recipe.deleted_at.is_(None))
-        .options(selectinload(Recipe.tags))
+        select(Recipe).where(Recipe.id.in_(recipe_ids), Recipe.deleted_at.is_(None))
     )
     recipes = recipes_result.scalars().all()
 
-    # Build recipe responses
-    recipe_responses = []
-    for recipe in recipes:
-        # Check if favorited
-        favorite_result = await db.execute(
-            select(UserFavorite).where(
-                UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe.id
-            )
-        )
-        is_favorited = favorite_result.scalar_one_or_none() is not None
-
-        recipe_response = RecipeResponse(
-            id=recipe.id,
-            owner_id=recipe.owner_id,
-            title=recipe.title,
-            description=recipe.description,
-            ingredients=recipe.ingredients,
-            instructions=recipe.instructions,
-            serving_size=recipe.serving_size,
-            prep_time=recipe.prep_time,
-            cook_time=recipe.cook_time,
-            difficulty=recipe.difficulty,
-            category=recipe.category,
-            nutritional_info=recipe.nutritional_info,
-            visibility=recipe.visibility,
-            group_id=recipe.group_id,
-            is_shared=recipe.is_shared,
-            is_public=recipe.is_public,
-            image_url=recipe.image_url,
-            created_at=recipe.created_at,
-            updated_at=recipe.updated_at,
-            is_favorite=is_favorited,
-            tags=[RecipeTagResponse.model_validate(tag) for tag in recipe.tags]
-            if recipe.tags
-            else [],
-        )
-        recipe_responses.append(recipe_response)
-
-    return recipe_responses
+    return await recipe_service.to_responses(db, current_user.id, recipes)
 
 
 @router.post("/{collection_id}/recipes/{recipe_id}", status_code=status.HTTP_201_CREATED)

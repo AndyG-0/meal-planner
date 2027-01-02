@@ -14,6 +14,7 @@ class TestSanitizingFilter:
         """Set up test logger with SanitizingFilter."""
         # Use a unique logger name for each test to avoid conflicts
         import uuid
+
         logger_name = f"test_sanitizing_filter_{uuid.uuid4().hex[:8]}"
         self.logger = logging.getLogger(logger_name)
         self.logger.setLevel(logging.DEBUG)
@@ -135,7 +136,9 @@ class TestSanitizingFilter:
 
     def test_filter_sanitizes_dict_args(self):
         """Test that the filter sanitizes dictionary arguments."""
-        self.logger.info("Operation %(op)s by %(user)s", {"op": "create\ntest", "user": "admin\rtest"})
+        self.logger.info(
+            "Operation %(op)s by %(user)s", {"op": "create\ntest", "user": "admin\rtest"}
+        )
         assert len(self.log_records) == 1
         assert self.log_records[0].args == {"op": "createtest", "user": "admintest"}
 
@@ -174,7 +177,7 @@ class TestSanitizingFilter:
             lineno=1,
             msg="test",
             args=(),
-            exc_info=None
+            exc_info=None,
         )
         result = self.sanitizing_filter.filter(record)
         assert result is True
@@ -203,16 +206,76 @@ class TestSanitizingFilter:
         # The message should be sanitized
         assert self.log_records[0].msg == "Exception occurred"
 
-    @pytest.mark.parametrize("control_char", [
-        "\x00", "\x01", "\x02", "\x03", "\x04", "\x05", "\x06", "\x07",
-        "\x08", "\x09", "\x0a", "\x0b", "\x0c", "\x0d", "\x0e", "\x0f",
-        "\x10", "\x11", "\x12", "\x13", "\x14", "\x15", "\x16", "\x17",
-        "\x18", "\x19", "\x1a", "\x1b", "\x1c", "\x1d", "\x1e", "\x1f",
-        "\x7f", "\x80", "\x81", "\x82", "\x83", "\x84", "\x85", "\x86",
-        "\x87", "\x88", "\x89", "\x8a", "\x8b", "\x8c", "\x8d", "\x8e",
-        "\x8f", "\x90", "\x91", "\x92", "\x93", "\x94", "\x95", "\x96",
-        "\x97", "\x98", "\x99", "\x9a", "\x9b", "\x9c", "\x9d", "\x9e", "\x9f"
-    ])
+    @pytest.mark.parametrize(
+        "control_char",
+        [
+            "\x00",
+            "\x01",
+            "\x02",
+            "\x03",
+            "\x04",
+            "\x05",
+            "\x06",
+            "\x07",
+            "\x08",
+            "\x09",
+            "\x0a",
+            "\x0b",
+            "\x0c",
+            "\x0d",
+            "\x0e",
+            "\x0f",
+            "\x10",
+            "\x11",
+            "\x12",
+            "\x13",
+            "\x14",
+            "\x15",
+            "\x16",
+            "\x17",
+            "\x18",
+            "\x19",
+            "\x1a",
+            "\x1b",
+            "\x1c",
+            "\x1d",
+            "\x1e",
+            "\x1f",
+            "\x7f",
+            "\x80",
+            "\x81",
+            "\x82",
+            "\x83",
+            "\x84",
+            "\x85",
+            "\x86",
+            "\x87",
+            "\x88",
+            "\x89",
+            "\x8a",
+            "\x8b",
+            "\x8c",
+            "\x8d",
+            "\x8e",
+            "\x8f",
+            "\x90",
+            "\x91",
+            "\x92",
+            "\x93",
+            "\x94",
+            "\x95",
+            "\x96",
+            "\x97",
+            "\x98",
+            "\x99",
+            "\x9a",
+            "\x9b",
+            "\x9c",
+            "\x9d",
+            "\x9e",
+            "\x9f",
+        ],
+    )
     def test_individual_control_characters(self, control_char):
         """Test that each individual control character is removed."""
         test_input = f"before{control_char}after"

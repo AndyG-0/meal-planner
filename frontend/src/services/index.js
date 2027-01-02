@@ -20,7 +20,7 @@ export const authService = {
     const formData = new FormData()
     formData.append('username', username)
     formData.append('password', password)
-    
+
     const response = await api.post('/auth/login', formData, {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -350,7 +350,7 @@ export const krogerService = {
     if (latitude) params.latitude = latitude
     if (longitude) params.longitude = longitude
     if (radiusMiles) params.radius_miles = radiusMiles
-    
+
     const response = await api.post('/kroger/locations/search', params)
     return response.data
   },

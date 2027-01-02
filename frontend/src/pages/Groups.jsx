@@ -163,7 +163,7 @@ export default function Groups() {
       setUserSearchResults([])
       return
     }
-    
+
     setSearchLoading(true)
     try {
       const response = await authService.searchUsers(searchQuery)
@@ -178,19 +178,19 @@ export default function Groups() {
 
   const handleAddMember = async () => {
     if (!selectedUser || !viewingGroup) return
-    
+
     try {
       await groupService.addGroupMember(viewingGroup.id, {
         user_id: selectedUser.id,
         role: newMemberRole,
         can_edit: newMemberRole === 'admin',
-        can_delete: newMemberRole === 'admin'
+        can_delete: newMemberRole === 'admin',
       })
       setSuccess('Member added successfully')
       setAddMemberDialog(false)
       setSelectedUser(null)
       setNewMemberRole('member')
-      
+
       // Refresh members list
       const members = await groupService.getGroupMembers(viewingGroup.id)
       setGroupMembers(members)
@@ -211,27 +211,25 @@ export default function Groups() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 3
-        }}>
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 3,
+        }}
+      >
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2
-          }}>
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
           <GroupIcon sx={{ fontSize: 40 }} />
           <Typography variant="h4" component="h1">
             My Groups
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setCreateDialog(true)}
-        >
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateDialog(true)}>
           Create Group
         </Button>
       </Box>
@@ -256,16 +254,13 @@ export default function Groups() {
           </Typography>
           <Typography
             sx={{
-              color: "text.secondary",
-              marginBottom: "16px"
-            }}>
+              color: 'text.secondary',
+              marginBottom: '16px',
+            }}
+          >
             Create a group to share recipes and meal plans with others
           </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setCreateDialog(true)}
-          >
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateDialog(true)}>
             Create Your First Group
           </Button>
         </Paper>
@@ -277,44 +272,54 @@ export default function Groups() {
               size={{
                 xs: 12,
                 sm: 6,
-                md: 4
-              }}>
+                md: 4,
+              }}
+            >
               <Card>
                 <CardContent>
                   <Box
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      mb: 2
-                    }}>
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      mb: 2,
+                    }}
+                  >
                     <Box
                       sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1
-                      }}>
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
+                    >
                       <GroupIcon color="primary" />
                       <Typography variant="h6">{group.name}</Typography>
                     </Box>
                   </Box>
                   <Box
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
+                      display: 'flex',
+                      alignItems: 'center',
                       gap: 1,
-                      mb: 1
-                    }}>
+                      mb: 1,
+                    }}
+                  >
                     <PersonIcon fontSize="small" color="action" />
-                    <Typography variant="body2" sx={{
-                      color: "text.secondary"
-                    }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       {group.member_count || 0} members
                     </Typography>
                   </Box>
-                  <Typography variant="caption" sx={{
-                    color: "text.secondary"
-                  }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     Created: {new Date(group.created_at).toLocaleDateString()}
                   </Typography>
                 </CardContent>
@@ -383,33 +388,34 @@ export default function Groups() {
       </Dialog>
 
       {/* View Group Dialog */}
-      <Dialog
-        open={viewDialog}
-        onClose={() => setViewDialog(false)}
-        maxWidth="md"
-        fullWidth
-      >
+      <Dialog open={viewDialog} onClose={() => setViewDialog(false)} maxWidth="md" fullWidth>
         <DialogTitle>
           <Box
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1
-            }}>
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <GroupIcon />
             {viewingGroup?.name}
           </Box>
         </DialogTitle>
         <DialogContent>
-          <Box sx={{
-            mb: 3
-          }}>
+          <Box
+            sx={{
+              mb: 3,
+            }}
+          >
             <Typography variant="subtitle2" gutterBottom>
               Group Information
             </Typography>
-            <Typography variant="body2" sx={{
-              color: "text.secondary"
-            }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               Created: {viewingGroup && new Date(viewingGroup.created_at).toLocaleString()}
             </Typography>
           </Box>
@@ -419,14 +425,13 @@ export default function Groups() {
           <Box>
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                mb: 2
-              }}>
-              <Typography variant="subtitle2">
-                Members ({groupMembers.length})
-              </Typography>
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                mb: 2,
+              }}
+            >
+              <Typography variant="subtitle2">Members ({groupMembers.length})</Typography>
               <Button
                 size="small"
                 variant="outlined"
@@ -438,15 +443,19 @@ export default function Groups() {
             </Box>
 
             {groupMembers.length === 0 ? (
-              <Typography variant="body2" sx={{
-                color: "text.secondary"
-              }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 No members yet
               </Typography>
             ) : (
               <List>
                 {groupMembers.map((member) => (
-                  <ListItem key={member.id}
+                  <ListItem
+                    key={member.id}
                     secondaryAction={
                       <IconButton
                         edge="end"
@@ -466,9 +475,10 @@ export default function Groups() {
                             <Typography
                               variant="caption"
                               sx={{
-                                color: "text.secondary",
-                                ml: 1
-                              }}>
+                                color: 'text.secondary',
+                                ml: 1,
+                              }}
+                            >
                               {member.user.email}
                             </Typography>
                           )}
@@ -527,7 +537,7 @@ export default function Groups() {
                           {params.slotProps.input.endAdornment}
                         </>
                       ),
-                    }
+                    },
                   }}
                 />
               )}
@@ -549,32 +559,31 @@ export default function Groups() {
               <Typography
                 variant="caption"
                 sx={{
-                  color: "text.secondary",
+                  color: 'text.secondary',
                   mt: 1,
-                  display: 'block'
-                }}>
+                  display: 'block',
+                }}
+              >
                 Admins can edit and delete group content
               </Typography>
             )}
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => {
-            setAddMemberDialog(false)
-            setSelectedUser(null)
-            setNewMemberRole('member')
-          }}>
+          <Button
+            onClick={() => {
+              setAddMemberDialog(false)
+              setSelectedUser(null)
+              setNewMemberRole('member')
+            }}
+          >
             Cancel
           </Button>
-          <Button
-            onClick={handleAddMember}
-            variant="contained"
-            disabled={!selectedUser}
-          >
+          <Button onClick={handleAddMember} variant="contained" disabled={!selectedUser}>
             Add Member
           </Button>
         </DialogActions>
       </Dialog>
     </Container>
-  );
+  )
 }

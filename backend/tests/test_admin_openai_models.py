@@ -23,7 +23,12 @@ class DummyClient:
 
     async def list(self):
         # Return a mixture of models including excluded patterns
-        data = [DummyModel("gpt-4o-mini"), DummyModel("gpt-3.5-turbo"), DummyModel("whisper-1"), DummyModel("davinci-002")]
+        data = [
+            DummyModel("gpt-4o-mini"),
+            DummyModel("gpt-3.5-turbo"),
+            DummyModel("whisper-1"),
+            DummyModel("davinci-002"),
+        ]
         return DummyModelsResponse(data)
 
 
@@ -36,7 +41,9 @@ async def test_get_openai_models_requires_key(client, db_session, test_user):
     token = create_access_token({"sub": str(admin.id)})
 
     # Ensure no OpenAI settings exist
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 400
 
 
@@ -57,7 +64,9 @@ async def test_get_openai_models_success(monkeypatch, client, db_session, test_u
 
     monkeypatch.setattr(openai, "AsyncOpenAI", lambda api_key=None: DummyClient(api_key=api_key))
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     # Ensure that excluded models (like whisper/davinci) are not included

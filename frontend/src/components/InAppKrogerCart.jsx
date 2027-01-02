@@ -32,7 +32,7 @@ import {
 import { krogerService, groceryListService } from '../services'
 import { getErrorMessage } from '../utils/errorHandler'
 
-export default function InAppKrogerCart({ 
+export default function InAppKrogerCart({
   onCartChange,
   initialFulfillmentType = 'PICKUP',
   listId = null,
@@ -55,7 +55,7 @@ export default function InAppKrogerCart({
       loadCart(true) // Silent refresh
     }, 3000)
     return () => clearInterval(interval)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loadCart = async (silent = false) => {
@@ -86,17 +86,18 @@ export default function InAppKrogerCart({
   const handleRemoveItem = async (itemId) => {
     try {
       // Get the item before removing to check if it's linked
-      const itemToRemove = cart?.items?.find(item => item.id === itemId)
-      
+      const itemToRemove = cart?.items?.find((item) => item.id === itemId)
+
       await krogerService.removeFromAppCart(itemId)
-      
+
       // If the item was linked to a grocery list item, unlink it
       if (itemToRemove?.grocery_list_item_name && listId && groceryItems) {
-        const updatedItems = groceryItems.map(item => {
+        const updatedItems = groceryItems.map((item) => {
           if (item.name === itemToRemove.grocery_list_item_name && item.kroger_product_id) {
             // Remove Kroger product info and uncheck
             // eslint-disable-next-line no-unused-vars
-            const { kroger_product_id, kroger_upc, kroger_price, kroger_product_name, ...rest } = item
+            const { kroger_product_id, kroger_upc, kroger_price, kroger_product_name, ...rest } =
+              item
             return {
               ...rest,
               checked: false,
@@ -104,15 +105,15 @@ export default function InAppKrogerCart({
           }
           return item
         })
-        
+
         await groceryListService.updateGroceryList(listId, updatedItems)
-        
+
         // Notify parent to reload grocery list
         if (onItemUnlinked) {
           onItemUnlinked()
         }
       }
-      
+
       await loadCart()
     } catch (err) {
       setError(getErrorMessage(err.response?.data?.detail, 'Failed to remove item'))
@@ -121,7 +122,7 @@ export default function InAppKrogerCart({
 
   const handleUpdateQuantity = async (itemId, newQuantity) => {
     if (newQuantity < 1) return
-    
+
     try {
       await krogerService.updateCartItem(itemId, { quantity: newQuantity })
       await loadCart()
@@ -137,15 +138,16 @@ export default function InAppKrogerCart({
       // If items are linked to grocery list, unlink them
       if (cart?.items && listId && groceryItems) {
         const linkedItemNames = cart.items
-          .filter(item => item.grocery_list_item_name)
-          .map(item => item.grocery_list_item_name)
-        
+          .filter((item) => item.grocery_list_item_name)
+          .map((item) => item.grocery_list_item_name)
+
         if (linkedItemNames.length > 0) {
-          const updatedItems = groceryItems.map(item => {
+          const updatedItems = groceryItems.map((item) => {
             if (linkedItemNames.includes(item.name) && item.kroger_product_id) {
               // Remove Kroger product info and uncheck
               // eslint-disable-next-line no-unused-vars
-              const { kroger_product_id, kroger_upc, kroger_price, kroger_product_name, ...rest } = item
+              const { kroger_product_id, kroger_upc, kroger_price, kroger_product_name, ...rest } =
+                item
               return {
                 ...rest,
                 checked: false,
@@ -153,16 +155,16 @@ export default function InAppKrogerCart({
             }
             return item
           })
-          
+
           await groceryListService.updateGroceryList(listId, updatedItems)
-          
+
           // Notify parent to reload grocery list
           if (onItemUnlinked) {
             onItemUnlinked()
           }
         }
       }
-      
+
       await krogerService.clearAppCart()
       await loadCart()
     } catch (err) {
@@ -172,12 +174,14 @@ export default function InAppKrogerCart({
 
   const handleFulfillmentChange = async (newType) => {
     if (cart && cart.total_items > 0) {
-      if (!window.confirm(
-        `Changing fulfillment type from ${fulfillmentType} to ${newType} will empty your cart. Continue?`
-      )) {
+      if (
+        !window.confirm(
+          `Changing fulfillment type from ${fulfillmentType} to ${newType} will empty your cart. Continue?`
+        )
+      ) {
         return
       }
-      
+
       try {
         await krogerService.clearAppCart()
         setFulfillmentType(newType)
@@ -194,14 +198,14 @@ export default function InAppKrogerCart({
     setSending(true)
     try {
       const result = await krogerService.sendCartToKroger(true)
-      
+
       if (result.success) {
         alert(`Successfully sent ${result.items_sent} items to Kroger! 
 
 IMPORTANT: These items are now in your Kroger cart and can no longer be managed in the Meal Planner app. You must make any changes directly on Kroger's website.
 
 You can clear this cart and start over if you want to add more items.`)
-        
+
         // Don't auto-clear - let user decide when to clear
       } else {
         setError(result.message)
@@ -222,13 +226,14 @@ You can clear this cart and start over if you want to add more items.`)
     return (
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "center",
-          p: 3
-        }}>
+          display: 'flex',
+          justifyContent: 'center',
+          p: 3,
+        }}
+      >
         <CircularProgress />
       </Box>
-    );
+    )
   }
 
   return (
@@ -255,11 +260,12 @@ You can clear this cart and start over if you want to add more items.`)
         <Typography
           variant="caption"
           sx={{
-            color: "text.secondary",
+            color: 'text.secondary',
             display: 'block',
-            mt: 0.5
-          }}>
-          {cart && cart.total_items > 0 
+            mt: 0.5,
+          }}
+        >
+          {cart && cart.total_items > 0
             ? 'Changing this will empty your cart'
             : 'Select how you want to receive your items'}
         </Typography>
@@ -270,17 +276,21 @@ You can clear this cart and start over if you want to add more items.`)
         <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
           <Box
             sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}>
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <Box>
               <Typography variant="h6">
                 {cart.total_items} {cart.total_items === 1 ? 'Product' : 'Products'}
               </Typography>
-              <Typography variant="body2" sx={{
-                color: "text.secondary"
-              }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {cart.total_quantity} {cart.total_quantity === 1 ? 'item' : 'items'} total
               </Typography>
             </Box>
@@ -288,9 +298,10 @@ You can clear this cart and start over if you want to add more items.`)
               <Typography
                 variant="h5"
                 sx={{
-                  color: "success.main",
-                  fontWeight: "bold"
-                }}>
+                  color: 'success.main',
+                  fontWeight: 'bold',
+                }}
+              >
                 ${cart.estimated_total.toFixed(2)}
               </Typography>
             )}
@@ -302,7 +313,9 @@ You can clear this cart and start over if you want to add more items.`)
       {cart && cart.items && cart.items.length > 0 ? (
         <List>
           {cart.items.map((item) => (
-            <ListItem key={item.id} divider
+            <ListItem
+              key={item.id}
+              divider
               secondaryAction={
                 <IconButton
                   edge="end"
@@ -340,10 +353,11 @@ You can clear this cart and start over if you want to add more items.`)
                 primary={
                   <Box
                     sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1
-                    }}>
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
                     <Typography variant="body1">{item.product_name}</Typography>
                     {item.grocery_list_item_name && (
                       <Chip
@@ -358,16 +372,22 @@ You can clear this cart and start over if you want to add more items.`)
                 secondary={
                   <Box>
                     {item.brand && (
-                      <Typography variant="caption" sx={{
-                        display: "block"
-                      }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          display: 'block',
+                        }}
+                      >
                         Brand: {item.brand}
                       </Typography>
                     )}
                     {item.size && (
-                      <Typography variant="caption" sx={{
-                        display: "block"
-                      }}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          display: 'block',
+                        }}
+                      >
                         Size: {item.size}
                       </Typography>
                     )}
@@ -375,19 +395,21 @@ You can clear this cart and start over if you want to add more items.`)
                       <Typography
                         variant="caption"
                         sx={{
-                          display: "block",
-                          color: "success.main"
-                        }}>
+                          display: 'block',
+                          color: 'success.main',
+                        }}
+                      >
                         ${item.price.toFixed(2)} each
                       </Typography>
                     )}
                     <Box
                       sx={{
-                        display: "flex",
-                        alignItems: "center",
+                        display: 'flex',
+                        alignItems: 'center',
                         gap: 1,
-                        mt: 0.5
-                      }}>
+                        mt: 0.5,
+                      }}
+                    >
                       <Button
                         size="small"
                         variant="outlined"
@@ -408,7 +430,7 @@ You can clear this cart and start over if you want to add more items.`)
                         size="small"
                         sx={{ width: 60 }}
                         slotProps={{
-                          htmlInput: { min: 1, style: { textAlign: 'center' } }
+                          htmlInput: { min: 1, style: { textAlign: 'center' } },
                         }}
                       />
                       <Button
@@ -422,9 +444,10 @@ You can clear this cart and start over if you want to add more items.`)
                         <Typography
                           variant="body2"
                           sx={{
-                            fontWeight: "bold",
-                            ml: 'auto'
-                          }}>
+                            fontWeight: 'bold',
+                            ml: 'auto',
+                          }}
+                        >
                           ${(item.price * item.quantity).toFixed(2)}
                         </Typography>
                       )}
@@ -438,14 +461,19 @@ You can clear this cart and start over if you want to add more items.`)
       ) : (
         <Paper variant="outlined" sx={{ p: 3, textAlign: 'center' }}>
           <ShoppingCartIcon sx={{ fontSize: 60, color: 'action.disabled', mb: 1 }} />
-          <Typography sx={{
-            color: "text.secondary"
-          }}>
+          <Typography
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Your cart is empty
           </Typography>
-          <Typography variant="caption" sx={{
-            color: "text.secondary"
-          }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Search for products and add them to your cart
           </Typography>
         </Paper>
@@ -484,17 +512,20 @@ You can clear this cart and start over if you want to add more items.`)
             You are about to send {cart?.total_quantity || 0} items to your Kroger cart.
           </DialogContentText>
           <Alert severity="warning" sx={{ mt: 2 }}>
-            <Typography variant="body2" gutterBottom sx={{
-              fontWeight: "bold"
-            }}>
+            <Typography
+              variant="body2"
+              gutterBottom
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
               Important:
             </Typography>
             <Typography variant="body2">
               • Once sent, items can only be managed on Kroger&apos;s website
               <br />
               • You cannot remove or modify them from this app
-              <br />
-              • Clear this cart after sending if you want to add more items
+              <br />• Clear this cart after sending if you want to add more items
             </Typography>
           </Alert>
         </DialogContent>
@@ -522,10 +553,11 @@ You can clear this cart and start over if you want to add more items.`)
         <DialogTitle>
           <Box
             sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}>
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <Typography variant="h6">Product Image</Typography>
             <IconButton onClick={() => setImageModalOpen(false)}>
               <CloseIcon />
@@ -536,11 +568,12 @@ You can clear this cart and start over if you want to add more items.`)
           {selectedImage && (
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                p: 2
-              }}>
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                p: 2,
+              }}
+            >
               <img
                 src={selectedImage}
                 alt="Product"
@@ -555,5 +588,5 @@ You can clear this cart and start over if you want to add more items.`)
         </DialogContent>
       </Dialog>
     </Box>
-  );
+  )
 }

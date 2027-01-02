@@ -76,10 +76,11 @@ export default function KrogerCartDialog({ open, onClose, onCheckout }) {
         {loading && (
           <Box
             sx={{
-              display: "flex",
-              justifyContent: "center",
-              p: 3
-            }}>
+              display: 'flex',
+              justifyContent: 'center',
+              p: 3,
+            }}
+          >
             <CircularProgress />
           </Box>
         )}
@@ -164,5 +165,5 @@ export default function KrogerCartDialog({ open, onClose, onCheckout }) {
         <Button onClick={handleClose}>Close</Button>
       </DialogActions>
     </Dialog>
-  );
+  )
 }

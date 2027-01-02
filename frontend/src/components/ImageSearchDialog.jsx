@@ -19,13 +19,13 @@ import {
 import { Search as SearchIcon, Close as CloseIcon } from '@mui/icons-material'
 import api from '../services/api'
 
-export default function ImageSearchDialog({ 
-  open, 
-  onClose, 
-  onSelectImage, 
+export default function ImageSearchDialog({
+  open,
+  onClose,
+  onSelectImage,
   initialQuery = '',
   errorMessage = null,
-  recipeName = null 
+  recipeName = null,
 }) {
   const [query, setQuery] = useState(initialQuery)
   const [results, setResults] = useState([])
@@ -48,7 +48,7 @@ export default function ImageSearchDialog({
 
     setError('')
     setLoading(true)
-    
+
     try {
       const response = await api.get('/ai/search-images', {
         params: {
@@ -56,7 +56,7 @@ export default function ImageSearchDialog({
           max_results: 20,
         },
       })
-      
+
       if (response.data.success) {
         setResults(response.data.results || [])
         if (response.data.results.length === 0) {
@@ -99,15 +99,15 @@ export default function ImageSearchDialog({
   }
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={handleClose} 
-      maxWidth="lg" 
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="lg"
       fullWidth
       slotProps={{
         paper: {
-          sx: { height: '80vh' }
-        }
+          sx: { height: '80vh' },
+        },
       }}
     >
       <DialogTitle>
@@ -135,7 +135,7 @@ export default function ImageSearchDialog({
               {errorMessage}
             </Typography>
             <Typography variant="body2">
-              The menu item <strong>&quot;{recipeName}&quot;</strong> was saved without an image. 
+              The menu item <strong>&quot;{recipeName}&quot;</strong> was saved without an image.
               Please search for an alternative image below.
             </Typography>
           </Alert>
@@ -182,10 +182,11 @@ export default function ImageSearchDialog({
                 size={{
                   xs: 6,
                   sm: 4,
-                  md: 3
-                }}>
-                <Card 
-                  sx={{ 
+                  md: 3,
+                }}
+              >
+                <Card
+                  sx={{
                     border: selectedImage?.url === image.url ? 3 : 0,
                     borderColor: 'primary.main',
                     cursor: 'pointer',
@@ -197,12 +198,13 @@ export default function ImageSearchDialog({
                       height="200"
                       image={image.thumbnail || image.url}
                       alt={image.title || 'Recipe image'}
-                      sx={{ 
+                      sx={{
                         objectFit: 'cover',
                         backgroundColor: '#f5f5f5',
                       }}
                       onError={(e) => {
-                        e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23ddd" width="200" height="200"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
+                        e.target.src =
+                          'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23ddd" width="200" height="200"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
                       }}
                     />
                     {image.title && (
@@ -217,27 +219,29 @@ export default function ImageSearchDialog({
               </Grid>
             ))}
           </Grid>
-        ) : !loading && query && (
-          <Box sx={{ textAlign: 'center', py: 4 }}>
-            <Typography variant="body2" sx={{
-              color: "text.secondary"
-            }}>
-              Search for images to find the perfect photo for your recipe
-            </Typography>
-          </Box>
+        ) : (
+          !loading &&
+          query && (
+            <Box sx={{ textAlign: 'center', py: 4 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
+                Search for images to find the perfect photo for your recipe
+              </Typography>
+            </Box>
+          )
         )}
       </DialogContent>
 
       <DialogActions>
         <Button onClick={handleClose}>Cancel</Button>
-        <Button 
-          onClick={handleConfirmSelection} 
-          variant="contained" 
-          disabled={!selectedImage}
-        >
+        <Button onClick={handleConfirmSelection} variant="contained" disabled={!selectedImage}>
           Use Selected Image
         </Button>
       </DialogActions>
     </Dialog>
-  );
+  )
 }

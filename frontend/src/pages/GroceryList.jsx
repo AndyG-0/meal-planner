@@ -73,7 +73,7 @@ export default function GroceryList() {
 
   // Search/Filter state
   const [searchFilter, setSearchFilter] = useState('') // Filter grocery list items
-  
+
   // Checkout/Cart state
   const [openCheckoutModal, setOpenCheckoutModal] = useState(false) // Modal for checking off items
   const [itemsToCheckout, setItemsToCheckout] = useState([]) // Items being checked off from cart
@@ -197,17 +197,20 @@ export default function GroceryList() {
 
     try {
       let updatedItems = [...selectedList.items]
-      console.log('Before update:', updatedItems.map(i => ({ name: i.name, price: i.kroger_price })))
+      console.log(
+        'Before update:',
+        updatedItems.map((i) => ({ name: i.name, price: i.kroger_price }))
+      )
 
       // Update items with product information
-      updatedItems = updatedItems.map(item => {
+      updatedItems = updatedItems.map((item) => {
         // If we have a specific mapping, use it
         if (linkedItemsMap && linkedItemsMap[item.name]) {
           const product = linkedItemsMap[item.name]
           console.log(`Linking product to ${item.name}:`, {
             product_id: product.product_id,
             price: product.price || product.regular_price,
-            name: product.description
+            name: product.description,
           })
           return {
             ...item,
@@ -221,13 +224,16 @@ export default function GroceryList() {
         return item
       })
 
-      console.log('After update:', updatedItems.map(i => ({ name: i.name, price: i.kroger_price })))
+      console.log(
+        'After update:',
+        updatedItems.map((i) => ({ name: i.name, price: i.kroger_price }))
+      )
 
       // Save updated items to backend
       await groceryListService.updateGroceryList(selectedList.id, updatedItems)
       const updatedList = { ...selectedList, items: updatedItems }
       setSelectedList(updatedList)
-      setLists(lists.map(l => (l.id === selectedList.id ? updatedList : l)))
+      setLists(lists.map((l) => (l.id === selectedList.id ? updatedList : l)))
       console.log('Grocery list updated successfully')
     } catch (err) {
       console.error('Failed to link products to grocery items:', err)
@@ -248,7 +254,7 @@ export default function GroceryList() {
       }))
 
       await krogerService.addToCart(items)
-      
+
       // Link products to grocery items if mapping provided
       if (linkedItemsMap && Object.keys(linkedItemsMap).length > 0) {
         console.log('Linking products to items:', linkedItemsMap)
@@ -264,7 +270,7 @@ export default function GroceryList() {
       })
     } catch (err) {
       const errorMsg = getErrorMessage(err.response?.data?.detail, 'Failed to add items to cart')
-      
+
       // Check if it's an auth error
       if (err.response?.status === 401 || errorMsg.includes('authorization')) {
         setError('Kroger authorization required. Click "Connect to Kroger" to authorize.')
@@ -338,17 +344,17 @@ export default function GroceryList() {
       })
       return
     }
-    
+
     // Remove "(Menu Item)" from the search query if present
     const searchItem = {
       ...item,
-      name: item.name.replace(/\s*\(Menu Item\)\s*/i, '').trim()
+      name: item.name.replace(/\s*\(Menu Item\)\s*/i, '').trim(),
     }
-    
+
     // Set the searching item and scroll to Kroger section
     setSearchingItem(searchItem)
     setShowKrogerSection(true)
-    
+
     // Scroll to product search section after the section expands
     setTimeout(() => {
       const productSearchSection = document.getElementById('kroger-product-search')
@@ -367,10 +373,7 @@ export default function GroceryList() {
         date_from: dateFrom?.toISOString(),
         date_to: dateTo?.toISOString(),
       }
-      const newList = await groceryListService.createGroceryList(
-        selectedCalendarId,
-        listData
-      )
+      const newList = await groceryListService.createGroceryList(selectedCalendarId, listData)
       setLists([...lists, newList])
       setSelectedList(newList)
       setOpenCreate(false)
@@ -400,10 +403,8 @@ export default function GroceryList() {
 
   const handleToggleItem = (item) => {
     const itemKey = item.name
-    setSelectedItems(prev =>
-      prev.includes(itemKey)
-        ? prev.filter(i => i !== itemKey)
-        : [...prev, itemKey]
+    setSelectedItems((prev) =>
+      prev.includes(itemKey) ? prev.filter((i) => i !== itemKey) : [...prev, itemKey]
     )
   }
 
@@ -412,7 +413,7 @@ export default function GroceryList() {
     if (selectedItems.length === selectedList.items.length) {
       setSelectedItems([])
     } else {
-      setSelectedItems(selectedList.items.map(item => item.name))
+      setSelectedItems(selectedList.items.map((item) => item.name))
     }
   }
 
@@ -425,12 +426,12 @@ export default function GroceryList() {
 
       switch (actionValue) {
         case 'check':
-          updatedItems = updatedItems.map(item =>
+          updatedItems = updatedItems.map((item) =>
             selectedItems.includes(item.name) ? { ...item, checked: true } : item
           )
           break
         case 'uncheck':
-          updatedItems = updatedItems.map(item =>
+          updatedItems = updatedItems.map((item) =>
             selectedItems.includes(item.name) ? { ...item, checked: false } : item
           )
           break
@@ -439,7 +440,7 @@ export default function GroceryList() {
             setLoading(false)
             return
           }
-          updatedItems = updatedItems.filter(item => !selectedItems.includes(item.name))
+          updatedItems = updatedItems.filter((item) => !selectedItems.includes(item.name))
           break
         default:
           break
@@ -448,7 +449,7 @@ export default function GroceryList() {
       await groceryListService.updateGroceryList(selectedList.id, updatedItems)
       const updatedList = { ...selectedList, items: updatedItems }
       setSelectedList(updatedList)
-      setLists(lists.map(l => (l.id === selectedList.id ? updatedList : l)))
+      setLists(lists.map((l) => (l.id === selectedList.id ? updatedList : l)))
       setSelectedItems([])
       setActionValue('')
       setError(null)
@@ -509,7 +510,7 @@ export default function GroceryList() {
 
   const handleExportCSV = async () => {
     if (!selectedList) return
-    
+
     try {
       const blob = await groceryListService.exportCSV(selectedList.id)
       const url = window.URL.createObjectURL(blob)
@@ -527,7 +528,7 @@ export default function GroceryList() {
 
   const handleExportTXT = async () => {
     if (!selectedList) return
-    
+
     try {
       const blob = await groceryListService.exportTXT(selectedList.id)
       const url = window.URL.createObjectURL(blob)
@@ -545,7 +546,7 @@ export default function GroceryList() {
 
   const handlePrint = async () => {
     if (!selectedList) return
-    
+
     try {
       const htmlContent = await groceryListService.getPrintHTML(selectedList.id)
       const blob = new Blob([htmlContent], { type: 'text/html' })
@@ -584,13 +585,18 @@ export default function GroceryList() {
   // Handle opening the checkout modal for matching items
   const handleOpenCheckoutModal = async (items) => {
     setItemsToCheckout(items)
-    
+
     // Try to match items to Kroger products if location is available
     if (krogerEnabled && krogerLocation) {
       const products = {}
       for (const item of items) {
         try {
-          const data = await krogerService.searchProducts(item.name, krogerLocation.location_id, 0, 3)
+          const data = await krogerService.searchProducts(
+            item.name,
+            krogerLocation.location_id,
+            0,
+            3
+          )
           products[item.name] = data.products || []
         } catch (err) {
           console.error(`Failed to search for ${item.name}:`, err)
@@ -599,7 +605,7 @@ export default function GroceryList() {
       }
       setMatchedProducts(products)
     }
-    
+
     setOpenCheckoutModal(true)
   }
 
@@ -622,9 +628,9 @@ export default function GroceryList() {
 
       // Mark items as checked and update with product information
       let updatedItems = [...selectedList.items]
-      updatedItems = updatedItems.map(item => {
+      updatedItems = updatedItems.map((item) => {
         // If item was in checkout, mark as checked
-        const isCheckedOut = itemsToCheckout.some(checkoutItem => checkoutItem.name === item.name)
+        const isCheckedOut = itemsToCheckout.some((checkoutItem) => checkoutItem.name === item.name)
         if (isCheckedOut) {
           // Also link the product if one was selected
           if (selectedProductsByItem[item.name]) {
@@ -647,7 +653,7 @@ export default function GroceryList() {
       await groceryListService.updateGroceryList(selectedList.id, updatedItems)
       const updatedList = { ...selectedList, items: updatedItems }
       setSelectedList(updatedList)
-      setLists(lists.map(l => (l.id === selectedList.id ? updatedList : l)))
+      setLists(lists.map((l) => (l.id === selectedList.id ? updatedList : l)))
 
       handleCloseCheckoutModal()
       setSnackbar({
@@ -664,14 +670,15 @@ export default function GroceryList() {
     return (
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "400px"
-        }}>
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '400px',
+        }}
+      >
         <CircularProgress />
       </Box>
-    );
+    )
   }
 
   return (
@@ -679,14 +686,17 @@ export default function GroceryList() {
       <Box>
         <Box
           sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             mb: 3,
-            flexWrap: "wrap",
-            gap: 1
-          }}>
-          <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>Grocery Lists</Typography>
+            flexWrap: 'wrap',
+            gap: 1,
+          }}
+        >
+          <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
+            Grocery Lists
+          </Typography>
           <Button
             variant="contained"
             startIcon={<AddIcon />}
@@ -705,16 +715,32 @@ export default function GroceryList() {
 
         <Box
           sx={{
-            display: "flex",
+            display: 'flex',
             gap: 2,
-            flexDirection: { xs: 'column', md: 'row' }
-          }}>
+            flexDirection: { xs: 'column', md: 'row' },
+          }}
+        >
           {/* List selector sidebar */}
-          <Paper sx={{ width: { xs: '100%', md: 300 }, p: 2, maxHeight: { xs: 'auto', md: 500 }, overflowY: { xs: 'visible', md: 'auto' } }}>
+          <Paper
+            sx={{
+              width: { xs: '100%', md: 300 },
+              p: 2,
+              maxHeight: { xs: 'auto', md: 500 },
+              overflowY: { xs: 'visible', md: 'auto' },
+            }}
+          >
             <Typography variant="h6" gutterBottom>
               Your Lists
             </Typography>
-            <List disablePadding sx={{ display: { xs: 'flex', sm: 'block' }, flexDirection: 'row', gap: { xs: 1, sm: 0 }, flexWrap: 'wrap' }}>
+            <List
+              disablePadding
+              sx={{
+                display: { xs: 'flex', sm: 'block' },
+                flexDirection: 'row',
+                gap: { xs: 1, sm: 0 },
+                flexWrap: 'wrap',
+              }}
+            >
               {lists.map((list) => (
                 <ListItem
                   key={list.id}
@@ -733,7 +759,10 @@ export default function GroceryList() {
                     </IconButton>
                   }
                 >
-                  <ListItemButton selected={selectedList?.id === list.id} onClick={() => setSelectedList(list)}>
+                  <ListItemButton
+                    selected={selectedList?.id === list.id}
+                    onClick={() => setSelectedList(list)}
+                  >
                     <ListItemIcon sx={{ minWidth: 36 }}>
                       <ShoppingCart />
                     </ListItemIcon>
@@ -749,8 +778,9 @@ export default function GroceryList() {
                       }
                       slotProps={{
                         primary: { sx: { fontSize: { xs: '0.875rem', sm: '1rem' } } },
-                        secondary: { sx: { fontSize: { xs: '0.75rem', sm: '0.875rem' } } }
-                      }} />
+                        secondary: { sx: { fontSize: { xs: '0.75rem', sm: '0.875rem' } } },
+                      }}
+                    />
                   </ListItemButton>
                 </ListItem>
               ))}
@@ -763,21 +793,21 @@ export default function GroceryList() {
               <>
                 <Box
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2
-                  }}>
-                  <Typography variant="h5">
-                    {selectedList.name}
-                  </Typography>
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    mb: 2,
+                  }}
+                >
+                  <Typography variant="h5">{selectedList.name}</Typography>
                   <Box
                     sx={{
-                      display: "flex",
+                      display: 'flex',
                       gap: 1,
-                      flexWrap: "wrap",
-                      flexDirection: { xs: 'column', sm: 'row' }
-                    }}>
+                      flexWrap: 'wrap',
+                      flexDirection: { xs: 'column', sm: 'row' },
+                    }}
+                  >
                     <Button
                       variant="outlined"
                       size="small"
@@ -829,24 +859,29 @@ export default function GroceryList() {
                   </Box>
                 </Box>
                 {selectedList.date_from && selectedList.date_to && (
-                  <Typography variant="body2" gutterBottom sx={{
-                    color: "text.secondary"
-                  }}>
+                  <Typography
+                    variant="body2"
+                    gutterBottom
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     {format(new Date(selectedList.date_from), 'MMM d, yyyy')} -{' '}
                     {format(new Date(selectedList.date_to), 'MMM d, yyyy')}
                   </Typography>
                 )}
-                
+
                 {/* Search/Filter and Checkout */}
                 {selectedList.items.length > 0 && (
                   <Box
                     sx={{
-                      display: "flex",
+                      display: 'flex',
                       gap: 2,
                       mb: 2,
                       flexDirection: { xs: 'column', sm: 'row' },
-                      alignItems: { xs: 'stretch', sm: 'center' }
-                    }}>
+                      alignItems: { xs: 'stretch', sm: 'center' },
+                    }}
+                  >
                     <TextField
                       placeholder="Search items..."
                       value={searchFilter}
@@ -857,7 +892,7 @@ export default function GroceryList() {
                       slotProps={{
                         input: {
                           startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                        }
+                        },
                       }}
                     />
                     {krogerCartEnabled && (
@@ -867,8 +902,12 @@ export default function GroceryList() {
                           color="success"
                           size="small"
                           startIcon={<ShoppingCart />}
-                          onClick={() => handleOpenCheckoutModal(selectedList.items.filter(item => !item.checked))}
-                          disabled={selectedList.items.filter(item => !item.checked).length === 0}
+                          onClick={() =>
+                            handleOpenCheckoutModal(
+                              selectedList.items.filter((item) => !item.checked)
+                            )
+                          }
+                          disabled={selectedList.items.filter((item) => !item.checked).length === 0}
                         >
                           Checkout
                         </Button>
@@ -876,19 +915,20 @@ export default function GroceryList() {
                     )}
                   </Box>
                 )}
-                
+
                 {/* Multi-select Actions */}
                 {selectedList.items.length > 0 && (
                   <Box
                     sx={{
-                      display: "flex",
+                      display: 'flex',
                       gap: 2,
                       alignItems: { xs: 'stretch', sm: 'center' },
                       mb: 2,
                       mt: 2,
                       flexDirection: { xs: 'column', sm: 'row' },
-                      flexWrap: { xs: 'wrap', sm: 'nowrap' }
-                    }}>
+                      flexWrap: { xs: 'wrap', sm: 'nowrap' },
+                    }}
+                  >
                     <Button
                       size="small"
                       variant="outlined"
@@ -898,9 +938,14 @@ export default function GroceryList() {
                         minWidth: { xs: '100%', sm: 'auto' },
                       }}
                     >
-                      {selectedItems.length === selectedList.items.length ? 'Deselect All' : 'Select All'}
+                      {selectedItems.length === selectedList.items.length
+                        ? 'Deselect All'
+                        : 'Select All'}
                     </Button>
-                    <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 }, flex: { xs: 1, sm: 'auto' } }}>
+                    <FormControl
+                      size="small"
+                      sx={{ minWidth: { xs: '100%', sm: 150 }, flex: { xs: 1, sm: 'auto' } }}
+                    >
                       <InputLabel>Action</InputLabel>
                       <Select
                         value={actionValue}
@@ -927,23 +972,31 @@ export default function GroceryList() {
                     </Button>
                   </Box>
                 )}
-                
+
                 <Divider sx={{ my: 2 }} />
 
                 {selectedList.items.length > 0 ? (
                   <List>
                     {selectedList.items
-                      .filter(item => !searchFilter.trim() || item.name.toLowerCase().includes(searchFilter.toLowerCase()))
+                      .filter(
+                        (item) =>
+                          !searchFilter.trim() ||
+                          item.name.toLowerCase().includes(searchFilter.toLowerCase())
+                      )
                       .map((item, index) => {
                         // Normalize item name for comparison by removing "(Menu Item)" suffix
-                        const normalizedItemName = item.name.replace(/\s*\(Menu Item\)\s*/i, '').trim()
-                        const isInCart = krogerCart?.items?.some(cartItem => {
-                          const normalizedCartItemName = cartItem.grocery_list_item_name?.replace(/\s*\(Menu Item\)\s*/i, '').trim()
+                        const normalizedItemName = item.name
+                          .replace(/\s*\(Menu Item\)\s*/i, '')
+                          .trim()
+                        const isInCart = krogerCart?.items?.some((cartItem) => {
+                          const normalizedCartItemName = cartItem.grocery_list_item_name
+                            ?.replace(/\s*\(Menu Item\)\s*/i, '')
+                            .trim()
                           return normalizedCartItemName === normalizedItemName
                         })
                         const isCrossedOff = item.checked || isInCart
                         const isMenuItem = item.is_menu_item === true
-                        
+
                         return (
                           <ListItem
                             key={`${item.name}-${index}`}
@@ -983,7 +1036,7 @@ export default function GroceryList() {
                                 </Tooltip>
                               </Box>
                             }
-                            >
+                          >
                             <ListItemIcon>
                               <Checkbox
                                 edge="start"
@@ -996,9 +1049,11 @@ export default function GroceryList() {
                             <ListItemText
                               primary={
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                  <span style={{ 
-                                    textDecoration: isCrossedOff ? 'line-through' : 'none'
-                                  }}>
+                                  <span
+                                    style={{
+                                      textDecoration: isCrossedOff ? 'line-through' : 'none',
+                                    }}
+                                  >
                                     {item.name}
                                   </span>
                                   {item.kroger_price ? (
@@ -1025,73 +1080,86 @@ export default function GroceryList() {
                                     >
                                       ${item.kroger_price.toFixed(2)}
                                     </Typography>
-                                  ) : (() => {
-                                    const normalizedItemName = item.name.replace(/\s*\(Menu Item\)\s*/i, '').trim()
-                                    const isItemInCart = krogerCart?.items?.some(cartItem => {
-                                      const normalizedCartItemName = cartItem.grocery_list_item_name?.replace(/\s*\(Menu Item\)\s*/i, '').trim()
-                                      return normalizedCartItemName === normalizedItemName
-                                    })
-                                    return isItemInCart ? (
-                                      <Typography
-                                        component="span"
-                                        variant="caption"
-                                        sx={{
-                                          bgcolor: 'success.light',
-                                          color: 'success.contrastText',
-                                          px: 1,
-                                          py: 0.25,
-                                          borderRadius: 1,
-                                          fontSize: '0.7rem',
-                                          cursor: 'pointer',
-                                          textDecoration: 'none',
-                                          '&:hover': {
-                                            bgcolor: 'success.main',
-                                          },
-                                        }}
-                                        onMouseEnter={(e) => handleProductPopoverOpen(e, item)}
-                                        onMouseLeave={handleProductPopoverClose}
-                                        onClick={(e) => handleProductPopoverOpen(e, item)}
-                                      >
-                                        In Cart
-                                      </Typography>
-                                    ) : null
-                                  })()}
+                                  ) : (
+                                    (() => {
+                                      const normalizedItemName = item.name
+                                        .replace(/\s*\(Menu Item\)\s*/i, '')
+                                        .trim()
+                                      const isItemInCart = krogerCart?.items?.some((cartItem) => {
+                                        const normalizedCartItemName =
+                                          cartItem.grocery_list_item_name
+                                            ?.replace(/\s*\(Menu Item\)\s*/i, '')
+                                            .trim()
+                                        return normalizedCartItemName === normalizedItemName
+                                      })
+                                      return isItemInCart ? (
+                                        <Typography
+                                          component="span"
+                                          variant="caption"
+                                          sx={{
+                                            bgcolor: 'success.light',
+                                            color: 'success.contrastText',
+                                            px: 1,
+                                            py: 0.25,
+                                            borderRadius: 1,
+                                            fontSize: '0.7rem',
+                                            cursor: 'pointer',
+                                            textDecoration: 'none',
+                                            '&:hover': {
+                                              bgcolor: 'success.main',
+                                            },
+                                          }}
+                                          onMouseEnter={(e) => handleProductPopoverOpen(e, item)}
+                                          onMouseLeave={handleProductPopoverClose}
+                                          onClick={(e) => handleProductPopoverOpen(e, item)}
+                                        >
+                                          In Cart
+                                        </Typography>
+                                      ) : null
+                                    })()
+                                  )}
                                 </Box>
                               }
                               secondary={
-                                <span style={{ 
-                                  textDecoration: isCrossedOff ? 'line-through' : 'none'
-                                }}>
+                                <span
+                                  style={{
+                                    textDecoration: isCrossedOff ? 'line-through' : 'none',
+                                  }}
+                                >
                                   {`${item.quantity} ${item.unit}`}
                                 </span>
                               }
                             />
                           </ListItem>
-                        );
+                        )
                       })}
                   </List>
                 ) : (
-                  <Typography sx={{
-                    color: "text.secondary"
-                  }}>
-                    No items in this list. Add meals to your calendar and regenerate the
-                    list.
+                  <Typography
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
+                    No items in this list. Add meals to your calendar and regenerate the list.
                   </Typography>
                 )}
               </>
             ) : (
               <Box
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minHeight: 300
-                }}>
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minHeight: 300,
+                }}
+              >
                 <ShoppingCart sx={{ fontSize: 80, color: 'action.disabled', mb: 2 }} />
-                <Typography sx={{
-                  color: "text.secondary"
-                }}>
+                <Typography
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   Select a list or create a new one
                 </Typography>
               </Box>
@@ -1101,15 +1169,16 @@ export default function GroceryList() {
             {(krogerEnabled || krogerCartEnabled) && (
               <>
                 <Divider sx={{ my: 3 }} />
-                
+
                 <Box
                   id="kroger-section"
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2
-                  }}>
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    mb: 2,
+                  }}
+                >
                   <Typography variant="h6">Kroger Integration</Typography>
                   <Button
                     size="small"
@@ -1133,8 +1202,9 @@ export default function GroceryList() {
                       <Box
                         sx={{
                           mb: 3,
-                          mt: 2
-                        }}>
+                          mt: 2,
+                        }}
+                      >
                         <Typography variant="h6" gutterBottom>
                           Shopping Cart
                         </Typography>
@@ -1148,8 +1218,9 @@ export default function GroceryList() {
                         />
                         <Alert severity="info" sx={{ mt: 2 }}>
                           <Typography variant="body2">
-                            <strong>Note:</strong> Items in this cart can be managed here until you send them to Kroger.
-                            Once sent, you&apos;ll need to manage them on Kroger&apos;s website.
+                            <strong>Note:</strong> Items in this cart can be managed here until you
+                            send them to Kroger. Once sent, you&apos;ll need to manage them on
+                            Kroger&apos;s website.
                           </Typography>
                         </Alert>
                       </Box>
@@ -1157,20 +1228,24 @@ export default function GroceryList() {
 
                     {/* Cart Authorization (for sending to Kroger) */}
                     {krogerCartEnabled && (
-                      <Box sx={{
-                        mb: 2
-                      }}>
+                      <Box
+                        sx={{
+                          mb: 2,
+                        }}
+                      >
                         {krogerAuthStatus.authenticated ? (
                           <Alert severity="success">
                             Connected to Kroger
-                            {krogerAuthStatus.kroger_email && ` as ${krogerAuthStatus.kroger_email}`}
+                            {krogerAuthStatus.kroger_email &&
+                              ` as ${krogerAuthStatus.kroger_email}`}
                             {krogerAuthStatus.expires_at && (
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  display: "block",
-                                  mt: 1
-                                }}>
+                                  display: 'block',
+                                  mt: 1,
+                                }}
+                              >
                                 Expires: {new Date(krogerAuthStatus.expires_at).toLocaleString()}
                               </Typography>
                             )}
@@ -1200,7 +1275,8 @@ export default function GroceryList() {
                           </Alert>
                         ) : (
                           <Alert severity="info">
-                            To send items to your Kroger cart, you need to connect your Kroger account.
+                            To send items to your Kroger cart, you need to connect your Kroger
+                            account.
                             <Button
                               size="small"
                               variant="outlined"
@@ -1216,9 +1292,12 @@ export default function GroceryList() {
 
                     {/* Product Search */}
                     {krogerEnabled && (
-                      <Box id="kroger-product-search" sx={{
-                        mt: 3
-                      }}>
+                      <Box
+                        id="kroger-product-search"
+                        sx={{
+                          mt: 3,
+                        }}
+                      >
                         <Typography variant="h6" gutterBottom>
                           Search Kroger Products
                         </Typography>
@@ -1365,11 +1444,7 @@ export default function GroceryList() {
           onClose={handleCloseSnackbar}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         >
-          <Alert
-            onClose={handleCloseSnackbar}
-            severity={snackbar.severity}
-            sx={{ width: '100%' }}
-          >
+          <Alert onClose={handleCloseSnackbar} severity={snackbar.severity} sx={{ width: '100%' }}>
             {snackbar.message}
           </Alert>
         </Snackbar>
@@ -1398,87 +1473,100 @@ export default function GroceryList() {
             },
           }}
         >
-          {productPopover.item && (() => {
-            // Check if item is linked directly or in cart
-            const hasDirectLink = productPopover.item.kroger_product_id || productPopover.item.kroger_image_url
-            const normalizedItemName = productPopover.item.name.replace(/\s*\(Menu Item\)\s*/i, '').trim()
-            const cartItem = krogerCart?.items?.find(ci => {
-              const normalizedCartItemName = ci.grocery_list_item_name?.replace(/\s*\(Menu Item\)\s*/i, '').trim()
-              return normalizedCartItemName === normalizedItemName
-            })
-            
-            if (!hasDirectLink && !cartItem) return null
-            
-            // Use direct link data if available, otherwise use cart item data
-            const displayData = hasDirectLink ? productPopover.item : {
-              kroger_image_url: cartItem?.image_url,
-              kroger_product_name: cartItem?.product_name,
-              kroger_price: cartItem?.price,
-              kroger_upc: cartItem?.upc,
-              name: productPopover.item.name,
-            }
-            
-            return (
-              <Card sx={{ maxWidth: 300 }}>
-                {displayData.kroger_image_url && (
-                  <CardMedia
-                    component="img"
-                    height="200"
-                    image={displayData.kroger_image_url}
-                    alt={displayData.kroger_product_name || displayData.name}
-                    sx={{ objectFit: 'contain', bgcolor: 'grey.100' }}
-                  />
-                )}
-                <CardContent>
-                  <Typography variant="subtitle2" gutterBottom>
-                    {displayData.kroger_product_name || displayData.name}
-                  </Typography>
-                  {displayData.kroger_price ? (
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        color: "success.main",
-                        fontWeight: "bold"
-                      }}>
-                      ${displayData.kroger_price.toFixed(2)}
-                    </Typography>
-                  ) : (
-                    <Typography variant="body2" sx={{
-                      color: "text.secondary"
-                    }}>
-                      Price: N/A
-                    </Typography>
+          {productPopover.item &&
+            (() => {
+              // Check if item is linked directly or in cart
+              const hasDirectLink =
+                productPopover.item.kroger_product_id || productPopover.item.kroger_image_url
+              const normalizedItemName = productPopover.item.name
+                .replace(/\s*\(Menu Item\)\s*/i, '')
+                .trim()
+              const cartItem = krogerCart?.items?.find((ci) => {
+                const normalizedCartItemName = ci.grocery_list_item_name
+                  ?.replace(/\s*\(Menu Item\)\s*/i, '')
+                  .trim()
+                return normalizedCartItemName === normalizedItemName
+              })
+
+              if (!hasDirectLink && !cartItem) return null
+
+              // Use direct link data if available, otherwise use cart item data
+              const displayData = hasDirectLink
+                ? productPopover.item
+                : {
+                    kroger_image_url: cartItem?.image_url,
+                    kroger_product_name: cartItem?.product_name,
+                    kroger_price: cartItem?.price,
+                    kroger_upc: cartItem?.upc,
+                    name: productPopover.item.name,
+                  }
+
+              return (
+                <Card sx={{ maxWidth: 300 }}>
+                  {displayData.kroger_image_url && (
+                    <CardMedia
+                      component="img"
+                      height="200"
+                      image={displayData.kroger_image_url}
+                      alt={displayData.kroger_product_name || displayData.name}
+                      sx={{ objectFit: 'contain', bgcolor: 'grey.100' }}
+                    />
                   )}
-                  {displayData.kroger_upc && (
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        color: "text.secondary",
-                        display: "block",
-                        mt: 1
-                      }}>
-                      UPC: {displayData.kroger_upc}
+                  <CardContent>
+                    <Typography variant="subtitle2" gutterBottom>
+                      {displayData.kroger_product_name || displayData.name}
                     </Typography>
-                  )}
-                  {cartItem && (
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        color: "success.main",
-                        display: "block",
-                        mt: 1,
-                        fontWeight: 'bold'
-                      }}>
-                      ✓ In Cart (Qty: {cartItem.quantity})
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })()}
+                    {displayData.kroger_price ? (
+                      <Typography
+                        variant="h6"
+                        sx={{
+                          color: 'success.main',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        ${displayData.kroger_price.toFixed(2)}
+                      </Typography>
+                    ) : (
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: 'text.secondary',
+                        }}
+                      >
+                        Price: N/A
+                      </Typography>
+                    )}
+                    {displayData.kroger_upc && (
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                          display: 'block',
+                          mt: 1,
+                        }}
+                      >
+                        UPC: {displayData.kroger_upc}
+                      </Typography>
+                    )}
+                    {cartItem && (
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'success.main',
+                          display: 'block',
+                          mt: 1,
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        ✓ In Cart (Qty: {cartItem.quantity})
+                      </Typography>
+                    )}
+                  </CardContent>
+                </Card>
+              )
+            })()}
         </Popover>
       </Box>
     </LocalizationProvider>
-  );
+  )
 }
-

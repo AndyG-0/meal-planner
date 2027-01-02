@@ -2,11 +2,11 @@
 
 import json
 import logging
-import re
 import secrets
 import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, or_, select
@@ -38,88 +38,13 @@ from app.schemas import (
     RecipeUpdate,
 )
 from app.services import image_proxy as image_proxy_service
+from app.services import recipes as recipe_service
 from app.services.nutrition import calculate_recipe_nutrition
 from app.services.openai_service import OpenAIService
+from app.services.recipes import clean_ingredient_data  # noqa: F401 (re-exported for callers)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/recipes", tags=["Menu Items"])
-
-
-def clean_ingredient_data(ingredients: list) -> list:
-    """Clean malformed ingredient data from database.
-
-    Fixes ingredients that have measurements in the name field by
-    attempting to parse and restructure them correctly.
-    """
-    if not ingredients:
-        return []
-
-    cleaned = []
-    for ing in ingredients:
-        if not isinstance(ing, dict):
-            continue
-
-        name = ing.get("name", "").strip()
-        quantity = ing.get("quantity")
-        unit = ing.get("unit", "").strip()
-
-        # Skip empty ingredients
-        if not name:
-            continue
-
-        # Check if name contains measurements and try to fix it
-        if name and (name[0].isdigit() or name.startswith("(")):
-            # Try to parse "1/2 cup flour" or "(100 g) cheese, softened"
-            # Pattern: optional (number unit) or number/number unit, followed by name
-            patterns = [
-                r"^\(([\d.]+)\s*([a-zA-Z]+)\)\s*(.+)$",  # (100 g) cheese
-                r"^([\d./]+)\s+([a-zA-Z]+)\s+(.+)$",  # 1/2 cup flour
-            ]
-
-            parsed = False
-            for pattern in patterns:
-                match = re.match(pattern, name)
-                if match:
-                    try:
-                        parsed_qty = match.group(1)
-                        # Handle fractions like 1/2
-                        if "/" in parsed_qty:
-                            parts = parsed_qty.split("/")
-                            parsed_qty = float(parts[0]) / float(parts[1])
-                        else:
-                            parsed_qty = float(parsed_qty)
-
-                        parsed_unit = match.group(2)
-                        parsed_name = match.group(3).strip(", ")
-
-                        # Use parsed values if current values are generic
-                        if unit == "serving" or not unit:
-                            unit = parsed_unit
-                        if quantity == 1 or not quantity:
-                            quantity = parsed_qty
-                        name = parsed_name
-                        parsed = True
-                        break
-                    except (ValueError, IndexError):
-                        continue
-
-            # If we couldn't parse, try to extract just the ingredient name
-            if not parsed:
-                # Remove leading measurements
-                name = re.sub(r"^[\d./\s()]+[a-zA-Z]+\s+", "", name)
-                name = name.strip(", ")
-
-        # Ensure we have valid data
-        if not name:
-            continue
-        if not quantity or not isinstance(quantity, (int, float)):
-            quantity = 1.0
-        if not unit:
-            unit = "serving"
-
-        cleaned.append({"name": name, "quantity": float(quantity), "unit": unit})
-
-    return cleaned
 
 
 @router.post("", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
@@ -131,49 +56,16 @@ async def create_recipe(
     """Create a new recipe."""
     logger.info("Creating recipe: user_id=%s", current_user.id)
 
-    # If no image URL is provided, use the default placeholder image
-    recipe_dict = recipe_data.model_dump()
-    if not recipe_dict.get("image_url"):
-        image_url = settings.DEFAULT_RECIPE_IMAGE
-        if image_url and not image_url.startswith(("http://", "https://")):
-            image_url = f"{settings.BACKEND_URL}{image_url}"
-        recipe_dict["image_url"] = image_url
-
-    recipe = Recipe(
-        **recipe_dict,
-        owner_id=current_user.id,
+    recipe = await recipe_service.create_recipe(
+        db,
+        int(current_user.id),
+        recipe_data.model_dump(),
+        use_default_image=True,
+        clean_ingredients=False,
     )
-    db.add(recipe)
-    await db.commit()
-    await db.refresh(recipe)
 
     logger.info("Recipe created successfully: recipe_id=%s", recipe.id)
-    # Create RecipeResponse with all fields including is_favorite=False
-    recipe_response = RecipeResponse(
-        id=recipe.id,
-        owner_id=recipe.owner_id,
-        title=recipe.title,
-        description=recipe.description,
-        ingredients=recipe.ingredients,
-        instructions=recipe.instructions,
-        serving_size=recipe.serving_size,
-        prep_time=recipe.prep_time,
-        cook_time=recipe.cook_time,
-        difficulty=recipe.difficulty,
-        category=recipe.category,
-        nutritional_info=recipe.nutritional_info,
-        visibility=recipe.visibility,
-        group_id=recipe.group_id,
-        is_shared=recipe.is_shared,
-        is_public=recipe.is_public,
-        image_url=recipe.image_url,
-        created_at=recipe.created_at,
-        updated_at=recipe.updated_at,
-        is_favorite=False,  # New recipes are not favorited
-        tags=[],  # New recipes have no tags initially
-    )
-
-    return recipe_response
+    return recipe_service.to_response(recipe)
 
 
 @router.post("/quick-add", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
@@ -206,57 +98,28 @@ async def quick_add_menu_item(
             logger.info(f"Found image for menu item: {image_url}")
         else:
             logger.info("No images found, using default")
-            image_url = settings.DEFAULT_RECIPE_IMAGE
-            if image_url and not image_url.startswith(("http://", "https://")):
-                image_url = f"{settings.BACKEND_URL}{image_url}"
+            image_url = recipe_service.default_image_url()
     except Exception as e:
         logger.warning(f"Image search failed: {str(e)}, using default")
-        image_url = settings.DEFAULT_RECIPE_IMAGE
-        if image_url and not image_url.startswith(("http://", "https://")):
-            image_url = f"{settings.BACKEND_URL}{image_url}"
+        image_url = recipe_service.default_image_url()
 
     # Create recipe with minimal data - ingredients and instructions are optional
-    recipe = Recipe(
-        title=quick_data.title,
-        category=quick_data.category,
-        owner_id=current_user.id,
-        visibility="private",  # Always private for quick-add
-        ingredients=None,  # Optional
-        instructions=None,  # Optional
-        image_url=image_url,  # Add the found or default image
+    recipe = await recipe_service.create_recipe(
+        db,
+        int(current_user.id),
+        {
+            "title": quick_data.title,
+            "category": quick_data.category,
+            "visibility": "private",
+            "ingredients": None,
+            "instructions": None,
+            "image_url": image_url,
+        },
+        clean_ingredients=False,
     )
-    db.add(recipe)
-    await db.commit()
-    await db.refresh(recipe)
 
     logger.info("Menu item quick-added successfully: recipe_id=%s", recipe.id)
-
-    # Create RecipeResponse
-    recipe_response = RecipeResponse(
-        id=recipe.id,
-        owner_id=recipe.owner_id,
-        title=recipe.title,
-        description=recipe.description,
-        ingredients=recipe.ingredients,
-        instructions=recipe.instructions,
-        serving_size=recipe.serving_size,
-        prep_time=recipe.prep_time,
-        cook_time=recipe.cook_time,
-        difficulty=recipe.difficulty,
-        category=recipe.category,
-        nutritional_info=recipe.nutritional_info,
-        visibility=recipe.visibility,
-        group_id=recipe.group_id,
-        is_shared=recipe.is_shared,
-        is_public=recipe.is_public,
-        image_url=recipe.image_url,
-        created_at=recipe.created_at,
-        updated_at=recipe.updated_at,
-        is_favorite=False,
-        tags=[],
-    )
-
-    return recipe_response
+    return recipe_service.to_response(recipe)
 
 
 @router.get("", response_model=PaginatedRecipeResponse)
@@ -278,10 +141,13 @@ async def list_recipes(
     """List recipes accessible to the user with optional filters and pagination."""
     logger.debug(
         "Listing recipes: user_id=%s, page=%d, page_size=%d, category=%s",
-        current_user.id, page, page_size, category
+        current_user.id,
+        page,
+        page_size,
+        category,
     )
     # Get user's group IDs
-    group_result = await db.execute(
+    group_result: Any = await db.execute(
         select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
     )
     user_group_ids = [row[0] for row in group_result.all()]
@@ -348,47 +214,10 @@ async def list_recipes(
     result = await db.execute(query)
     recipes = result.scalars().all()
 
-    # Get user's favorited recipe IDs
-    favorites_result = await db.execute(
-        select(UserFavorite.recipe_id).where(UserFavorite.user_id == current_user.id)
+    # Batch-load favorites and tags and build responses
+    response_recipes = await recipe_service.to_responses(
+        db, current_user.id, recipes, clean_ingredients=True
     )
-    favorited_recipe_ids = {row[0] for row in favorites_result.all()}
-
-    # Convert to response format with is_favorite field
-    response_recipes = []
-    for recipe in recipes:
-        if recipe.ingredients:
-            recipe.ingredients = clean_ingredient_data(recipe.ingredients)
-
-        # Load tags eagerly to avoid lazy loading issues
-        tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-        recipe_tags = tag_result.scalars().all()
-
-        # Create RecipeResponse with all fields including is_favorite and tags
-        recipe_response = RecipeResponse(
-            id=recipe.id,
-            owner_id=recipe.owner_id,
-            title=recipe.title,
-            description=recipe.description,
-            ingredients=recipe.ingredients,
-            instructions=recipe.instructions,
-            serving_size=recipe.serving_size,
-            prep_time=recipe.prep_time,
-            cook_time=recipe.cook_time,
-            difficulty=recipe.difficulty,
-            category=recipe.category,
-            nutritional_info=recipe.nutritional_info,
-            visibility=recipe.visibility,
-            group_id=recipe.group_id,
-            is_shared=recipe.is_shared,
-            is_public=recipe.is_public,
-            image_url=recipe.image_url,
-            created_at=recipe.created_at,
-            updated_at=recipe.updated_at,
-            is_favorite=recipe.id in favorited_recipe_ids,
-            tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-        )
-        response_recipes.append(recipe_response)
 
     # Calculate pagination metadata
     total_pages = (total + page_size - 1) // page_size if total > 0 else 0
@@ -413,13 +242,13 @@ async def get_all_tags(
 ) -> dict:
     """Get all unique tags used in recipes accessible to the user."""
     # Get user's group IDs
-    group_result = await db.execute(
+    group_result: Any = await db.execute(
         select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
     )
     user_group_ids = [row[0] for row in group_result.all()]
 
     # Get tags from accessible recipes
-    result = await db.execute(
+    result: Any = await db.execute(
         select(RecipeTag.tag_name, RecipeTag.tag_category, func.count(RecipeTag.id).label("count"))
         .join(Recipe, Recipe.id == RecipeTag.recipe_id)
         .where(
@@ -469,42 +298,9 @@ async def list_favorite_recipes(
     recipes = result.scalars().all()
 
     # Convert to response format with is_favorite set to True
-    response_recipes = []
-    for recipe in recipes:
-        if recipe.ingredients:
-            recipe.ingredients = clean_ingredient_data(recipe.ingredients)
-
-        # Load tags eagerly to avoid lazy loading issues
-        tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-        recipe_tags = tag_result.scalars().all()
-
-        # Create RecipeResponse with all fields including is_favorite=True
-        recipe_response = RecipeResponse(
-            id=recipe.id,
-            owner_id=recipe.owner_id,
-            title=recipe.title,
-            description=recipe.description,
-            ingredients=recipe.ingredients,
-            instructions=recipe.instructions,
-            serving_size=recipe.serving_size,
-            prep_time=recipe.prep_time,
-            cook_time=recipe.cook_time,
-            difficulty=recipe.difficulty,
-            category=recipe.category,
-            nutritional_info=recipe.nutritional_info,
-            visibility=recipe.visibility,
-            group_id=recipe.group_id,
-            is_shared=recipe.is_shared,
-            is_public=recipe.is_public,
-            image_url=recipe.image_url,
-            created_at=recipe.created_at,
-            updated_at=recipe.updated_at,
-            is_favorite=True,  # All recipes in favorites are favorited
-            tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-        )
-        response_recipes.append(recipe_response)
-
-    return response_recipes
+    return await recipe_service.to_responses(
+        db, current_user.id, recipes, force_favorite=True, clean_ingredients=True
+    )
 
 
 # Declared before "/{recipe_id}" so that route doesn't swallow the path.
@@ -596,48 +392,9 @@ async def get_recipe(
             detail="Not authorized to access this recipe",
         )
 
-    # Clean malformed ingredient data
-    if recipe.ingredients:
-        recipe.ingredients = clean_ingredient_data(recipe.ingredients)
-
-    # Check if recipe is favorited by current user
-    favorite_result = await db.execute(
-        select(UserFavorite).where(
-            UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe_id
-        )
+    return await recipe_service.to_response_with_meta(
+        db, current_user.id, recipe, clean_ingredients=True
     )
-    is_favorited = favorite_result.scalar_one_or_none() is not None
-
-    # Load tags eagerly to avoid lazy loading issues
-    tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-    recipe_tags = tag_result.scalars().all()
-
-    # Create RecipeResponse with all fields including is_favorite
-    recipe_response = RecipeResponse(
-        id=recipe.id,
-        owner_id=recipe.owner_id,
-        title=recipe.title,
-        description=recipe.description,
-        ingredients=recipe.ingredients,
-        instructions=recipe.instructions,
-        serving_size=recipe.serving_size,
-        prep_time=recipe.prep_time,
-        cook_time=recipe.cook_time,
-        difficulty=recipe.difficulty,
-        category=recipe.category,
-        nutritional_info=recipe.nutritional_info,
-        visibility=recipe.visibility,
-        group_id=recipe.group_id,
-        is_shared=recipe.is_shared,
-        is_public=recipe.is_public,
-        image_url=recipe.image_url,
-        created_at=recipe.created_at,
-        updated_at=recipe.updated_at,
-        is_favorite=is_favorited,
-        tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-    )
-
-    return recipe_response
 
 
 @router.put("/{recipe_id}", response_model=RecipeResponse)
@@ -679,7 +436,11 @@ async def update_recipe(
         can_edit = group_result.scalar_one_or_none() is not None
 
     if not can_edit:
-        logger.warning("Unauthorized recipe update attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized recipe update attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to update this recipe",
@@ -693,44 +454,7 @@ async def update_recipe(
     await db.commit()
     await db.refresh(recipe)
 
-    # Check if recipe is favorited by current user
-    favorite_result = await db.execute(
-        select(UserFavorite).where(
-            UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe_id
-        )
-    )
-    is_favorited = favorite_result.scalar_one_or_none() is not None
-
-    # Load tags eagerly to avoid lazy loading issues
-    tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-    recipe_tags = tag_result.scalars().all()
-
-    # Create RecipeResponse with all fields including is_favorite
-    recipe_response = RecipeResponse(
-        id=recipe.id,
-        owner_id=recipe.owner_id,
-        title=recipe.title,
-        description=recipe.description,
-        ingredients=recipe.ingredients,
-        instructions=recipe.instructions,
-        serving_size=recipe.serving_size,
-        prep_time=recipe.prep_time,
-        cook_time=recipe.cook_time,
-        difficulty=recipe.difficulty,
-        category=recipe.category,
-        nutritional_info=recipe.nutritional_info,
-        visibility=recipe.visibility,
-        group_id=recipe.group_id,
-        is_shared=recipe.is_shared,
-        is_public=recipe.is_public,
-        image_url=recipe.image_url,
-        created_at=recipe.created_at,
-        updated_at=recipe.updated_at,
-        is_favorite=is_favorited,
-        tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-    )
-
-    return recipe_response
+    return await recipe_service.to_response_with_meta(db, current_user.id, recipe)
 
 
 @router.delete("/{recipe_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -757,7 +481,11 @@ async def delete_recipe(
         )
 
     if recipe.owner_id != current_user.id and not current_user.is_admin:
-        logger.warning("Unauthorized recipe deletion attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized recipe deletion attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to delete this recipe",
@@ -958,7 +686,11 @@ async def upload_recipe_image(
         )
 
     if recipe.owner_id != current_user.id and not current_user.is_admin:
-        logger.warning("Unauthorized image upload attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized image upload attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to modify this recipe",
@@ -999,42 +731,7 @@ async def upload_recipe_image(
     await db.commit()
     await db.refresh(recipe)
 
-    # Load tags eagerly to avoid lazy loading issues
-    tag_result = await db.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
-    recipe_tags = tag_result.scalars().all()
-
-    # Check if favorited
-    favorite_result = await db.execute(
-        select(UserFavorite).where(
-            UserFavorite.user_id == current_user.id, UserFavorite.recipe_id == recipe.id
-        )
-    )
-    is_favorited = favorite_result.scalar_one_or_none() is not None
-
-    # Return properly constructed response
-    return RecipeResponse(
-        id=recipe.id,
-        owner_id=recipe.owner_id,
-        title=recipe.title,
-        description=recipe.description,
-        ingredients=recipe.ingredients,
-        instructions=recipe.instructions,
-        serving_size=recipe.serving_size,
-        prep_time=recipe.prep_time,
-        cook_time=recipe.cook_time,
-        difficulty=recipe.difficulty,
-        category=recipe.category,
-        nutritional_info=recipe.nutritional_info,
-        visibility=recipe.visibility,
-        group_id=recipe.group_id,
-        is_shared=recipe.is_shared,
-        is_public=recipe.is_public,
-        image_url=recipe.image_url,
-        created_at=recipe.created_at,
-        updated_at=recipe.updated_at,
-        is_favorite=is_favorited,
-        tags=[RecipeTagResponse.model_validate(tag) for tag in recipe_tags],
-    )
+    return await recipe_service.to_response_with_meta(db, current_user.id, recipe)
 
 
 @router.post(
@@ -1154,8 +851,8 @@ async def calculate_nutrition(
         )
 
     nutrition = calculate_recipe_nutrition(
-        recipe.ingredients or [],
-        recipe.serving_size or 4,
+        cast(list[dict[str, Any]], recipe.ingredients or []),
+        int(recipe.serving_size) if recipe.serving_size else 4,
     )
 
     return nutrition
@@ -1299,22 +996,26 @@ async def import_seed_recipes(
                     errors.append(f"Recipe {idx + 1}: Missing title")
                     continue
 
-                recipe = Recipe(
-                    title=recipe_data.get("title"),
-                    description=recipe_data.get("description"),
-                    owner_id=seed_user.id,  # Owned by seed user, but admins can still edit
-                    ingredients=recipe_data.get("ingredients"),
-                    instructions=recipe_data.get("instructions"),
-                    serving_size=recipe_data.get("serving_size", 4),
-                    prep_time=recipe_data.get("prep_time"),
-                    cook_time=recipe_data.get("cook_time"),
-                    difficulty=recipe_data.get("difficulty"),
-                    category=recipe_data.get("category", "staple"),
-                    nutritional_info=recipe_data.get("nutritional_info"),
-                    visibility="public",
-                    image_url=None,  # Use default preview image
+                await recipe_service.create_recipe(
+                    db,
+                    int(seed_user.id),
+                    {
+                        "title": recipe_data.get("title"),
+                        "description": recipe_data.get("description"),
+                        "ingredients": recipe_data.get("ingredients"),
+                        "instructions": recipe_data.get("instructions"),
+                        "serving_size": recipe_data.get("serving_size", 4),
+                        "prep_time": recipe_data.get("prep_time"),
+                        "cook_time": recipe_data.get("cook_time"),
+                        "difficulty": recipe_data.get("difficulty"),
+                        "category": recipe_data.get("category", "staple"),
+                        "nutritional_info": recipe_data.get("nutritional_info"),
+                        "visibility": "public",
+                        "image_url": None,  # Use default preview image
+                    },
+                    clean_ingredients=True,
+                    commit=False,
                 )
-                db.add(recipe)
                 imported_count += 1
 
             except Exception as exc:  # noqa: BLE001, F841
@@ -1371,21 +1072,25 @@ async def import_recipes(
                     errors.append(f"Recipe {idx + 1}: Missing required field 'title'")
                     continue
 
-                recipe = Recipe(
-                    title=recipe_data.get("title"),
-                    description=recipe_data.get("description"),
-                    owner_id=current_user.id,
-                    ingredients=recipe_data.get("ingredients", []),
-                    instructions=recipe_data.get("instructions", []),
-                    serving_size=recipe_data.get("serving_size", 4),
-                    prep_time=recipe_data.get("prep_time"),
-                    cook_time=recipe_data.get("cook_time"),
-                    difficulty=recipe_data.get("difficulty"),
-                    category=recipe_data.get("category"),
-                    nutritional_info=recipe_data.get("nutritional_info"),
-                    visibility="private",
+                await recipe_service.create_recipe(
+                    db,
+                    int(current_user.id),
+                    {
+                        "title": recipe_data.get("title"),
+                        "description": recipe_data.get("description"),
+                        "ingredients": recipe_data.get("ingredients", []),
+                        "instructions": recipe_data.get("instructions", []),
+                        "serving_size": recipe_data.get("serving_size", 4),
+                        "prep_time": recipe_data.get("prep_time"),
+                        "cook_time": recipe_data.get("cook_time"),
+                        "difficulty": recipe_data.get("difficulty"),
+                        "category": recipe_data.get("category"),
+                        "nutritional_info": recipe_data.get("nutritional_info"),
+                        "visibility": "private",
+                    },
+                    clean_ingredients=True,
+                    commit=False,
                 )
-                db.add(recipe)
                 imported_count += 1
 
             except Exception as e:

@@ -21,7 +21,7 @@ async def test_setup_required_and_setup_admin(client):
         )
         if resp2.status_code != 201:
             # allow 422 (validation) in edge test environments, but print body for visibility
-            print('SETUP ADMIN RESP:', resp2.status_code, resp2.json())
+            print("SETUP ADMIN RESP:", resp2.status_code, resp2.json())
         assert resp2.status_code in (201, 422)
     else:
         # Attempt to call setup_initial_admin when users exist -> 400
@@ -35,7 +35,9 @@ async def test_setup_required_and_setup_admin(client):
 @pytest.mark.asyncio
 async def test_forgot_and_reset_password(client, db_session):
     # Create user
-    user = User(username="pwduser", email="pwd@example.com", password_hash=get_password_hash("oldpass"))
+    user = User(
+        username="pwduser", email="pwd@example.com", password_hash=get_password_hash("oldpass")
+    )
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)
@@ -55,7 +57,9 @@ async def test_forgot_and_reset_password(client, db_session):
     await db_session.commit()
 
     # Reset using token
-    resp2 = await client.post("/api/v1/auth/reset-password", json={"token": token, "new_password": "newpass123"})
+    resp2 = await client.post(
+        "/api/v1/auth/reset-password", json={"token": token, "new_password": "newpass123"}
+    )
     assert resp2.status_code == 200
     assert resp2.json().get("message") == "Password has been reset successfully"
 
@@ -68,15 +72,23 @@ async def test_update_me_and_search_users(client, test_user, test_token, db_sess
     await db_session.commit()
     await db_session.refresh(other)
 
-    resp = await client.patch("/api/v1/auth/me", json={"email": other.email}, headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.patch(
+        "/api/v1/auth/me",
+        json={"email": other.email},
+        headers={"Authorization": f"Bearer {test_token}"},
+    )
     assert resp.status_code == 400
 
     # Search users with short query returns empty (requires auth)
-    resp = await client.get("/api/v1/auth/users/search?q=a", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/auth/users/search?q=a", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     assert resp.json() == []
 
     # Search users with 2+ chars returns results
-    resp2 = await client.get("/api/v1/auth/users/search?q=te", headers={"Authorization": f"Bearer {test_token}"})
+    resp2 = await client.get(
+        "/api/v1/auth/users/search?q=te", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp2.status_code == 200
     assert isinstance(resp2.json(), list)

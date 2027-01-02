@@ -39,8 +39,28 @@ async def test_list_recipes_filters_and_pagination(client, db_session, test_user
     from app.models import Recipe, RecipeTag
 
     # Create several recipes
-    r1 = Recipe(title="Pizza", owner_id=test_user.id, ingredients=[], instructions=["a"], prep_time=10, cook_time=15, serving_size=2, category="dinner", difficulty="easy")
-    r2 = Recipe(title="Cookie", owner_id=test_user.id, ingredients=[], instructions=["b"], prep_time=5, cook_time=10, serving_size=4, category="dessert", difficulty="medium")
+    r1 = Recipe(
+        title="Pizza",
+        owner_id=test_user.id,
+        ingredients=[],
+        instructions=["a"],
+        prep_time=10,
+        cook_time=15,
+        serving_size=2,
+        category="dinner",
+        difficulty="easy",
+    )
+    r2 = Recipe(
+        title="Cookie",
+        owner_id=test_user.id,
+        ingredients=[],
+        instructions=["b"],
+        prep_time=5,
+        cook_time=10,
+        serving_size=4,
+        category="dessert",
+        difficulty="medium",
+    )
     db_session.add_all([r1, r2])
     await db_session.commit()
     await db_session.refresh(r1)
@@ -52,25 +72,34 @@ async def test_list_recipes_filters_and_pagination(client, db_session, test_user
     await db_session.commit()
 
     # Filter by category
-    resp = await client.get("/api/v1/recipes?category=dinner", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes?category=dinner", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     items = resp.json()["items"]
     assert any(i["title"] == "Pizza" for i in items)
 
     # Filter by difficulty
-    resp = await client.get("/api/v1/recipes?difficulty=easy", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes?difficulty=easy", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     items = resp.json()["items"]
     assert any(i["title"] == "Pizza" for i in items)
 
     # Filter by prep and cook time
-    resp = await client.get("/api/v1/recipes?max_prep_time=10&max_cook_time=15", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes?max_prep_time=10&max_cook_time=15",
+        headers={"Authorization": f"Bearer {test_token}"},
+    )
     assert resp.status_code == 200
     items = resp.json()["items"]
     assert any(i["title"] == "Pizza" for i in items)
 
     # Filter by tags
-    resp = await client.get("/api/v1/recipes?tags=italian", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes?tags=italian", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     items = resp.json()["items"]
     assert any(i["title"] == "Pizza" for i in items)
@@ -80,7 +109,15 @@ async def test_list_recipes_filters_and_pagination(client, db_session, test_user
 async def test_get_all_tags_grouping(client, db_session, test_user, test_token):
     from app.models import Recipe, RecipeTag
 
-    r = Recipe(title="T", owner_id=test_user.id, ingredients=[], instructions=["a"], prep_time=1, cook_time=1, serving_size=1)
+    r = Recipe(
+        title="T",
+        owner_id=test_user.id,
+        ingredients=[],
+        instructions=["a"],
+        prep_time=1,
+        cook_time=1,
+        serving_size=1,
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
@@ -93,7 +130,9 @@ async def test_get_all_tags_grouping(client, db_session, test_user, test_token):
     db_session.add_all(tags)
     await db_session.commit()
 
-    resp = await client.get("/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "dietary" in data and any(t["name"] == "vegan" for t in data["dietary"])
@@ -104,7 +143,15 @@ async def test_get_all_tags_grouping(client, db_session, test_user, test_token):
 async def test_favorites_listing(client, db_session, test_user, test_token):
     from app.models import Recipe, UserFavorite
 
-    r = Recipe(title="Fav", owner_id=test_user.id, ingredients=[], instructions=["x"], prep_time=1, cook_time=1, serving_size=1)
+    r = Recipe(
+        title="Fav",
+        owner_id=test_user.id,
+        ingredients=[],
+        instructions=["x"],
+        prep_time=1,
+        cook_time=1,
+        serving_size=1,
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
@@ -113,7 +160,9 @@ async def test_favorites_listing(client, db_session, test_user, test_token):
     db_session.add(fav)
     await db_session.commit()
 
-    resp = await client.get("/api/v1/recipes/favorites", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes/favorites", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     items = resp.json()
     assert any(i["title"] == "Fav" for i in items)

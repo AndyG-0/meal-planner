@@ -109,10 +109,14 @@ class KrogerService:
                 if not self._client_token:
                     raise KrogerAPIError("Failed to get access token from response")
 
-                logger.debug("Successfully obtained Kroger access token (expires in %ss)", expires_in)
-                logger.debug("Token scopes granted by Kroger: %s", data.get("scope", "not provided"))
+                logger.debug(
+                    "Successfully obtained Kroger access token (expires in %ss)", expires_in
+                )
+                logger.debug(
+                    "Token scopes granted by Kroger: %s", data.get("scope", "not provided")
+                )
                 logger.debug("Token (first 20 chars): %s...", self._client_token[:20])
-                return self._client_token
+                return str(self._client_token)
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -175,7 +179,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -220,12 +225,12 @@ class KrogerService:
 
         # Map fulfillment types to Product API format
         fulfillment_map = {
-            "PICKUP": "csp",   # Curbside Pickup
-            "DELIVERY": "dth", # Delivery To Home
+            "PICKUP": "csp",  # Curbside Pickup
+            "DELIVERY": "dth",  # Delivery To Home
         }
         api_fulfillment = fulfillment_map.get(fulfillment.upper(), "csp")
 
-        params = {
+        params: dict[str, str | int] = {
             "filter.term": term,
             "filter.locationId": location_id,
             "filter.fulfillment": api_fulfillment,
@@ -241,7 +246,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPStatusError as e:
                 logger.error(
@@ -302,7 +308,8 @@ class KrogerService:
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to get Kroger product details: %s", e)
@@ -364,7 +371,8 @@ class KrogerService:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to exchange Kroger authorization code: %s", e)
@@ -397,7 +405,8 @@ class KrogerService:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
                 response.raise_for_status()
-                return response.json()
+                data: dict[str, Any] = response.json()
+                return data
 
             except httpx.HTTPError as e:
                 logger.error("Failed to refresh Kroger access token: %s", e)
@@ -439,6 +448,7 @@ class KrogerService:
 
             # Update using SQLAlchemy update
             from sqlalchemy import update as sa_update
+
             stmt = (
                 sa_update(KrogerUserAuth)
                 .where(KrogerUserAuth.user_id == user_id)
@@ -558,10 +568,15 @@ async def get_kroger_service(db: AsyncSession) -> KrogerService:
         # Use database settings, falling back to environment variables
         # Use getattr to avoid type issues with SQLAlchemy columns
         client_id = getattr(settings_obj, "client_id", None) or settings.KROGER_CLIENT_ID
-        client_secret = getattr(settings_obj, "client_secret", None) or settings.KROGER_CLIENT_SECRET
-        oauth_client_id = getattr(settings_obj, "oauth_client_id", None) or settings.KROGER_OAUTH_CLIENT_ID
+        client_secret = (
+            getattr(settings_obj, "client_secret", None) or settings.KROGER_CLIENT_SECRET
+        )
+        oauth_client_id = (
+            getattr(settings_obj, "oauth_client_id", None) or settings.KROGER_OAUTH_CLIENT_ID
+        )
         oauth_client_secret = (
-            getattr(settings_obj, "oauth_client_secret", None) or settings.KROGER_OAUTH_CLIENT_SECRET
+            getattr(settings_obj, "oauth_client_secret", None)
+            or settings.KROGER_OAUTH_CLIENT_SECRET
         )
         redirect_uri = getattr(settings_obj, "redirect_uri", None) or settings.KROGER_REDIRECT_URI
         base_url = getattr(settings_obj, "base_url", "https://api.kroger.com")

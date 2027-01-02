@@ -22,7 +22,20 @@ def test_clean_ingredient_parses_parenthetical():
 
 
 def test_clean_ingredient_filters_invalid():
-    input_data = ["string", {"name": "", "quantity": None, "unit": ""}, {"name": "tsp salt", "quantity": None, "unit": ""}]
+    input_data = [
+        "string",
+        {"name": "", "quantity": None, "unit": ""},
+        {"name": "tsp salt", "quantity": None, "unit": ""},
+    ]
     cleaned = clean_ingredient_data(input_data)
     # Only the last with name starting with unit should be filtered out or normalized; expect empty
     assert isinstance(cleaned, list)
+
+
+def test_clean_ingredient_treats_null_name_and_unit_as_empty():
+    input_data = [
+        {"name": None, "quantity": 2, "unit": "cup"},
+        {"name": "salt", "quantity": 1, "unit": None},
+    ]
+    cleaned = clean_ingredient_data(input_data)
+    assert cleaned == [{"name": "salt", "quantity": 1.0, "unit": "serving"}]

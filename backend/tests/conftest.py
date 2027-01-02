@@ -44,6 +44,7 @@ async def db_session(test_engine):
 
 os.environ.setdefault("TESTING", "1")
 
+
 @pytest_asyncio.fixture(scope="function")
 async def client(test_engine):
     """Create test client."""

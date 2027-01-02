@@ -6,7 +6,12 @@ from app.utils.auth import create_access_token, get_password_hash
 
 @pytest.mark.asyncio
 async def test_admin_group_crud_and_member_deletion(client, db_session):
-    admin = User(username="gadmin", email="ga@example.com", password_hash=get_password_hash("p"), is_admin=True)
+    admin = User(
+        username="gadmin",
+        email="ga@example.com",
+        password_hash=get_password_hash("p"),
+        is_admin=True,
+    )
     db_session.add(admin)
 
     owner = User(username="gowner", email="go@example.com", password_hash=get_password_hash("p"))
@@ -28,11 +33,17 @@ async def test_admin_group_crud_and_member_deletion(client, db_session):
     assert any(gr["name"] == "AdminG" for gr in resp.json())
 
     # Get group details
-    resp = await client.get(f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
 
     # Patch group
-    resp = await client.patch(f"/api/v1/admin/groups/{g.id}", json={"name": "AdminG2"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        f"/api/v1/admin/groups/{g.id}",
+        json={"name": "AdminG2"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["name"] == "AdminG2"
 
@@ -42,17 +53,26 @@ async def test_admin_group_crud_and_member_deletion(client, db_session):
     await db_session.commit()
     await db_session.refresh(gm)
 
-    resp = await client.delete(f"/api/v1/admin/groups/{g.id}/members/{gm.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.delete(
+        f"/api/v1/admin/groups/{g.id}/members/{gm.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 204
 
     # Delete group
-    resp = await client.delete(f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.delete(
+        f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 204
 
 
 @pytest.mark.asyncio
 async def test_admin_calendar_crud(client, db_session):
-    admin = User(username="cadmin", email="ca@example.com", password_hash=get_password_hash("p"), is_admin=True)
+    admin = User(
+        username="cadmin",
+        email="ca@example.com",
+        password_hash=get_password_hash("p"),
+        is_admin=True,
+    )
     owner = User(username="cowner", email="co@example.com", password_hash=get_password_hash("p"))
     db_session.add_all([admin, owner])
     await db_session.commit()
@@ -71,14 +91,22 @@ async def test_admin_calendar_crud(client, db_session):
     assert any(c["name"] == "C1" for c in resp.json())
 
     # Get details
-    resp = await client.get(f"/api/v1/admin/calendars/{cal.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        f"/api/v1/admin/calendars/{cal.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
 
     # Patch
-    resp = await client.patch(f"/api/v1/admin/calendars/{cal.id}", json={"name": "C2"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        f"/api/v1/admin/calendars/{cal.id}",
+        json={"name": "C2"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["name"] == "C2"
 
     # Delete
-    resp = await client.delete(f"/api/v1/admin/calendars/{cal.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.delete(
+        f"/api/v1/admin/calendars/{cal.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 204

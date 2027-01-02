@@ -23,7 +23,7 @@ async def get_enabled_features(
     result = await db.execute(select(FeatureToggle).where(FeatureToggle.is_enabled))
     toggles = result.scalars().all()
 
-    return {toggle.feature_key: True for toggle in toggles}
+    return {str(toggle.feature_key): True for toggle in toggles}
 
 
 @router.get("/{feature_key}")
@@ -36,4 +36,4 @@ async def check_feature(
     result = await db.execute(select(FeatureToggle).where(FeatureToggle.feature_key == feature_key))
     toggle = result.scalar_one_or_none()
 
-    return {"enabled": toggle.is_enabled if toggle else False}
+    return {"enabled": bool(toggle.is_enabled) if toggle else False}

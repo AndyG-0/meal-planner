@@ -11,13 +11,15 @@ export const useRecipeStore = create((set) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
 
-  addRecipe: (recipe) =>
-    set((state) => ({ recipes: [...state.recipes, recipe] })),
+  addRecipe: (recipe) => set((state) => ({ recipes: [...state.recipes, recipe] })),
 
   updateRecipe: (id, updatedRecipe) =>
     set((state) => ({
       recipes: state.recipes.map((r) => (r.id === id ? { ...r, ...updatedRecipe } : r)),
-      selectedRecipe: state.selectedRecipe?.id === id ? { ...state.selectedRecipe, ...updatedRecipe } : state.selectedRecipe,
+      selectedRecipe:
+        state.selectedRecipe?.id === id
+          ? { ...state.selectedRecipe, ...updatedRecipe }
+          : state.selectedRecipe,
     })),
 
   deleteRecipe: (id) =>

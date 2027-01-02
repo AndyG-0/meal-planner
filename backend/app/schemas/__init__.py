@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, ValidationInfo, field_validator
 
 from app.schemas.blocked_domain import (  # noqa: F401
     BlockedDomainCreate,
@@ -200,7 +200,7 @@ class RecipeBase(BaseModel):
 
     @field_validator("ingredients", mode="before")
     @classmethod
-    def convert_ingredients(cls, v):
+    def convert_ingredients(cls, v: Any) -> Any:
         """Convert string ingredients to IngredientSchema objects."""
         if not v:
             return []
@@ -387,7 +387,9 @@ class CalendarResponse(CalendarBase):
     owner_id: int
     created_at: datetime
     updated_at: datetime | None = None
-    can_edit: bool | None = Field(None, description="Whether the current user can edit this calendar")
+    can_edit: bool | None = Field(
+        None, description="Whether the current user can edit this calendar"
+    )
 
     model_config = {"from_attributes": True}
 
@@ -848,7 +850,7 @@ class RecipeIngredientBase(BaseModel):
 
     @field_validator("ingredient_name")
     @classmethod
-    def validate_ingredient_source(cls, v, info):
+    def validate_ingredient_source(cls, v: str | None, info: ValidationInfo) -> str | None:
         """Ensure either ingredient_recipe_id or ingredient_name is provided."""
         ingredient_recipe_id = info.data.get("ingredient_recipe_id")
         if not ingredient_recipe_id and not v:
@@ -1203,4 +1205,3 @@ class KrogerSendToKrogerResponse(BaseModel):
     message: str
     items_sent: int
     errors: list[str] = []
-

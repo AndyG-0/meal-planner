@@ -23,17 +23,25 @@ async def test_group_details_and_admin_recipe_patch(client, db_session):
     token = create_access_token({"sub": str(admin.id)})
 
     # get group details
-    resp = await client.get(f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        f"/api/v1/admin/groups/{g.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["name"] == "GG"
 
     # admin can patch any recipe
-    r = Recipe(title="PatchMe", owner_id=owner.id, ingredients=[], instructions=[], visibility="private")
+    r = Recipe(
+        title="PatchMe", owner_id=owner.id, ingredients=[], instructions=[], visibility="private"
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
 
-    resp2 = await client.patch(f"/api/v1/admin/recipes/{r.id}", json={"title": "Patched"}, headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.patch(
+        f"/api/v1/admin/recipes/{r.id}",
+        json={"title": "Patched"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp2.status_code == 200
     assert resp2.json()["title"] == "Patched"

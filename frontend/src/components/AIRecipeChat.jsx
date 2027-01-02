@@ -87,8 +87,8 @@ What would you like to create today?`,
 
       const aiMessage = {
         role: 'assistant',
-        content: response.data.message || null,  // Use null if empty
-        tool_calls: response.data.tool_calls || undefined  // Include tool_calls if present
+        content: response.data.message || null, // Use null if empty
+        tool_calls: response.data.tool_calls || undefined, // Include tool_calls if present
       }
 
       setMessages((prev) => [...prev, aiMessage])
@@ -96,33 +96,33 @@ What would you like to create today?`,
       // Check if there are tool calls (recipe creation/update requests)
       if (response.data.tool_calls && response.data.tool_calls.length > 0) {
         const toolCall = response.data.tool_calls[0]
-        
+
         // Auto-execute search_web and fetch_url tools, send results back to AI
         if (toolCall.name === 'search_web' || toolCall.name === 'fetch_url') {
           try {
             const toolResponse = await api.post('/ai/execute-tool', toolCall)
-            
+
             // Send tool results back to AI in the correct format for OpenAI
             const toolResultMessage = {
               role: 'tool',
               tool_call_id: toolCall.id,
-              content: JSON.stringify(toolResponse.data)
+              content: JSON.stringify(toolResponse.data),
             }
-            
+
             const continuedResponse = await api.post('/ai/chat', {
               messages: [...messages, userMessage, aiMessage, toolResultMessage],
               use_dietary_preferences: useDietaryPreferences,
             })
-            
+
             const aiFollowUp = {
               role: 'assistant',
               content: continuedResponse.data.message,
-              tool_calls: continuedResponse.data.tool_calls || undefined
+              tool_calls: continuedResponse.data.tool_calls || undefined,
             }
-            
+
             // IMPORTANT: Add both the tool result AND the AI follow-up to message history
             setMessages((prev) => [...prev, toolResultMessage, aiFollowUp])
-            
+
             // Check if AI now wants to create a recipe
             if (continuedResponse.data.tool_calls && continuedResponse.data.tool_calls.length > 0) {
               const nextToolCall = continuedResponse.data.tool_calls[0]
@@ -134,9 +134,10 @@ What would you like to create today?`,
               }
             }
           } catch (toolErr) {
-            const errorMsg = typeof toolErr.response?.data?.detail === 'string' 
-              ? toolErr.response.data.detail 
-              : JSON.stringify(toolErr.response?.data?.detail) || 'Failed to execute tool'
+            const errorMsg =
+              typeof toolErr.response?.data?.detail === 'string'
+                ? toolErr.response.data.detail
+                : JSON.stringify(toolErr.response?.data?.detail) || 'Failed to execute tool'
             setError(errorMsg)
           }
         } else {
@@ -148,9 +149,10 @@ What would you like to create today?`,
         }
       }
     } catch (err) {
-      const errorMsg = typeof err.response?.data?.detail === 'string' 
-        ? err.response.data.detail 
-        : JSON.stringify(err.response?.data?.detail) || 'Failed to communicate with AI'
+      const errorMsg =
+        typeof err.response?.data?.detail === 'string'
+          ? err.response.data.detail
+          : JSON.stringify(err.response?.data?.detail) || 'Failed to communicate with AI'
       setError(errorMsg)
     } finally {
       setLoading(false)
@@ -171,9 +173,9 @@ What would you like to create today?`,
         const toolResultMessage = {
           role: 'tool',
           tool_call_id: pendingAction.tool_call.id,
-          content: JSON.stringify(response.data)
+          content: JSON.stringify(response.data),
         }
-        
+
         const successMessage = {
           role: 'assistant',
           content: `Great! I've ${
@@ -190,9 +192,10 @@ What would you like to create today?`,
         }
       }
     } catch (err) {
-      const errorMsg = typeof err.response?.data?.detail === 'string' 
-        ? err.response.data.detail 
-        : JSON.stringify(err.response?.data?.detail) || 'Failed to execute action'
+      const errorMsg =
+        typeof err.response?.data?.detail === 'string'
+          ? err.response.data.detail
+          : JSON.stringify(err.response?.data?.detail) || 'Failed to execute action'
       setError(errorMsg)
     } finally {
       setLoading(false)
@@ -206,14 +209,19 @@ What would you like to create today?`,
     const toolResultMessage = {
       role: 'tool',
       tool_call_id: pendingAction.tool_call.id,
-      content: JSON.stringify({ success: false, cancelled: true, message: 'User cancelled the action' })
+      content: JSON.stringify({
+        success: false,
+        cancelled: true,
+        message: 'User cancelled the action',
+      }),
     }
-    
+
     const cancelMessage = {
       role: 'assistant',
-      content: 'No problem! Let me know if you want to make any changes, or we can start over with a different recipe.',
+      content:
+        'No problem! Let me know if you want to make any changes, or we can start over with a different recipe.',
     }
-    
+
     // Add both the tool result and the cancel message
     setMessages((prev) => [...prev, toolResultMessage, cancelMessage])
     setPendingAction(null)
@@ -294,10 +302,9 @@ What would you like to create today?`,
                 {recipeData.ingredients.map((ing, idx) => (
                   <li key={idx}>
                     <Typography variant="body2">
-                      {typeof ing === 'string' 
-                        ? ing 
-                        : `${ing.quantity || ''} ${ing.unit || ''} ${ing.name || ''}`.trim()
-                      }
+                      {typeof ing === 'string'
+                        ? ing
+                        : `${ing.quantity || ''} ${ing.unit || ''} ${ing.name || ''}`.trim()}
                     </Typography>
                   </li>
                 ))}
@@ -342,7 +349,7 @@ What would you like to create today?`,
           </Box>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   return (
@@ -350,16 +357,18 @@ What would you like to create today?`,
       <DialogTitle>
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}>
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <Box
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1
-            }}>
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+            }}
+          >
             <AIIcon />
             <Typography variant="h6">AI Recipe Assistant</Typography>
           </Box>
@@ -371,11 +380,7 @@ What would you like to create today?`,
                 size="small"
               />
             }
-            label={
-              <Typography variant="caption">
-                Use Dietary Preferences
-              </Typography>
-            }
+            label={<Typography variant="caption">Use Dietary Preferences</Typography>}
           />
         </Box>
       </DialogTitle>
@@ -411,21 +416,21 @@ What would you like to create today?`,
                   ) : (
                     <AIIcon fontSize="small" sx={{ color: 'primary.main' }} />
                   )}
-                  <Typography 
-                    variant="caption" 
-                    sx={{ 
+                  <Typography
+                    variant="caption"
+                    sx={{
                       fontWeight: 'bold',
-                      color: 'inherit'
+                      color: 'inherit',
                     }}
                   >
                     {message.role === 'user' ? 'You' : 'AI Assistant'}
                   </Typography>
                 </Box>
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
+                <Typography
+                  variant="body2"
+                  sx={{
                     whiteSpace: 'pre-wrap',
-                    color: 'inherit'
+                    color: 'inherit',
                   }}
                 >
                   {message.content}
@@ -471,5 +476,5 @@ What would you like to create today?`,
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
-  );
+  )
 }
