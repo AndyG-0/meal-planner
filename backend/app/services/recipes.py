@@ -34,9 +34,11 @@ def clean_ingredient_data(ingredients: list[Any]) -> list[dict[str, Any]]:
         if not isinstance(ing, dict):
             continue
 
-        name = str(ing.get("name", "")).strip()
+        # `or ""` so an explicit null (e.g. from raw JSON import) is treated as empty,
+        # not turned into the string "None".
+        name = str(ing.get("name") or "").strip()
         quantity: Any = ing.get("quantity")
-        unit = str(ing.get("unit", "")).strip()
+        unit = str(ing.get("unit") or "").strip()
 
         if not name:
             continue

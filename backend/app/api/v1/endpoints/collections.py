@@ -222,9 +222,7 @@ async def get_collection_recipes(
 
     # Get full recipe details
     recipes_result = await db.execute(
-        select(Recipe)
-        .where(Recipe.id.in_(recipe_ids), Recipe.deleted_at.is_(None))
-        .options(selectinload(Recipe.tags))
+        select(Recipe).where(Recipe.id.in_(recipe_ids), Recipe.deleted_at.is_(None))
     )
     recipes = recipes_result.scalars().all()
 
