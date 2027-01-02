@@ -13,7 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.v1.dependencies import get_current_active_user
+from app.api.v1.dependencies import get_current_active_user, require_admin
 from app.config import settings
 from app.database import get_db
 from app.models import (
@@ -1245,6 +1245,7 @@ async def get_or_create_seed_user(db: AsyncSession) -> User:
 @router.post("/seed/import")
 async def import_seed_recipes(
     db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_admin),
 ) -> dict:
     """Import seed recipes from the default seed file.
 
