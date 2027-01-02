@@ -49,7 +49,7 @@ Each recipe includes:
 docker-compose up -d
 
 # Populate the database
-./populate-data-docker.sh
+./scripts/populate-data-docker.sh
 ```
 
 #### For Local Development:
@@ -61,7 +61,7 @@ source .venv/bin/activate
 
 # Run the populate script
 cd ..
-./populate-data.sh
+./scripts/populate-data.sh
 ```
 
 #### Manual Method:
