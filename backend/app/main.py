@@ -2,8 +2,9 @@ import json
 import mimetypes
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api.v1.endpoints import (
     admin,
@@ -62,9 +63,11 @@ app.add_middleware(
     requests_per_hour=10000,  # Increased from 2000 - allows for extended usage sessions
 )
 
-# Create uploads directory and mount static files
-uploads_dir = Path("uploads")
-uploads_dir.mkdir(exist_ok=True)
+ALLOWED_UPLOAD_FOLDERS = frozenset({"recipes"})
+
+# Create uploads directory
+uploads_dir = Path(settings.UPLOAD_DIR)
+uploads_dir.mkdir(parents=True, exist_ok=True)
 # Note: Using custom endpoint for uploads instead of StaticFiles to ensure CORS headers
 # app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
@@ -88,26 +91,44 @@ async def health_check() -> dict[str, str]:
 
 
 @app.get("/uploads/{folder}/{filename}")
-async def serve_uploaded_file(folder: str, filename: str) -> Response:
+async def serve_uploaded_file(folder: str, filename: str) -> FileResponse:
     """Serve uploaded files with proper CORS headers."""
-    file_path = Path("uploads") / folder / filename
-
-    if not file_path.exists() or not file_path.is_file():
+    if (
+        folder not in ALLOWED_UPLOAD_FOLDERS
+        or not filename
+        or ".." in filename
+        or "/" in filename
+        or "\\" in filename
+        or "\x00" in filename
+        or Path(filename).name != filename
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="File not found",
         )
 
-    # Read file content
-    content = file_path.read_bytes()
+    upload_root = Path(settings.UPLOAD_DIR).resolve()
+    folder_dir = (upload_root / folder).resolve()
+    file_path = (folder_dir / filename).resolve()
+
+    if (
+        not folder_dir.is_relative_to(upload_root)
+        or not file_path.is_relative_to(folder_dir)
+        or not file_path.is_relative_to(upload_root)
+        or not file_path.is_file()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found",
+        )
 
     # Determine content type
     content_type, _ = mimetypes.guess_type(str(file_path))
     if not content_type:
         content_type = "application/octet-stream"
 
-    return Response(
-        content=content,
+    return FileResponse(
+        path=file_path,
         media_type=content_type,
         headers={
             "Access-Control-Allow-Origin": "*",
