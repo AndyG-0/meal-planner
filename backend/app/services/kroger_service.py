@@ -3,6 +3,7 @@
 import logging
 from datetime import datetime, timedelta
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 from sqlalchemy import select
@@ -332,7 +333,7 @@ class KrogerService:
         if state:
             params["state"] = state
 
-        query_string = "&".join(f"{k}={v}" for k, v in params.items())
+        query_string = urlencode(params)
         return f"{self.base_url}/v1/connect/oauth2/authorize?{query_string}"
 
     async def exchange_code_for_token(self, code: str) -> dict[str, Any]:
