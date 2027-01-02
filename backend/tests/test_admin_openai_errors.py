@@ -23,8 +23,11 @@ async def test_get_openai_models_handles_client_error(monkeypatch, client, db_se
     token = create_access_token({"sub": str(admin.id)})
 
     import openai
+
     monkeypatch.setattr(openai, "AsyncOpenAI", lambda api_key=None: BadClient())
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 400
     assert "Failed to retrieve OpenAI models" in resp.json()["detail"]

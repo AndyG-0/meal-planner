@@ -34,6 +34,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """Process the request and apply rate limiting."""
         # Disable rate limiting during tests
         import os
+
         if os.environ.get("TESTING"):
             return await call_next(request)
 

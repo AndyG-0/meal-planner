@@ -85,14 +85,14 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
           departments: location.departments,
         },
       }
-      
+
       const savedLocation = await krogerService.saveLocation(locationData)
-      
+
       // Call parent callback with the saved location data from backend
       if (onLocationChange) {
         onLocationChange(savedLocation)
       }
-      
+
       setOpen(false)
       setShowConfirmDialog(false)
       setLocations([])
@@ -121,29 +121,37 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
     <>
       <Box
         sx={{
-          display: "flex",
-          alignItems: "center",
+          display: 'flex',
+          alignItems: 'center',
           gap: 2,
-          mb: 2
-        }}>
+          mb: 2,
+        }}
+      >
         {currentLocation ? (
           <Box
             sx={{
-              display: "flex",
-              alignItems: "center",
+              display: 'flex',
+              alignItems: 'center',
               gap: 1,
-              flex: 1
-            }}>
+              flex: 1,
+            }}
+          >
             <Store color="primary" />
             <Box>
-              <Typography variant="body2" sx={{
-                fontWeight: "bold"
-              }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 'bold',
+                }}
+              >
                 {currentLocation.location_name}
               </Typography>
-              <Typography variant="caption" sx={{
-                color: "text.secondary"
-              }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {currentLocation.location_data?.city}, {currentLocation.location_data?.state}{' '}
                 {currentLocation.location_data?.zip_code}
               </Typography>
@@ -179,10 +187,11 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
 
           <Box
             sx={{
-              display: "flex",
+              display: 'flex',
               gap: 1,
-              mb: 2
-            }}>
+              mb: 2,
+            }}
+          >
             <TextField
               fullWidth
               label="ZIP Code"
@@ -191,7 +200,7 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
               onKeyPress={handleKeyPress}
               disabled={loading}
               slotProps={{
-                htmlInput: { maxLength: 5 }
+                htmlInput: { maxLength: 5 },
               }}
             />
             <Button
@@ -206,10 +215,11 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
           {loading && locations.length === 0 && (
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                py: 4
-              }}>
+                display: 'flex',
+                justifyContent: 'center',
+                py: 4,
+              }}
+            >
               <CircularProgress />
             </Box>
           )}
@@ -255,12 +265,11 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
         <DialogTitle>Confirm Location Change</DialogTitle>
         <DialogContent>
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Changing your store location will clear your Kroger shopping cart. This action
-            cannot be undone.
+            Changing your store location will clear your Kroger shopping cart. This action cannot be
+            undone.
           </Alert>
           <Typography>
-            Are you sure you want to change your store to{' '}
-            <strong>{selectedLocation?.name}</strong>?
+            Are you sure you want to change your store to <strong>{selectedLocation?.name}</strong>?
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -276,5 +285,5 @@ export default function KrogerLocationSelector({ currentLocation, onLocationChan
         </DialogActions>
       </Dialog>
     </>
-  );
+  )
 }

@@ -31,5 +31,7 @@ async def test_openai_models_error(client, db_session, monkeypatch):
 
     monkeypatch.setattr("openai.AsyncOpenAI", FakeAsyncOpenAI)
 
-    resp = await client.get("/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/openai-models", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 400

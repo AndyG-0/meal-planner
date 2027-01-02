@@ -7,7 +7,12 @@ from app.services.openai_service import OpenAIService
 @pytest.mark.asyncio
 async def test_get_system_prompt_includes_dietary_context(db_session):
     # create a user with dietary preferences
-    user = User(username="dietuser", email="diet@example.com", password_hash="x", dietary_preferences=["vegan", "gluten-free"])
+    user = User(
+        username="dietuser",
+        email="diet@example.com",
+        password_hash="x",
+        dietary_preferences=["vegan", "gluten-free"],
+    )
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)

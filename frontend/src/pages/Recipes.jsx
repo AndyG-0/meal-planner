@@ -82,7 +82,7 @@ export default function Recipes() {
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' })
   const [imageValidationError, setImageValidationError] = useState(null)
   const [showImageSearchForError, setShowImageSearchForError] = useState(false)
-  
+
   // Advanced filters
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedDifficulty, setSelectedDifficulty] = useState('')
@@ -90,7 +90,7 @@ export default function Recipes() {
   const [maxPrepTime, setMaxPrepTime] = useState('')
   const [maxCookTime, setMaxCookTime] = useState('')
   const [allTagsList, setAllTagsList] = useState([])
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1)
   const [hasMore, setHasMore] = useState(false)
@@ -106,11 +106,11 @@ export default function Recipes() {
   const loadTags = async () => {
     try {
       const tags = await recipeService.getAllTags()
-      
+
       // Flatten tags for autocomplete
       const tagsList = []
-      Object.keys(tags).forEach(category => {
-        tags[category].forEach(tag => {
+      Object.keys(tags).forEach((category) => {
+        tags[category].forEach((tag) => {
           tagsList.push({ name: tag.name, category, count: tag.count })
         })
       })
@@ -126,28 +126,28 @@ export default function Recipes() {
     setCurrentPage(1)
     try {
       let params = { search: searchTerm, page: 1, page_size: 20 }
-      
+
       // Add filters
       if (selectedCategory) {
         params.category = selectedCategory
       }
-      
+
       if (selectedDifficulty) {
         params.difficulty = selectedDifficulty
       }
-      
+
       if (selectedTags.length > 0) {
         params.tags = selectedTags.join(',')
       }
-      
+
       if (maxPrepTime) {
         params.max_prep_time = parseInt(maxPrepTime)
       }
-      
+
       if (maxCookTime) {
         params.max_cook_time = parseInt(maxCookTime)
       }
-      
+
       // Add category filter based on active tab
       if (activeTab === 2) {
         // Staple items tab
@@ -156,23 +156,23 @@ export default function Recipes() {
         // Favorites tab - handled separately below
         params = { page: 1, page_size: 20 }
       }
-      
+
       let data
       if (activeTab === 1) {
         // Load favorites
         const response = await recipeService.getRecipes({ ...params, search: searchTerm })
         // Backend returns paginated response: { items: [], pagination: {} }
-        data = response.items.filter(recipe => recipe.is_favorite)
+        data = response.items.filter((recipe) => recipe.is_favorite)
         setHasMore(response.pagination.has_next)
       } else {
         const response = await recipeService.getRecipes(params)
         data = response.items
         setHasMore(response.pagination.has_next)
       }
-      
+
       setRecipes(data)
     } catch (err) {
-        setError(err.response?.data?.detail || 'Failed to load menu items')
+      setError(err.response?.data?.detail || 'Failed to load menu items')
     } finally {
       setLoading(false)
     }
@@ -180,51 +180,51 @@ export default function Recipes() {
 
   const loadMoreRecipes = async () => {
     if (loadingMore || !hasMore) return
-    
+
     setLoadingMore(true)
     clearError()
     try {
       const nextPage = currentPage + 1
       let params = { search: searchTerm, page: nextPage, page_size: 20 }
-      
+
       // Add all the same filters
       if (selectedCategory) {
         params.category = selectedCategory
       }
-      
+
       if (selectedDifficulty) {
         params.difficulty = selectedDifficulty
       }
-      
+
       if (selectedTags.length > 0) {
         params.tags = selectedTags.join(',')
       }
-      
+
       if (maxPrepTime) {
         params.max_prep_time = parseInt(maxPrepTime)
       }
-      
+
       if (maxCookTime) {
         params.max_cook_time = parseInt(maxCookTime)
       }
-      
+
       if (activeTab === 2) {
         params.category = 'staple'
       } else if (activeTab === 1) {
         params = { page: nextPage, page_size: 20 }
       }
-      
+
       let newRecipes
       if (activeTab === 1) {
         const response = await recipeService.getRecipes({ ...params, search: searchTerm })
-        newRecipes = response.items.filter(recipe => recipe.is_favorite)
+        newRecipes = response.items.filter((recipe) => recipe.is_favorite)
         setHasMore(response.pagination.has_next)
       } else {
         const response = await recipeService.getRecipes(params)
         newRecipes = response.items
         setHasMore(response.pagination.has_next)
       }
-      
+
       setRecipes([...recipes, ...newRecipes])
       setCurrentPage(nextPage)
     } catch (err) {
@@ -264,7 +264,7 @@ export default function Recipes() {
 
   const handleCreateRecipe = async (recipeData, imageFile, tags) => {
     const newRecipe = await recipeService.createRecipe(recipeData)
-    
+
     // Add tags if provided
     if (tags && tags.length > 0) {
       for (const tag of tags) {
@@ -275,11 +275,11 @@ export default function Recipes() {
         }
       }
     }
-    
+
     // Upload image if provided
     if (imageFile) {
       const formData = new FormData()
-      
+
       // Check if imageFile is a URL object (from image search) or a File object (from upload)
       if (imageFile.url) {
         // First validate that the image can be downloaded
@@ -289,11 +289,12 @@ export default function Recipes() {
           console.warn('Image validation failed:', err)
           setImageValidationError({
             recipeName: recipeData.title,
-            errorMessage: err.response?.status === 403
-              ? 'This image source is blocked.'
-              : 'Unable to download image from that URL.',
+            errorMessage:
+              err.response?.status === 403
+                ? 'This image source is blocked.'
+                : 'Unable to download image from that URL.',
             recipeId: newRecipe.id,
-            isEdit: false
+            isEdit: false,
           })
           setShowImageSearchForError(true)
           // Close the form since recipe was created
@@ -313,8 +314,9 @@ export default function Recipes() {
           console.warn('Failed to download image from URL via proxy:', err)
           setSnackbar({
             open: true,
-            message: 'Unable to download image from that URL. The recipe was saved without an image. Try uploading an image file instead.',
-            severity: 'warning'
+            message:
+              'Unable to download image from that URL. The recipe was saved without an image. Try uploading an image file instead.',
+            severity: 'warning',
           })
           // Continue without image
         }
@@ -322,11 +324,11 @@ export default function Recipes() {
         // Regular file upload
         formData.append('file', imageFile)
       }
-      
+
       if (formData.has('file')) {
         await recipeService.uploadImage(newRecipe.id, formData)
       }
-      
+
       // Reload the recipe to get the updated image URL
       const updatedRecipe = await recipeService.getRecipe(newRecipe.id)
       addRecipe(updatedRecipe)
@@ -335,14 +337,14 @@ export default function Recipes() {
       const updatedRecipe = await recipeService.getRecipe(newRecipe.id)
       addRecipe(updatedRecipe)
     }
-    
+
     setOpenForm(false)
     setEditingRecipe(null)
   }
 
   const handleUpdateRecipe = async (recipeData, imageFile, tags) => {
     await recipeService.updateRecipe(editingRecipe.id, recipeData)
-    
+
     // Delete existing tags and add new ones
     if (tags) {
       // Get current tags to delete
@@ -356,7 +358,7 @@ export default function Recipes() {
           }
         }
       }
-      
+
       // Add new tags
       for (const tag of tags) {
         try {
@@ -366,11 +368,11 @@ export default function Recipes() {
         }
       }
     }
-    
+
     // Upload image if provided
     if (imageFile) {
       const formData = new FormData()
-      
+
       // Check if imageFile is a URL object (from image search) or a File object (from upload)
       if (imageFile.url) {
         // First validate that the image can be downloaded
@@ -380,11 +382,12 @@ export default function Recipes() {
           console.warn('Image validation failed:', err)
           setImageValidationError({
             recipeName: recipeData.title,
-            errorMessage: err.response?.status === 403
-              ? 'This image source is blocked.'
-              : 'Unable to download image from that URL.',
+            errorMessage:
+              err.response?.status === 403
+                ? 'This image source is blocked.'
+                : 'Unable to download image from that URL.',
             recipeId: editingRecipe.id,
-            isEdit: true
+            isEdit: true,
           })
           setShowImageSearchForError(true)
           // Close the form since recipe was updated
@@ -404,8 +407,9 @@ export default function Recipes() {
           console.warn('Failed to download image from URL via proxy:', err)
           setSnackbar({
             open: true,
-            message: 'Unable to download image from that URL. The recipe was saved without an image. Try uploading an image file instead.',
-            severity: 'warning'
+            message:
+              'Unable to download image from that URL. The recipe was saved without an image. Try uploading an image file instead.',
+            severity: 'warning',
           })
           // Continue without image
         }
@@ -413,11 +417,11 @@ export default function Recipes() {
         // Regular file upload
         formData.append('file', imageFile)
       }
-      
+
       if (formData.has('file')) {
         await recipeService.uploadImage(editingRecipe.id, formData)
       }
-      
+
       // Reload the recipe to get the updated image URL
       const updatedRecipe = await recipeService.getRecipe(editingRecipe.id)
       updateRecipe(editingRecipe.id, updatedRecipe)
@@ -426,7 +430,7 @@ export default function Recipes() {
       const updatedRecipe = await recipeService.getRecipe(editingRecipe.id)
       updateRecipe(editingRecipe.id, updatedRecipe)
     }
-    
+
     setOpenForm(false)
     setEditingRecipe(null)
   }
@@ -510,7 +514,7 @@ export default function Recipes() {
     if (!imageValidationError) return
 
     const { recipeId } = imageValidationError
-    
+
     try {
       // Validate the new image first
       await recipeService.validateImageUrl(imageUrl)
@@ -519,12 +523,12 @@ export default function Recipes() {
       const blob = await recipeService.fetchImageViaProxy(imageUrl)
       const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
       const file = new File([blob], 'recipe-image.jpg', { type: contentType })
-      
+
       const formData = new FormData()
       formData.append('file', file)
-      
+
       await recipeService.uploadImage(recipeId, formData)
-      
+
       // Refresh the recipe
       const updatedRecipe = await recipeService.getRecipe(recipeId)
       if (imageValidationError.isEdit) {
@@ -532,11 +536,11 @@ export default function Recipes() {
       } else {
         addRecipe(updatedRecipe)
       }
-      
+
       setSnackbar({
         open: true,
         message: 'Image updated successfully!',
-        severity: 'success'
+        severity: 'success',
       })
       setShowImageSearchForError(false)
       setImageValidationError(null)
@@ -544,10 +548,11 @@ export default function Recipes() {
       console.error('Failed to update image:', err)
       setSnackbar({
         open: true,
-        message: err.response?.status === 403
-          ? 'This image source is also blocked. Please try another image.'
-          : 'Failed to download this image. Please try another image.',
-        severity: 'error'
+        message:
+          err.response?.status === 403
+            ? 'This image source is also blocked. Please try another image.'
+            : 'Failed to download this image. Please try another image.',
+        severity: 'error',
       })
       // Keep the dialog open so user can try again
     }
@@ -557,37 +562,40 @@ export default function Recipes() {
     return (
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "400px"
-        }}>
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '400px',
+        }}
+      >
         <CircularProgress />
       </Box>
-    );
+    )
   }
 
   return (
     <Box>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
           gap: 2,
           mb: 3,
-          flexWrap: "wrap"
-        }}>
+          flexWrap: 'wrap',
+        }}
+      >
         <Typography variant="h4" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
           Menu Items
         </Typography>
         <Box
           sx={{
-            display: "flex",
+            display: 'flex',
             gap: 1,
-            flexWrap: "wrap",
-            justifyContent: { xs: 'flex-start', sm: 'flex-end' }
-          }}>
+            flexWrap: 'wrap',
+            justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+          }}
+        >
           <Button
             variant="outlined"
             startIcon={<ImportIcon />}
@@ -596,12 +604,7 @@ export default function Recipes() {
           >
             Import
           </Button>
-          <Button
-            variant="outlined"
-            startIcon={<ExportIcon />}
-            onClick={handleExport}
-            size="small"
-          >
+          <Button variant="outlined" startIcon={<ExportIcon />} onClick={handleExport} size="small">
             Export
           </Button>
           {aiEnabled && (
@@ -639,11 +642,12 @@ export default function Recipes() {
       <Box sx={{ mb: 3 }}>
         <Box
           sx={{
-            display: "flex",
+            display: 'flex',
             gap: 1,
             mb: 2,
-            flexWrap: "wrap"
-          }}>
+            flexWrap: 'wrap',
+          }}
+        >
           <TextField
             fullWidth
             placeholder="Search menu items..."
@@ -655,7 +659,7 @@ export default function Recipes() {
             slotProps={{
               input: {
                 startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-              }
+              },
             }}
           />
           <Button variant="contained" onClick={handleSearch} sx={{ whiteSpace: 'nowrap' }}>
@@ -668,20 +672,20 @@ export default function Recipes() {
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <Box
               sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1
-              }}>
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
               <FilterIcon />
               <Typography sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
                 Advanced Filters
-                {(selectedCategory || selectedDifficulty || selectedTags.length > 0 || maxPrepTime || maxCookTime) && (
-                  <Chip 
-                    label="Active" 
-                    size="small" 
-                    color="primary" 
-                    sx={{ ml: 1 }} 
-                  />
+                {(selectedCategory ||
+                  selectedDifficulty ||
+                  selectedTags.length > 0 ||
+                  maxPrepTime ||
+                  maxCookTime) && (
+                  <Chip label="Active" size="small" color="primary" sx={{ ml: 1 }} />
                 )}
               </Typography>
             </Box>
@@ -693,8 +697,9 @@ export default function Recipes() {
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 4
-                }}>
+                  md: 4,
+                }}
+              >
                 <FormControl fullWidth size="small">
                   <InputLabel>Category</InputLabel>
                   <Select
@@ -720,8 +725,9 @@ export default function Recipes() {
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 4
-                }}>
+                  md: 4,
+                }}
+              >
                 <FormControl fullWidth size="small">
                   <InputLabel>Difficulty</InputLabel>
                   <Select
@@ -746,8 +752,9 @@ export default function Recipes() {
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 4
-                }}>
+                  md: 4,
+                }}
+              >
                 <TextField
                   fullWidth
                   size="small"
@@ -756,7 +763,7 @@ export default function Recipes() {
                   value={maxPrepTime}
                   onChange={(e) => setMaxPrepTime(e.target.value)}
                   slotProps={{
-                    htmlInput: { min: 0 }
+                    htmlInput: { min: 0 },
                   }}
                 />
               </Grid>
@@ -766,8 +773,9 @@ export default function Recipes() {
                 size={{
                   xs: 12,
                   sm: 6,
-                  md: 4
-                }}>
+                  md: 4,
+                }}
+              >
                 <TextField
                   fullWidth
                   size="small"
@@ -776,7 +784,7 @@ export default function Recipes() {
                   value={maxCookTime}
                   onChange={(e) => setMaxCookTime(e.target.value)}
                   slotProps={{
-                    htmlInput: { min: 0 }
+                    htmlInput: { min: 0 },
                   }}
                 />
               </Grid>
@@ -785,24 +793,21 @@ export default function Recipes() {
               <Grid
                 size={{
                   xs: 12,
-                  md: 8
-                }}>
+                  md: 8,
+                }}
+              >
                 <Autocomplete
                   multiple
                   options={allTagsList}
                   getOptionLabel={(option) => option.name}
                   groupBy={(option) => option.category}
-                  value={allTagsList.filter(tag => selectedTags.includes(tag.name))}
+                  value={allTagsList.filter((tag) => selectedTags.includes(tag.name))}
                   onChange={(event, newValue) => {
-                    setSelectedTags(newValue.map(tag => tag.name))
+                    setSelectedTags(newValue.map((tag) => tag.name))
                   }}
                   size="small"
                   renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Tags"
-                      placeholder="Select tags..."
-                    />
+                    <TextField {...params} label="Tags" placeholder="Select tags..." />
                   )}
                   renderValue={(value, getItemProps) =>
                     value.map((option, index) => (
@@ -821,19 +826,26 @@ export default function Recipes() {
               <Grid size={12}>
                 <Box
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: 1
-                  }}>
-                  <Button 
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                  }}
+                >
+                  <Button
                     onClick={handleClearFilters}
                     size="small"
-                    disabled={!selectedCategory && !selectedDifficulty && selectedTags.length === 0 && !maxPrepTime && !maxCookTime}
+                    disabled={
+                      !selectedCategory &&
+                      !selectedDifficulty &&
+                      selectedTags.length === 0 &&
+                      !maxPrepTime &&
+                      !maxCookTime
+                    }
                   >
                     Clear All Filters
                   </Button>
-                  <Button 
+                  <Button
                     variant="contained"
                     onClick={handleSearch}
                     startIcon={<SearchIcon />}
@@ -848,9 +860,9 @@ export default function Recipes() {
         </Accordion>
       </Box>
 
-      <Tabs 
-        value={activeTab} 
-        onChange={(e, newValue) => setActiveTab(newValue)} 
+      <Tabs
+        value={activeTab}
+        onChange={(e, newValue) => setActiveTab(newValue)}
         sx={{ mb: 2 }}
         variant="scrollable"
         scrollButtons="auto"
@@ -862,8 +874,9 @@ export default function Recipes() {
 
       {activeTab === 2 && (
         <Alert severity="info" sx={{ mb: 3 }}>
-          Staple items are base ingredients like sauces, doughs, or stocks that can be used as ingredients in other menu items. 
-          Create a menu item with category &quot;Staple&quot; to see it here.
+          Staple items are base ingredients like sauces, doughs, or stocks that can be used as
+          ingredients in other menu items. Create a menu item with category &quot;Staple&quot; to
+          see it here.
         </Alert>
       )}
 
@@ -878,8 +891,9 @@ export default function Recipes() {
               size={{
                 xs: 12,
                 sm: 6,
-                lg: 4
-              }}>
+                lg: 4,
+              }}
+            >
               <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 {recipe.image_url ? (
                   <CardMedia
@@ -910,9 +924,12 @@ export default function Recipes() {
                   onClick={() => handleViewDetails(recipe)}
                 >
                   <Restaurant sx={{ fontSize: 40, color: 'grey.400' }} />
-                  <Typography variant="body2" sx={{
-                    color: "text.secondary"
-                  }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     No Image
                   </Typography>
                 </Box>
@@ -926,30 +943,29 @@ export default function Recipes() {
                   >
                     {recipe.title}
                   </Typography>
-                  <Typography variant="body2" noWrap sx={{
-                    color: "text.secondary"
-                  }}>
+                  <Typography
+                    variant="body2"
+                    noWrap
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     {recipe.description}
                   </Typography>
                   <Box
                     sx={{
-                      display: "flex",
+                      display: 'flex',
                       gap: 0.5,
                       mt: 1,
-                      flexWrap: "wrap"
-                    }}>
+                      flexWrap: 'wrap',
+                    }}
+                  >
                     {recipe.category && (
                       <Chip label={recipe.category} size="small" color="secondary" />
                     )}
-                    {recipe.difficulty && (
-                      <Chip label={recipe.difficulty} size="small" />
-                    )}
+                    {recipe.difficulty && <Chip label={recipe.difficulty} size="small" />}
                     {totalTime > 0 && (
-                      <Chip
-                        icon={<AccessTime />}
-                        label={`${totalTime} min`}
-                        size="small"
-                      />
+                      <Chip icon={<AccessTime />} label={`${totalTime} min`} size="small" />
                     )}
                     {recipe.serving_size && (
                       <Chip
@@ -962,11 +978,12 @@ export default function Recipes() {
                   {recipe.tags && recipe.tags.length > 0 && (
                     <Box
                       sx={{
-                        display: "flex",
+                        display: 'flex',
                         gap: 0.5,
                         mt: 1,
-                        flexWrap: "wrap"
-                      }}>
+                        flexWrap: 'wrap',
+                      }}
+                    >
                       {recipe.tags.slice(0, 3).map((tag) => (
                         <Chip
                           key={tag.id}
@@ -977,7 +994,11 @@ export default function Recipes() {
                         />
                       ))}
                       {recipe.tags.length > 3 && (
-                        <Chip label={`+${recipe.tags.length - 3}`} size="small" variant="outlined" />
+                        <Chip
+                          label={`+${recipe.tags.length - 3}`}
+                          size="small"
+                          variant="outlined"
+                        />
                       )}
                     </Box>
                   )}
@@ -999,7 +1020,7 @@ export default function Recipes() {
                 </CardActions>
               </Card>
             </Grid>
-          );
+          )
         })}
       </Grid>
 
@@ -1007,16 +1028,12 @@ export default function Recipes() {
       {hasMore && (
         <Box
           sx={{
-            display: "flex",
-            justifyContent: "center",
-            mt: 4
-          }}>
-          <Button
-            variant="outlined"
-            onClick={loadMoreRecipes}
-            disabled={loadingMore}
-            size="large"
-          >
+            display: 'flex',
+            justifyContent: 'center',
+            mt: 4,
+          }}
+        >
+          <Button variant="outlined" onClick={loadMoreRecipes} disabled={loadingMore} size="large">
             {loadingMore ? <CircularProgress size={24} /> : 'Load More Menu Items'}
           </Button>
         </Box>
@@ -1026,10 +1043,11 @@ export default function Recipes() {
       {loadingMore && (
         <Box
           sx={{
-            display: "flex",
-            justifyContent: "center",
-            mt: 2
-          }}>
+            display: 'flex',
+            justifyContent: 'center',
+            mt: 2,
+          }}
+        >
           <CircularProgress />
         </Box>
       )}
@@ -1060,15 +1078,21 @@ export default function Recipes() {
         onRecipeCreated={handleAIRecipeCreated}
       />
 
-      <Dialog open={importDialogOpen} onClose={() => setImportDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={importDialogOpen}
+        onClose={() => setImportDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Import Menu Items</DialogTitle>
         <DialogContent>
           <Typography
             variant="body2"
             sx={{
-              color: "text.secondary",
-              mb: 2
-            }}>
+              color: 'text.secondary',
+              mb: 2,
+            }}
+          >
             Select a JSON file containing menu items to import.
           </Typography>
           <input
@@ -1113,6 +1137,5 @@ export default function Recipes() {
         recipeName={imageValidationError?.recipeName}
       />
     </Box>
-  );
+  )
 }
-

@@ -138,9 +138,7 @@ class PermissionService:
 
         # Group grocery lists can be viewed by group members
         if grocery_list.visibility == "group" and grocery_list.group_id:
-            return PermissionService._is_group_member(
-                db, int(grocery_list.group_id), int(user.id)
-            )
+            return PermissionService._is_group_member(db, int(grocery_list.group_id), int(user.id))
 
         return False
 
@@ -157,9 +155,7 @@ class PermissionService:
 
         # Group members can edit group grocery lists
         if grocery_list.visibility == "group" and grocery_list.group_id:
-            return PermissionService._is_group_member(
-                db, int(grocery_list.group_id), int(user.id)
-            )
+            return PermissionService._is_group_member(db, int(grocery_list.group_id), int(user.id))
 
         return False
 

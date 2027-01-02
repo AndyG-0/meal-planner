@@ -37,9 +37,7 @@ async def test_create_recipe_success(db_session, test_user):
     assert recipe.image_url and "example.com" in recipe.image_url
 
     # Tags should have been added
-    result = await db_session.execute(
-        select(RecipeTag).where(RecipeTag.recipe_id == recipe.id)
-    )
+    result = await db_session.execute(select(RecipeTag).where(RecipeTag.recipe_id == recipe.id))
     tags = result.scalars().all()
     assert len(tags) == 2
     # Check categories mapped

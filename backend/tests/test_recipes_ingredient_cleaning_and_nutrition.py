@@ -35,7 +35,10 @@ async def test_calculate_nutrition_handles_none_and_fraction(client, db_session)
     await db_session.commit()
     await db_session.refresh(u)
 
-    ing = [{"name": "egg", "quantity": None, "unit": "piece"}, {"name": "flour", "quantity": 0.5, "unit": "cup"}]
+    ing = [
+        {"name": "egg", "quantity": None, "unit": "piece"},
+        {"name": "flour", "quantity": 0.5, "unit": "cup"},
+    ]
     r = Recipe(title="NutR", owner_id=u.id, ingredients=ing, serving_size=2, instructions=[])
     db_session.add(r)
     await db_session.commit()

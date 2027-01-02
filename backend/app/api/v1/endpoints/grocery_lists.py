@@ -27,14 +27,16 @@ def consolidate_ingredients(recipes: list[Recipe]) -> list[dict]:
     for recipe in recipes:
         # If recipe has no ingredients or empty ingredients list, add it as a menu item
         if not recipe.ingredients or len(recipe.ingredients) == 0:
-            menu_items.append({
-                "name": f"{recipe.title} (Menu Item)",
-                "quantity": 1,
-                "unit": "item",
-                "category": "Menu Items",
-                "checked": False,
-                "is_menu_item": True,
-            })
+            menu_items.append(
+                {
+                    "name": f"{recipe.title} (Menu Item)",
+                    "quantity": 1,
+                    "unit": "item",
+                    "category": "Menu Items",
+                    "checked": False,
+                    "is_menu_item": True,
+                }
+            )
             continue
 
         for ingredient in list(recipe.ingredients):
@@ -83,7 +85,11 @@ async def create_grocery_list(
     db: AsyncSession = Depends(get_db),
 ) -> GroceryList:
     """Create a grocery list from calendar meals."""
-    logger.info("Creating grocery list from calendar: calendar_id=%s, user_id=%s", calendar_id, current_user.id)
+    logger.info(
+        "Creating grocery list from calendar: calendar_id=%s, user_id=%s",
+        calendar_id,
+        current_user.id,
+    )
     # Check if calendar exists and user has permission
     result = await db.execute(select(Calendar).where(Calendar.id == calendar_id))
     calendar = result.scalar_one_or_none()
@@ -96,7 +102,11 @@ async def create_grocery_list(
         )
 
     if calendar.owner_id != current_user.id:
-        logger.warning("Unauthorized grocery list creation attempt: calendar_id=%s, user_id=%s", calendar_id, current_user.id)
+        logger.warning(
+            "Unauthorized grocery list creation attempt: calendar_id=%s, user_id=%s",
+            calendar_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to access this calendar",

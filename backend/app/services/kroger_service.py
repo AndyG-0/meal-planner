@@ -108,8 +108,12 @@ class KrogerService:
                 if not self._client_token:
                     raise KrogerAPIError("Failed to get access token from response")
 
-                logger.debug("Successfully obtained Kroger access token (expires in %ss)", expires_in)
-                logger.debug("Token scopes granted by Kroger: %s", data.get("scope", "not provided"))
+                logger.debug(
+                    "Successfully obtained Kroger access token (expires in %ss)", expires_in
+                )
+                logger.debug(
+                    "Token scopes granted by Kroger: %s", data.get("scope", "not provided")
+                )
                 logger.debug("Token (first 20 chars): %s...", self._client_token[:20])
                 return str(self._client_token)
 
@@ -220,8 +224,8 @@ class KrogerService:
 
         # Map fulfillment types to Product API format
         fulfillment_map = {
-            "PICKUP": "csp",   # Curbside Pickup
-            "DELIVERY": "dth", # Delivery To Home
+            "PICKUP": "csp",  # Curbside Pickup
+            "DELIVERY": "dth",  # Delivery To Home
         }
         api_fulfillment = fulfillment_map.get(fulfillment.upper(), "csp")
 
@@ -443,6 +447,7 @@ class KrogerService:
 
             # Update using SQLAlchemy update
             from sqlalchemy import update as sa_update
+
             stmt = (
                 sa_update(KrogerUserAuth)
                 .where(KrogerUserAuth.user_id == user_id)
@@ -562,10 +567,15 @@ async def get_kroger_service(db: AsyncSession) -> KrogerService:
         # Use database settings, falling back to environment variables
         # Use getattr to avoid type issues with SQLAlchemy columns
         client_id = getattr(settings_obj, "client_id", None) or settings.KROGER_CLIENT_ID
-        client_secret = getattr(settings_obj, "client_secret", None) or settings.KROGER_CLIENT_SECRET
-        oauth_client_id = getattr(settings_obj, "oauth_client_id", None) or settings.KROGER_OAUTH_CLIENT_ID
+        client_secret = (
+            getattr(settings_obj, "client_secret", None) or settings.KROGER_CLIENT_SECRET
+        )
+        oauth_client_id = (
+            getattr(settings_obj, "oauth_client_id", None) or settings.KROGER_OAUTH_CLIENT_ID
+        )
         oauth_client_secret = (
-            getattr(settings_obj, "oauth_client_secret", None) or settings.KROGER_OAUTH_CLIENT_SECRET
+            getattr(settings_obj, "oauth_client_secret", None)
+            or settings.KROGER_OAUTH_CLIENT_SECRET
         )
         redirect_uri = getattr(settings_obj, "redirect_uri", None) or settings.KROGER_REDIRECT_URI
         base_url = getattr(settings_obj, "base_url", "https://api.kroger.com")

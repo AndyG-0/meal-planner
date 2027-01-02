@@ -61,7 +61,11 @@ class CalendarPrepopulateService:
         """
         logger.info(
             "Prepopulating calendar: calendar_id=%s, period=%s, meal_types=%s, use_dietary=%s, collection_id=%s",
-            calendar_id, period, meal_types, use_dietary_preferences, collection_id
+            calendar_id,
+            period,
+            meal_types,
+            use_dietary_preferences,
+            collection_id,
         )
         # Calculate end date based on period
         if period == "day":

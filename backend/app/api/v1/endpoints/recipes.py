@@ -141,7 +141,10 @@ async def list_recipes(
     """List recipes accessible to the user with optional filters and pagination."""
     logger.debug(
         "Listing recipes: user_id=%s, page=%d, page_size=%d, category=%s",
-        current_user.id, page, page_size, category
+        current_user.id,
+        page,
+        page_size,
+        category,
     )
     # Get user's group IDs
     group_result: Any = await db.execute(
@@ -433,7 +436,11 @@ async def update_recipe(
         can_edit = group_result.scalar_one_or_none() is not None
 
     if not can_edit:
-        logger.warning("Unauthorized recipe update attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized recipe update attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to update this recipe",
@@ -474,7 +481,11 @@ async def delete_recipe(
         )
 
     if recipe.owner_id != current_user.id and not current_user.is_admin:
-        logger.warning("Unauthorized recipe deletion attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized recipe deletion attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to delete this recipe",
@@ -675,7 +686,11 @@ async def upload_recipe_image(
         )
 
     if recipe.owner_id != current_user.id and not current_user.is_admin:
-        logger.warning("Unauthorized image upload attempt: recipe_id=%s, user_id=%s", recipe_id, current_user.id)
+        logger.warning(
+            "Unauthorized image upload attempt: recipe_id=%s, user_id=%s",
+            recipe_id,
+            current_user.id,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to modify this recipe",

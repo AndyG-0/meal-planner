@@ -20,14 +20,23 @@ async def test_get_recipe_group_access_and_forbidden(client, db_session):
     await db_session.refresh(grp)
 
     # Create group recipe
-    r = Recipe(title="GroupR", owner_id=owner.id, visibility="group", group_id=grp.id, ingredients=[], instructions=[])
+    r = Recipe(
+        title="GroupR",
+        owner_id=owner.id,
+        visibility="group",
+        group_id=grp.id,
+        ingredients=[],
+        instructions=[],
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
 
     # other tries to access -> 403
     token_other = create_access_token({"sub": str(other.id)})
-    resp = await client.get(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_other}"})
+    resp = await client.get(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_other}"}
+    )
     assert resp.status_code == 403
 
     # add other as group member role admin
@@ -36,7 +45,9 @@ async def test_get_recipe_group_access_and_forbidden(client, db_session):
     await db_session.commit()
 
     # now can access
-    resp2 = await client.get(f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_other}"})
+    resp2 = await client.get(
+        f"/api/v1/recipes/{r.id}", headers={"Authorization": f"Bearer {token_other}"}
+    )
     assert resp2.status_code == 200
 
 
@@ -57,7 +68,11 @@ async def test_update_recipe_permissions(client, db_session):
     token_other = create_access_token({"sub": str(other.id)})
 
     # other cannot update -> 403
-    resp = await client.put(f"/api/v1/recipes/{r.id}", json={"title": "X"}, headers={"Authorization": f"Bearer {token_other}"})
+    resp = await client.put(
+        f"/api/v1/recipes/{r.id}",
+        json={"title": "X"},
+        headers={"Authorization": f"Bearer {token_other}"},
+    )
     assert resp.status_code == 403
 
 
@@ -76,20 +91,32 @@ async def test_tags_add_remove_and_conflicts(client, db_session):
     token = create_access_token({"sub": str(u.id)})
 
     # add tag
-    resp = await client.post(f"/api/v1/recipes/{r.id}/tags", json={"tag_name": "t1"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.post(
+        f"/api/v1/recipes/{r.id}/tags",
+        json={"tag_name": "t1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 201
 
     # add duplicate tag -> 400
-    resp2 = await client.post(f"/api/v1/recipes/{r.id}/tags", json={"tag_name": "t1"}, headers={"Authorization": f"Bearer {token}"})
+    resp2 = await client.post(
+        f"/api/v1/recipes/{r.id}/tags",
+        json={"tag_name": "t1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp2.status_code == 400
 
     # remove non-existent tag id -> 404
-    resp3 = await client.delete(f"/api/v1/recipes/{r.id}/tags/999", headers={"Authorization": f"Bearer {token}"})
+    resp3 = await client.delete(
+        f"/api/v1/recipes/{r.id}/tags/999", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp3.status_code == 404
 
     # remove existing tag
     # get tag id
     tag = await db_session.execute(select(RecipeTag).where(RecipeTag.tag_name == "t1"))
     tag_obj = tag.scalars().first()
-    resp4 = await client.delete(f"/api/v1/recipes/{r.id}/tags/{tag_obj.id}", headers={"Authorization": f"Bearer {token}"})
+    resp4 = await client.delete(
+        f"/api/v1/recipes/{r.id}/tags/{tag_obj.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp4.status_code == 204

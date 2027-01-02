@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
-import Calendar from './Calendar';
-import { calendarService, groupService } from '../services';
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render } from '@testing-library/react'
+import { BrowserRouter } from 'react-router-dom'
+import Calendar from './Calendar'
+import { calendarService, groupService } from '../services'
 
 vi.mock('../services', () => ({
   calendarService: {
@@ -12,15 +12,15 @@ vi.mock('../services', () => ({
   groupService: {
     getGroups: vi.fn(),
   },
-}));
+}))
 
 vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom');
+  const actual = await vi.importActual('react-router-dom')
   return {
     ...actual,
     useNavigate: () => vi.fn(),
-  };
-});
+  }
+})
 
 vi.mock('../store/calendarStore', () => ({
   useCalendarStore: vi.fn(() => ({
@@ -39,23 +39,23 @@ vi.mock('../store/calendarStore', () => ({
     clearError: vi.fn(),
     getLastActiveCalendarId: vi.fn(() => null),
   })),
-}));
+}))
 
 describe('Calendar', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    calendarService.getCalendars.mockResolvedValue([]);
-    calendarService.getCalendarMeals.mockResolvedValue([]);
-    groupService.getGroups.mockResolvedValue([]);
-  });
+    vi.clearAllMocks()
+    calendarService.getCalendars.mockResolvedValue([])
+    calendarService.getCalendarMeals.mockResolvedValue([])
+    groupService.getGroups.mockResolvedValue([])
+  })
 
   it('should render calendar component', async () => {
     const { container } = render(
       <BrowserRouter>
         <Calendar />
       </BrowserRouter>
-    );
+    )
 
-    expect(container).toBeTruthy();
-  });
-});
+    expect(container).toBeTruthy()
+  })
+})

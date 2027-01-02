@@ -105,7 +105,9 @@ class FakeKrogerService:
         self, db: AsyncSession, user_id: int, items: list[dict[str, Any]]
     ) -> dict[str, Any]:
         self.add_cart_calls.append(items)
-        if self.error and (self.error_on_call is None or len(self.add_cart_calls) == self.error_on_call):
+        if self.error and (
+            self.error_on_call is None or len(self.add_cart_calls) == self.error_on_call
+        ):
             raise self.error
         return self.add_cart_resp
 
@@ -432,7 +434,9 @@ async def test_cart_add_and_get_and_errors(
 ) -> None:
     await _enable_feature(db_session, "kroger_shopping_cart")
 
-    _patch_service(monkeypatch, FakeKrogerService(add_cart_resp={"success": True, "items_added": 2}))
+    _patch_service(
+        monkeypatch, FakeKrogerService(add_cart_resp={"success": True, "items_added": 2})
+    )
     resp = await client.post(
         "/api/v1/kroger/cart/add",
         json={"items": [{"upc": "0001", "quantity": 2, "modality": "PICKUP"}]},
@@ -473,15 +477,23 @@ async def test_checkout_and_cart_urls_brand_and_fallback(
     await _enable_feature(db_session, "kroger_shopping_cart")
 
     # No settings -> 404
-    assert (await client.get("/api/v1/kroger/checkout-url", headers=_auth(test_token))).status_code == 404
-    assert (await client.get("/api/v1/kroger/cart-url", headers=_auth(test_token))).status_code == 404
+    assert (
+        await client.get("/api/v1/kroger/checkout-url", headers=_auth(test_token))
+    ).status_code == 404
+    assert (
+        await client.get("/api/v1/kroger/cart-url", headers=_auth(test_token))
+    ).status_code == 404
 
     # Settings with no URLs -> 404
     settings = KrogerSettings(id=1, environment="production")
     db_session.add(settings)
     await db_session.commit()
-    assert (await client.get("/api/v1/kroger/checkout-url", headers=_auth(test_token))).status_code == 404
-    assert (await client.get("/api/v1/kroger/cart-url", headers=_auth(test_token))).status_code == 404
+    assert (
+        await client.get("/api/v1/kroger/checkout-url", headers=_auth(test_token))
+    ).status_code == 404
+    assert (
+        await client.get("/api/v1/kroger/cart-url", headers=_auth(test_token))
+    ).status_code == 404
 
     # Default URLs from settings
     settings.checkout_url = "https://www.kroger.com/checkout"
@@ -547,7 +559,9 @@ async def test_admin_brand_urls_crud_and_permissions(
     _, admin_token = await _create_admin(db_session)
 
     # Non-admin denied
-    assert (await client.get("/api/v1/kroger/admin/brands", headers=_auth(test_token))).status_code == 403
+    assert (
+        await client.get("/api/v1/kroger/admin/brands", headers=_auth(test_token))
+    ).status_code == 403
     assert (
         await client.post(
             "/api/v1/kroger/admin/brands",

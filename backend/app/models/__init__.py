@@ -30,7 +30,9 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     is_admin = Column(Boolean, default=False, nullable=False)
-    force_password_change = Column(Boolean, default=False, nullable=False)  # Admin-set password change flag
+    force_password_change = Column(
+        Boolean, default=False, nullable=False
+    )  # Admin-set password change flag
     dietary_preferences = Column(JSON)  # List of preferences: vegan, vegetarian, keto, etc.
     calorie_target = Column(Integer)  # Daily calorie target
     preferences = Column(
@@ -515,4 +517,3 @@ class KrogerAppCart(Base):
 
     # Relationships
     user = relationship("User")
-

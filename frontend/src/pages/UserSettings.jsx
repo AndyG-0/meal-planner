@@ -110,7 +110,7 @@ export default function UserSettings() {
     try {
       const response = await api.get('/auth/me')
       const userData = response.data
-      
+
       setPreferences(userData.preferences || { calendar_start_day: 'sunday', theme: 'light' })
       setDietaryPreferences(userData.dietary_preferences || [])
       setCalorieTarget(userData.calorie_target || '')
@@ -123,14 +123,14 @@ export default function UserSettings() {
     setLoading(true)
     setError('')
     setSuccess('')
-    
+
     try {
       const response = await api.patch('/auth/me', {
         preferences,
         dietary_preferences: dietaryPreferences,
         calorie_target: calorieTarget ? parseInt(calorieTarget) : null,
       })
-      
+
       setUser(response.data)
       setSuccess('Settings updated successfully!')
     } catch (err) {
@@ -148,7 +148,7 @@ export default function UserSettings() {
   }
 
   const handleRemoveDietaryPref = (pref) => {
-    setDietaryPreferences(dietaryPreferences.filter(p => p !== pref))
+    setDietaryPreferences(dietaryPreferences.filter((p) => p !== pref))
   }
 
   return (
@@ -160,8 +160,13 @@ export default function UserSettings() {
         </Box>
 
         {showForcePasswordWarning && (
-          <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setShowForcePasswordWarning(false)}>
-            You must change your password before continuing. Please update your password in the Change Password section below.
+          <Alert
+            severity="warning"
+            sx={{ mb: 2 }}
+            onClose={() => setShowForcePasswordWarning(false)}
+          >
+            You must change your password before continuing. Please update your password in the
+            Change Password section below.
           </Alert>
         )}
 
@@ -188,8 +193,9 @@ export default function UserSettings() {
               <Grid
                 size={{
                   xs: 12,
-                  sm: 6
-                }}>
+                  sm: 6,
+                }}
+              >
                 <TextField
                   fullWidth
                   label="Username"
@@ -201,8 +207,9 @@ export default function UserSettings() {
               <Grid
                 size={{
                   xs: 12,
-                  sm: 6
-                }}>
+                  sm: 6,
+                }}
+              >
                 <TextField
                   fullWidth
                   label="Email"
@@ -235,11 +242,7 @@ export default function UserSettings() {
                   </Alert>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                     <Tooltip title="Disconnect from Kroger">
-                      <Button
-                        variant="outlined"
-                        color="error"
-                        onClick={handleKrogerLogout}
-                      >
+                      <Button variant="outlined" color="error" onClick={handleKrogerLogout}>
                         Logout
                       </Button>
                     </Tooltip>
@@ -247,7 +250,8 @@ export default function UserSettings() {
                 </Box>
               ) : (
                 <Alert severity="info">
-                  Your Kroger account is not connected. Connect your account in the Grocery Lists page to access Kroger features.
+                  Your Kroger account is not connected. Connect your account in the Grocery Lists
+                  page to access Kroger features.
                 </Alert>
               )}
             </CardContent>
@@ -264,8 +268,9 @@ export default function UserSettings() {
               <Grid
                 size={{
                   xs: 12,
-                  sm: 6
-                }}>
+                  sm: 6,
+                }}
+              >
                 <FormControl fullWidth>
                   <InputLabel>Calendar Start Day</InputLabel>
                   <Select
@@ -284,16 +289,15 @@ export default function UserSettings() {
               <Grid
                 size={{
                   xs: 12,
-                  sm: 6
-                }}>
+                  sm: 6,
+                }}
+              >
                 <FormControl fullWidth>
                   <InputLabel>Theme</InputLabel>
                   <Select
                     value={preferences.theme || 'light'}
                     label="Theme"
-                    onChange={(e) =>
-                      setPreferences({ ...preferences, theme: e.target.value })
-                    }
+                    onChange={(e) => setPreferences({ ...preferences, theme: e.target.value })}
                   >
                     <MenuItem value="light">Light</MenuItem>
                     <MenuItem value="dark">Dark</MenuItem>
@@ -313,9 +317,10 @@ export default function UserSettings() {
             <Typography
               variant="body2"
               sx={{
-                color: "text.secondary",
-                marginBottom: "16px"
-              }}>
+                color: 'text.secondary',
+                marginBottom: '16px',
+              }}
+            >
               Select your dietary preferences to help the AI generate appropriate recipes for you.
             </Typography>
 
@@ -324,7 +329,10 @@ export default function UserSettings() {
                 <Switch
                   checked={preferences.use_dietary_preferences_in_ai !== false}
                   onChange={(e) =>
-                    setPreferences({ ...preferences, use_dietary_preferences_in_ai: e.target.checked })
+                    setPreferences({
+                      ...preferences,
+                      use_dietary_preferences_in_ai: e.target.checked,
+                    })
                   }
                 />
               }
@@ -334,14 +342,16 @@ export default function UserSettings() {
             <Typography
               variant="caption"
               sx={{
-                color: "text.secondary",
-                display: "block",
+                color: 'text.secondary',
+                display: 'block',
                 mb: 2,
-                ml: 4
-              }}>
-              When enabled, the AI will automatically apply your dietary preferences to all menu item suggestions unless you explicitly request otherwise.
+                ml: 4,
+              }}
+            >
+              When enabled, the AI will automatically apply your dietary preferences to all menu
+              item suggestions unless you explicitly request otherwise.
             </Typography>
-            
+
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
               {dietaryPreferences.map((pref) => (
                 <Chip
@@ -367,9 +377,13 @@ export default function UserSettings() {
               </Button>
             </Box>
 
-            <Typography variant="body2" gutterBottom sx={{
-              color: "text.secondary"
-            }}>
+            <Typography
+              variant="body2"
+              gutterBottom
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               Quick add:
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -397,9 +411,10 @@ export default function UserSettings() {
             <Typography
               variant="body2"
               sx={{
-                color: "text.secondary",
-                marginBottom: "16px"
-              }}>
+                color: 'text.secondary',
+                marginBottom: '16px',
+              }}
+            >
               Set a daily calorie target to help the AI suggest recipes that fit your goals.
             </Typography>
             <TextField
@@ -427,5 +442,5 @@ export default function UserSettings() {
         </Box>
       </Paper>
     </Container>
-  );
+  )
 }

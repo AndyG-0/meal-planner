@@ -26,11 +26,15 @@ class SanitizingFilter(logging.Filter):
         # Sanitize all arguments
         if record.args:
             if isinstance(record.args, dict):
-                record.args = {k: self._sanitize(v) if isinstance(v, str) or v is None else v
-                             for k, v in record.args.items()}
+                record.args = {
+                    k: self._sanitize(v) if isinstance(v, str) or v is None else v
+                    for k, v in record.args.items()
+                }
             elif isinstance(record.args, tuple):
-                record.args = tuple(self._sanitize(arg) if isinstance(arg, str) or arg is None else arg
-                                  for arg in record.args)
+                record.args = tuple(
+                    self._sanitize(arg) if isinstance(arg, str) or arg is None else arg
+                    for arg in record.args
+                )
 
         return True
 
@@ -60,7 +64,7 @@ class SanitizingFilter(logging.Filter):
 
         # Remove all control characters (0x00-0x1F and 0x7F-0x9F)
         # This includes newlines, carriage returns, tabs, ANSI escape sequences, etc.
-        sanitized = re.sub(r'[\x00-\x1F\x7F-\x9F]', '', str_value)
+        sanitized = re.sub(r"[\x00-\x1F\x7F-\x9F]", "", str_value)
         # Truncate to 1000 characters to prevent log flooding
         # (increased from 100 to allow for longer messages)
         return sanitized[:1000]
@@ -86,7 +90,7 @@ def setup_logging(debug: bool = False) -> logging.Logger:
     # Create formatters
     formatter = logging.Formatter(
         "[%(asctime)s] %(levelname)s [%(name)s:%(funcName)s:%(lineno)d] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S"
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
     # Create sanitizing filter
@@ -103,7 +107,7 @@ def setup_logging(debug: bool = False) -> logging.Logger:
     file_handler = logging.handlers.RotatingFileHandler(
         logs_dir / "app.log",
         maxBytes=10_000_000,  # 10MB
-        backupCount=5
+        backupCount=5,
     )
     file_handler.setLevel(logging.DEBUG)
     file_handler.setFormatter(formatter)

@@ -19,7 +19,10 @@ async def test_ai_status_available(client, test_user, monkeypatch: MonkeyPatch):
 
     monkeypatch.setattr(ai_module, "OpenAIService", FakeOpenAI)
 
-    resp = await client.get("/api/v1/ai/status", headers={"Authorization": f"Bearer {await _get_token(client, test_user)}"})
+    resp = await client.get(
+        "/api/v1/ai/status",
+        headers={"Authorization": f"Bearer {await _get_token(client, test_user)}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["available"] is True
     assert resp.json()["model"] == "gpt-4"
@@ -37,13 +40,18 @@ async def test_ai_chat_success(client, test_user, monkeypatch: MonkeyPatch):
             return
 
         async def chat(self, messages, current_user, use_dietary_preferences):
-            return {"message": "OK", "tool_calls": [{"id": "1", "name": "list_user_recipes", "arguments": {}}]}
+            return {
+                "message": "OK",
+                "tool_calls": [{"id": "1", "name": "list_user_recipes", "arguments": {}}],
+            }
 
     monkeypatch.setattr(ai_module, "OpenAIService", FakeOpenAI)
 
     payload = {"messages": [{"role": "user", "content": "Hi"}], "use_dietary_preferences": False}
     token = await _get_token(client, test_user)
-    resp = await client.post("/api/v1/ai/chat", json=payload, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.post(
+        "/api/v1/ai/chat", json=payload, headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data.get("message") == "OK"
@@ -89,7 +97,9 @@ async def test_execute_tool_list_and_unknown(client, test_user, monkeypatch: Mon
 
 
 @pytest.mark.asyncio
-async def test_execute_tool_create_recipe_end_to_end(client, test_user, db_session, monkeypatch: MonkeyPatch):
+async def test_execute_tool_create_recipe_end_to_end(
+    client, test_user, db_session, monkeypatch: MonkeyPatch
+):
     from app.api.v1.endpoints import ai as ai_module
     from app.models import Recipe
 
@@ -117,7 +127,9 @@ async def test_execute_tool_create_recipe_end_to_end(client, test_user, db_sessi
     token = await _get_token(client, test_user)
 
     payload = {"name": "create_recipe", "arguments": {"title": "From AI"}}
-    resp = await client.post("/api/v1/ai/execute-tool", json=payload, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.post(
+        "/api/v1/ai/execute-tool", json=payload, headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     body = resp.json()
     assert body["action"] == "create"
@@ -147,7 +159,11 @@ async def test_image_search_and_fetch_url(client, test_user, monkeypatch: Monkey
 
     token = await _get_token(client, test_user)
 
-    resp = await client.get("/api/v1/ai/search-images", params={"query": "pizza"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/ai/search-images",
+        params={"query": "pizza"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["success"] is True
 
@@ -162,6 +178,8 @@ async def test_image_search_and_fetch_url(client, test_user, monkeypatch: Monkey
 
 
 async def _get_token(client, test_user):
-    resp = await client.post("/api/v1/auth/login", data={"username": test_user.username, "password": "password"})
+    resp = await client.post(
+        "/api/v1/auth/login", data={"username": test_user.username, "password": "password"}
+    )
     assert resp.status_code == 200
     return resp.json().get("access_token")

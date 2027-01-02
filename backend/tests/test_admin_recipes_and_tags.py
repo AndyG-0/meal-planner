@@ -7,7 +7,9 @@ from app.utils.auth import create_access_token, get_password_hash
 @pytest.mark.asyncio
 async def test_admin_recipe_list_get_patch_delete(client, db_session):
     # create admin
-    admin = User(username="aread", email="a@example.com", password_hash=get_password_hash("p"), is_admin=True)
+    admin = User(
+        username="aread", email="a@example.com", password_hash=get_password_hash("p"), is_admin=True
+    )
     db_session.add(admin)
 
     # create user and recipe
@@ -16,7 +18,14 @@ async def test_admin_recipe_list_get_patch_delete(client, db_session):
     await db_session.commit()
     await db_session.refresh(u)
 
-    r = Recipe(title="AdmR", owner_id=u.id, ingredients=[], instructions=[], category="dinner", visibility="public")
+    r = Recipe(
+        title="AdmR",
+        owner_id=u.id,
+        ingredients=[],
+        instructions=[],
+        category="dinner",
+        visibility="public",
+    )
     db_session.add(r)
     await db_session.commit()
     await db_session.refresh(r)
@@ -24,22 +33,32 @@ async def test_admin_recipe_list_get_patch_delete(client, db_session):
     token = create_access_token({"sub": str(admin.id)})
 
     # List recipes via admin endpoint
-    resp = await client.get("/api/v1/admin/recipes?category=dinner", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        "/api/v1/admin/recipes?category=dinner", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     assert any(item["title"] == "AdmR" for item in resp.json())
 
     # Get details
-    resp = await client.get(f"/api/v1/admin/recipes/{r.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.get(
+        f"/api/v1/admin/recipes/{r.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 200
     assert resp.json()["title"] == "AdmR"
 
     # Patch
-    resp = await client.patch(f"/api/v1/admin/recipes/{r.id}", json={"title": "AdmR2"}, headers={"Authorization": f"Bearer {token}"})
+    resp = await client.patch(
+        f"/api/v1/admin/recipes/{r.id}",
+        json={"title": "AdmR2"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert resp.status_code == 200
     assert resp.json()["title"] == "AdmR2"
 
     # Delete
-    resp = await client.delete(f"/api/v1/admin/recipes/{r.id}", headers={"Authorization": f"Bearer {token}"})
+    resp = await client.delete(
+        f"/api/v1/admin/recipes/{r.id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert resp.status_code == 204
 
 
@@ -58,7 +77,13 @@ async def test_tags_all_grouping(client, db_session, test_user, test_token):
     db_session.add_all([tag1, tag2])
     await db_session.commit()
 
-    resp = await client.get("/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {test_token}"})
+    resp = await client.get(
+        "/api/v1/recipes/tags/all", headers={"Authorization": f"Bearer {test_token}"}
+    )
     assert resp.status_code == 200
     data = resp.json()
-    assert "dietary" in data and any(t["name"] == "vegan" for t in data["dietary"]) or any(t["name"] == "vegan" for k in data.values() for t in k)
+    assert (
+        "dietary" in data
+        and any(t["name"] == "vegan" for t in data["dietary"])
+        or any(t["name"] == "vegan" for k in data.values() for t in k)
+    )

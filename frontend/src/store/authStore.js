@@ -8,15 +8,13 @@ export const useAuthStore = create(
       token: null,
       refreshToken: null,
       isAuthenticated: false,
-      
+
       setAuth: (user, token, refreshToken) =>
         set({ user, token, refreshToken, isAuthenticated: true }),
-      
-      setUser: (user) =>
-        set({ user }),
-      
-      logout: () =>
-        set({ user: null, token: null, refreshToken: null, isAuthenticated: false }),
+
+      setUser: (user) => set({ user }),
+
+      logout: () => set({ user: null, token: null, refreshToken: null, isAuthenticated: false }),
     }),
     {
       name: 'auth-storage',

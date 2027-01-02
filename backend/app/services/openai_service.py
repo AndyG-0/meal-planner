@@ -239,7 +239,11 @@ Always include relevant tags in the 'tags' array when creating or updating recip
             String containing dietary preferences or empty string if disabled
         """
         # Check if user has enabled dietary preferences in AI and this request wants to use them
-        if use_dietary_preferences and user.dietary_preferences is not None and user.dietary_preferences:
+        if (
+            use_dietary_preferences
+            and user.dietary_preferences is not None
+            and user.dietary_preferences
+        ):
             prefs = ", ".join(user.dietary_preferences)
             dietary_text = """
 
@@ -612,7 +616,9 @@ Create recipes based solely on their requests without dietary restrictions.
                         "Measurements should only be in quantity and unit fields."
                     )
 
-                cleaned_ingredients.append({"name": name, "quantity": float(quantity), "unit": unit})
+                cleaned_ingredients.append(
+                    {"name": name, "quantity": float(quantity), "unit": unit}
+                )
 
         # Use image_url from recipe_data if provided, otherwise search for one
         image_url = recipe_data.get("image_url")
@@ -1039,9 +1045,7 @@ Create recipes based solely on their requests without dietary restrictions.
         )
 
         # Fetch blocked domains from database
-        blocked_result: Any = await self.db.execute(
-            select(BlockedImageDomain.domain)
-        )
+        blocked_result: Any = await self.db.execute(select(BlockedImageDomain.domain))
         blocked_domains = {domain for (domain,) in blocked_result.fetchall()}
         logger.debug(f"Filtering out {len(blocked_domains)} blocked domains from image search")
 

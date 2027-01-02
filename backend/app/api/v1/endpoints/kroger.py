@@ -121,7 +121,7 @@ async def search_locations(
         logger.error("Kroger location search failed: %s", e)
 
         # Map Kroger API errors to appropriate HTTP status codes
-        if hasattr(e, 'status_code') and e.status_code:
+        if hasattr(e, "status_code") and e.status_code:
             if 400 <= e.status_code < 500:
                 if e.status_code == 403:
                     raise HTTPException(
@@ -294,7 +294,7 @@ async def search_products(
         logger.error("Kroger product search failed: %s", e)
 
         # Map Kroger API errors to appropriate HTTP status codes
-        if hasattr(e, 'status_code') and e.status_code:
+        if hasattr(e, "status_code") and e.status_code:
             # Client errors (4xx) - pass through
             if 400 <= e.status_code < 500:
                 if e.status_code == 403:
@@ -429,7 +429,9 @@ async def get_auth_status(
     """Get current Kroger authentication status."""
     await check_feature_enabled(db, "kroger_shopping_cart")
 
-    result = await db.execute(select(KrogerUserAuth).where(KrogerUserAuth.user_id == current_user.id))
+    result = await db.execute(
+        select(KrogerUserAuth).where(KrogerUserAuth.user_id == current_user.id)
+    )
     user_auth = result.scalar_one_or_none()
 
     if not user_auth:
@@ -477,7 +479,9 @@ async def add_to_cart(
 
         return KrogerAddToCartResponse(
             success=result.get("success", False),
-            message="Items added to cart successfully" if result.get("success") else "Failed to add items",
+            message="Items added to cart successfully"
+            if result.get("success")
+            else "Failed to add items",
             items_added=result.get("items_added", 0),
         )
 
@@ -527,7 +531,7 @@ async def get_checkout_url(
         result = await db.execute(
             select(KrogerBrandUrls).where(
                 KrogerBrandUrls.brand == chain_normalized,
-                KrogerBrandUrls.is_active == True  # noqa: E712
+                KrogerBrandUrls.is_active == True,  # noqa: E712
             )
         )
         brand_urls = result.scalar_one_or_none()
@@ -560,6 +564,7 @@ async def get_checkout_url(
         "environment": environment,
         "brand": brand_used,
     }
+
 
 @router.get("/cart-url", response_model=dict)
 async def get_cart_url(
@@ -599,7 +604,7 @@ async def get_cart_url(
         result = await db.execute(
             select(KrogerBrandUrls).where(
                 KrogerBrandUrls.brand == chain_normalized,
-                KrogerBrandUrls.is_active == True  # noqa: E712
+                KrogerBrandUrls.is_active == True,  # noqa: E712
             )
         )
         brand_urls = result.scalar_one_or_none()
@@ -633,6 +638,7 @@ async def get_cart_url(
         "brand": brand_used,
     }
 
+
 @router.get("/cart", response_model=dict)
 async def get_cart(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -648,6 +654,7 @@ async def get_cart(
 
         # Import the schema
         from app.schemas import KrogerCartResponse
+
         return KrogerCartResponse(**result).model_dump(exclude_none=True)
 
     except KrogerAPIError as e:
@@ -675,9 +682,7 @@ async def logout(
     try:
         # Delete the user's Kroger OAuth token from database
         user_id = getattr(current_user, "id")
-        result = await db.execute(
-            select(KrogerUserAuth).where(KrogerUserAuth.user_id == user_id)
-        )
+        result = await db.execute(select(KrogerUserAuth).where(KrogerUserAuth.user_id == user_id))
         kroger_auth = result.scalars().first()
 
         if kroger_auth:
@@ -716,7 +721,9 @@ async def list_brand_urls(
     return [KrogerBrandUrlsResponse.model_validate(brand) for brand in brands]
 
 
-@router.post("/admin/brands", response_model=KrogerBrandUrlsResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/admin/brands", response_model=KrogerBrandUrlsResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_brand_url(
     brand_data: KrogerBrandUrlsCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -854,7 +861,9 @@ async def get_app_cart(
     )
 
 
-@router.post("/app-cart/items", response_model=KrogerAppCartItemResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/app-cart/items", response_model=KrogerAppCartItemResponse, status_code=status.HTTP_201_CREATED
+)
 async def add_to_app_cart(
     item_data: KrogerAppCartItemCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -865,9 +874,7 @@ async def add_to_app_cart(
 
     # Check if user is switching fulfillment types
     result = await db.execute(
-        select(KrogerAppCart)
-        .where(KrogerAppCart.user_id == current_user.id)
-        .limit(1)
+        select(KrogerAppCart).where(KrogerAppCart.user_id == current_user.id).limit(1)
     )
     existing_item = result.scalar_one_or_none()
 
@@ -887,7 +894,9 @@ async def add_to_app_cart(
 
     if existing_cart_item:
         # Update quantity
-        setattr(existing_cart_item, "quantity", int(existing_cart_item.quantity) + item_data.quantity)
+        setattr(
+            existing_cart_item, "quantity", int(existing_cart_item.quantity) + item_data.quantity
+        )
         await db.commit()
         await db.refresh(existing_cart_item)
         return KrogerAppCartItemResponse.model_validate(existing_cart_item)
@@ -996,9 +1005,7 @@ async def clear_app_cart(
     """Clear all items from the in-app cart."""
     await check_feature_enabled(db, "kroger_product_search")
 
-    result = await db.execute(
-        select(KrogerAppCart).where(KrogerAppCart.user_id == current_user.id)
-    )
+    result = await db.execute(select(KrogerAppCart).where(KrogerAppCart.user_id == current_user.id))
     cart_items = result.scalars().all()
 
     for item in cart_items:
@@ -1064,7 +1071,7 @@ async def send_cart_to_kroger(
     # Kroger API allows up to 50 items per request
     batch_size = 50
     for i in range(0, len(cart_items), batch_size):
-        batch = cart_items[i:i + batch_size]
+        batch = cart_items[i : i + batch_size]
 
         try:
             kroger_items = [
@@ -1094,8 +1101,9 @@ async def send_cart_to_kroger(
 
     return KrogerSendToKrogerResponse(
         success=success,
-        message=f"Sent {items_sent} of {len(cart_items)} items to Kroger" if success else "Failed to send items to Kroger",
+        message=f"Sent {items_sent} of {len(cart_items)} items to Kroger"
+        if success
+        else "Failed to send items to Kroger",
         items_sent=items_sent,
         errors=errors,
     )
-

@@ -1,32 +1,32 @@
-import React from 'react';
-import { Box, Typography, Button, Container, Paper } from '@mui/material';
-import { Error as ErrorIcon } from '@mui/icons-material';
+import React from 'react'
+import { Box, Typography, Button, Container, Paper } from '@mui/material'
+import { Error as ErrorIcon } from '@mui/icons-material'
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+    super(props)
+    this.state = { hasError: false, error: null, errorInfo: null }
   }
 
   static getDerivedStateFromError() {
-    return { hasError: true };
+    return { hasError: true }
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
+    console.error('Error caught by boundary:', error, errorInfo)
     this.setState({
       error,
       errorInfo,
-    });
-    
+    })
+
     // You could send error to an error reporting service here
     // Example: logErrorToService(error, errorInfo);
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
-    window.location.href = '/';
-  };
+    this.setState({ hasError: false, error: null, errorInfo: null })
+    window.location.href = '/'
+  }
 
   render() {
     if (this.state.hasError) {
@@ -63,9 +63,10 @@ class ErrorBoundary extends React.Component {
               <Typography
                 variant="body1"
                 sx={{
-                  color: "text.secondary",
-                  marginBottom: "16px"
-                }}>
+                  color: 'text.secondary',
+                  marginBottom: '16px',
+                }}
+              >
                 We&apos;re sorry for the inconvenience. An unexpected error has occurred.
               </Typography>
               {import.meta.env.DEV && this.state.error && (
@@ -87,29 +88,21 @@ class ErrorBoundary extends React.Component {
                 </Box>
               )}
               <Box sx={{ mt: 3, display: 'flex', gap: 2, justifyContent: 'center' }}>
-                <Button
-                  variant="contained"
-                  onClick={this.handleReset}
-                  size="large"
-                >
+                <Button variant="contained" onClick={this.handleReset} size="large">
                   Return to Home
                 </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => window.location.reload()}
-                  size="large"
-                >
+                <Button variant="outlined" onClick={() => window.location.reload()} size="large">
                   Reload Page
                 </Button>
               </Box>
             </Paper>
           </Box>
         </Container>
-      );
+      )
     }
 
-    return this.props.children;
+    return this.props.children
   }
 }
 
-export default ErrorBoundary;
+export default ErrorBoundary

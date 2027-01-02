@@ -235,7 +235,9 @@ async def update_me(
             )
         )
         if result.scalar_one_or_none():
-            logger.warning("Email change failed for user_id=%s: Email already registered", current_user.id)
+            logger.warning(
+                "Email change failed for user_id=%s: Email already registered", current_user.id
+            )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email already registered",
@@ -293,13 +295,19 @@ async def _get_reset_email_service(db: AsyncSession) -> EmailService | None:
     email_settings_result = await db.execute(select(EmailSettings).where(EmailSettings.id == 1))
     email_settings = email_settings_result.scalar_one_or_none()
     # Load API key from database settings, fallback to environment variable
-    api_key: str | None = str(email_settings.sendgrid_api_key) if (email_settings and email_settings.sendgrid_api_key) else None
+    api_key: str | None = (
+        str(email_settings.sendgrid_api_key)
+        if (email_settings and email_settings.sendgrid_api_key)
+        else None
+    )
     if not api_key:
         api_key = settings.SENDGRID_API_KEY
     if not api_key:
         return None
 
-    admin_email: str | None = str(email_settings.admin_email) if (email_settings and email_settings.admin_email) else None
+    admin_email: str | None = (
+        str(email_settings.admin_email) if (email_settings and email_settings.admin_email) else None
+    )
     email_service = get_email_service(api_key=api_key, from_email=admin_email)
     return email_service if email_service.is_configured() else None
 

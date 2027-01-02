@@ -57,21 +57,22 @@ export default function CreateCalendarDialog({ open, onClose, onCalendarCreated 
       const calendarData = {
         name: formData.name,
         visibility: formData.visibility,
-        ...(formData.visibility === 'group' && formData.group_id && { 
-          group_id: parseInt(formData.group_id) 
-        }),
+        ...(formData.visibility === 'group' &&
+          formData.group_id && {
+            group_id: parseInt(formData.group_id),
+          }),
       }
       const created = await calendarService.createCalendar(calendarData)
-      
+
       // Reset form
       setFormData({ name: '', visibility: 'private', group_id: null })
       setError(null)
-      
+
       // Notify parent component
       if (onCalendarCreated) {
         onCalendarCreated(created)
       }
-      
+
       onClose()
     } catch (err) {
       setError(getErrorMessage(err.response?.data?.detail, 'Failed to create calendar'))
@@ -103,7 +104,9 @@ export default function CreateCalendarDialog({ open, onClose, onCalendarCreated 
           <Select
             value={formData.visibility}
             label="Visibility"
-            onChange={(e) => setFormData({ ...formData, visibility: e.target.value, group_id: null })}
+            onChange={(e) =>
+              setFormData({ ...formData, visibility: e.target.value, group_id: null })
+            }
           >
             {VISIBILITY_OPTIONS.map((opt) => (
               <MenuItem key={opt.value} value={opt.value}>

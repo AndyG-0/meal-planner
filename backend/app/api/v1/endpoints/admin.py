@@ -283,9 +283,7 @@ async def admin_reset_user_password(
     # Send email if requested and SendGrid is configured
     if reset_data.send_email:
         # Load API key from database settings, fallback to environment variable
-        email_settings_result = await db.execute(
-            select(EmailSettings).where(EmailSettings.id == 1)
-        )
+        email_settings_result = await db.execute(select(EmailSettings).where(EmailSettings.id == 1))
         email_settings = email_settings_result.scalar_one_or_none()
         api_key = email_settings.sendgrid_api_key if email_settings else None
         admin_email = email_settings.admin_email if email_settings else None
@@ -859,7 +857,9 @@ async def get_openai_settings(
 
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    response.searxng_url = (
+        str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    )
     return response
 
 
@@ -885,7 +885,9 @@ async def update_openai_settings(
     await db.refresh(settings)
     response = OpenAISettingsResponse.model_validate(settings)
     response.has_api_key = bool(settings.api_key)
-    response.searxng_url = str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    response.searxng_url = (
+        str(settings.searxng_url) if settings.searxng_url else "http://localhost:8085"
+    )
     return response
 
 
@@ -1014,14 +1016,14 @@ async def get_blocked_domains(
     _admin: Annotated[User, Depends(require_admin)],
 ) -> list[BlockedDomainResponse]:
     """Get all blocked image domains (admin only)."""
-    result = await db.execute(
-        select(BlockedImageDomain).order_by(BlockedImageDomain.domain)
-    )
+    result = await db.execute(select(BlockedImageDomain).order_by(BlockedImageDomain.domain))
     domains = result.scalars().all()
     return [BlockedDomainResponse.model_validate(d) for d in domains]
 
 
-@router.post("/blocked-domains", response_model=BlockedDomainResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/blocked-domains", response_model=BlockedDomainResponse, status_code=status.HTTP_201_CREATED
+)
 async def add_blocked_domain(
     domain_data: BlockedDomainCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -1037,14 +1039,11 @@ async def add_blocked_domain(
     )
     if result.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Domain already blocked"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Domain already blocked"
         )
 
     blocked_domain = BlockedImageDomain(
-        domain=normalized_domain,
-        reason=domain_data.reason,
-        created_by_id=admin.id
+        domain=normalized_domain, reason=domain_data.reason, created_by_id=admin.id
     )
     db.add(blocked_domain)
     await db.commit()
@@ -1061,20 +1060,18 @@ async def remove_blocked_domain(
     _admin: Annotated[User, Depends(require_admin)],
 ) -> None:
     """Remove a domain from the block list (admin only)."""
-    result = await db.execute(
-        select(BlockedImageDomain).where(BlockedImageDomain.id == domain_id)
-    )
+    result = await db.execute(select(BlockedImageDomain).where(BlockedImageDomain.id == domain_id))
     domain = result.scalar_one_or_none()
 
     if not domain:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Blocked domain not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Blocked domain not found"
         )
 
     logger.info("Removing blocked image domain: %s", domain.domain)
     await db.delete(domain)
     await db.commit()
+
 
 # Email Settings Management
 @router.get("/email-settings", response_model=EmailSettingsResponse)
@@ -1180,4 +1177,3 @@ async def update_kroger_settings(
         and getattr(settings_obj, "oauth_client_secret", None)
     )
     return response
-

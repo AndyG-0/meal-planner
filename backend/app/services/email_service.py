@@ -110,7 +110,9 @@ The Meal Planner Team
                 logger.info("Password reset email sent successfully to %s", to_email)
                 return True
             else:
-                logger.error("Failed to send password reset email to %s: %s", to_email, response.status_code)
+                logger.error(
+                    "Failed to send password reset email to %s: %s", to_email, response.status_code
+                )
                 return False
 
         except Exception as e:  # noqa: BLE001
@@ -187,7 +189,9 @@ The Meal Planner Team
                 logger.info("Admin password email sent successfully to %s", to_email)
                 return True
             else:
-                logger.error("Failed to send admin password email to %s: %s", to_email, response.status_code)
+                logger.error(
+                    "Failed to send admin password email to %s: %s", to_email, response.status_code
+                )
                 return False
 
         except Exception as e:  # noqa: BLE001

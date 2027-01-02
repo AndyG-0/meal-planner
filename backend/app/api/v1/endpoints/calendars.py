@@ -28,10 +28,7 @@ router = APIRouter(prefix="/calendars", tags=["Calendars"])
 
 
 async def check_calendar_access(
-    calendar: Calendar,
-    user: User,
-    db: AsyncSession,
-    require_write: bool = False
+    calendar: Calendar, user: User, db: AsyncSession, require_write: bool = False
 ) -> tuple[bool, bool]:
     """Check if user has access to a calendar.
 
@@ -50,8 +47,7 @@ async def check_calendar_access(
     if calendar.visibility == "group" and calendar.group_id:
         result = await db.execute(
             select(GroupMember).where(
-                GroupMember.group_id == calendar.group_id,
-                GroupMember.user_id == user.id
+                GroupMember.group_id == calendar.group_id, GroupMember.user_id == user.id
             )
         )
         member = result.scalar_one_or_none()
@@ -124,7 +120,7 @@ async def list_calendars(
             # Group calendars where user is a member
             Calendar.group_id.in_(
                 select(GroupMember.group_id).where(GroupMember.user_id == current_user.id)
-            )
+            ),
         )
     )
 
@@ -313,6 +309,7 @@ async def add_meal_to_calendar(
 
     # Load the recipe relationship to populate recipe_name
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
         select(CalendarMeal)
         .where(CalendarMeal.id == meal.id)
