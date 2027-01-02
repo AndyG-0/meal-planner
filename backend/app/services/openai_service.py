@@ -10,8 +10,8 @@ from openai import AsyncOpenAI
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.models import FeatureToggle, GroupMember, OpenAISettings, Recipe, RecipeTag, User
+from app.services import recipes as recipe_service
 
 logger = logging.getLogger(__name__)
 
@@ -622,35 +622,29 @@ Create recipes based solely on their requests without dietary restrictions.
                     logger.info(f"Found image for recipe: {image_url}")
                 else:
                     logger.warning(f"No images found for '{recipe_name}', using placeholder")
-                    # Use placeholder image from configuration
-                    image_url = settings.DEFAULT_RECIPE_IMAGE
-                    if image_url and not image_url.startswith(("http://", "https://")):
-                        image_url = f"{settings.BACKEND_URL}{image_url}"
+                    image_url = recipe_service.default_image_url()
             except Exception as e:
                 logger.warning(f"Image search failed: {str(e)}, using placeholder")
-                # Use placeholder image from configuration
-                image_url = settings.DEFAULT_RECIPE_IMAGE
-                if image_url and not image_url.startswith(("http://", "https://")):
-                    image_url = f"{settings.BACKEND_URL}{image_url}"
+                image_url = recipe_service.default_image_url()
 
-        recipe = Recipe(
-            owner_id=user.id,
-            title=recipe_data["name"],
-            description=recipe_data.get("description", ""),
-            ingredients=cleaned_ingredients if cleaned_ingredients else None,  # Optional
-            instructions=recipe_data.get("instructions"),  # Optional
-            prep_time=recipe_data.get("prep_time"),  # Optional
-            cook_time=recipe_data.get("cook_time"),  # Optional
-            serving_size=recipe_data.get("servings", 4),  # Default to 4
-            difficulty=recipe_data.get("difficulty"),
-            category=recipe_data.get("category"),  # Add category field
-            visibility="private",  # Default to private
-            image_url=image_url,
+        recipe = await recipe_service.create_recipe(
+            self.db,
+            user.id,
+            {
+                "title": recipe_data["name"],
+                "description": recipe_data.get("description", ""),
+                "ingredients": cleaned_ingredients if cleaned_ingredients else None,
+                "instructions": recipe_data.get("instructions"),
+                "prep_time": recipe_data.get("prep_time"),
+                "cook_time": recipe_data.get("cook_time"),
+                "serving_size": recipe_data.get("servings", 4),
+                "difficulty": recipe_data.get("difficulty"),
+                "category": recipe_data.get("category"),
+                "visibility": "private",
+                "image_url": image_url,
+            },
+            clean_ingredients=False,
         )
-
-        self.db.add(recipe)
-        await self.db.commit()
-        await self.db.refresh(recipe)
 
         # Add tags if provided
         tags = recipe_data.get("tags", [])
